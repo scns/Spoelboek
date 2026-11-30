@@ -25,6 +25,22 @@ def laden(ververs=False, alleen_cache=False):
     return json.loads(cache.read_bytes())
 
 
+def geldige_hexkleur(waarde):
+    if isinstance(waarde, str) and re.fullmatch(r"#?[0-9a-fA-F]{6}", waarde):
+        return "#" + waarde.lstrip("#").upper()
+    return ""
+
+
+def kleurstalen(record):
+    waarden = record.get("color_hexes")
+    if isinstance(waarden, list):
+        kleuren = [kleur for waarde in waarden if (kleur := geldige_hexkleur(waarde))]
+        if kleuren:
+            return kleuren
+    kleur = geldige_hexkleur(record.get("color_hex"))
+    return [kleur] if kleur else []
+
+
 def velden(record):
     def temperatuur(naam):
         bereik = record.get(f"{naam}_range")
@@ -33,12 +49,11 @@ def velden(record):
         waarde = record.get(naam)
         return f"{waarde} °C" if waarde is not None else ""
 
-    hexkleur = record.get("color_hex") or ""
     return {
         "merk": record.get("manufacturer") or "",
         "kleur": record.get("name") or "",
         "materiaal": record.get("material") or "",
-        "hexkleur": "#" + hexkleur if re.fullmatch(r"[0-9a-fA-F]{6}", hexkleur) else "",
+        "hexkleur": geldige_hexkleur(record.get("color_hex")),
         "diameter": record.get("diameter"),
         "dichtheid": record.get("density") or "",
         "nozzle": temperatuur("extruder_temp"),

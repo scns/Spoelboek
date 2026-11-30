@@ -170,7 +170,8 @@ def catalogus(request):
             resultaten.append(record)
     return render(request, "catalogus.html", {
         "q": q, "merk": merk, "materiaal": materiaal, "merken": merken, "materialen": materialen,
-        "gezocht": gezocht, "resultaten": resultaten[:60], "aantal": len(resultaten), "fout": fout,
+        "gezocht": gezocht, "aantal": len(resultaten), "fout": fout,
+        "resultaten": [dict(record, kleurstalen=bron.kleurstalen(record)) for record in resultaten[:60]],
     })
 
 

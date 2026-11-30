@@ -13,5 +13,20 @@
 {% if fout %}<p role="status">{{ fout }}</p>{% endif %}
 {% if gezocht %}
 <p>{{ aantal }} gevonden{% if aantal > 60 %} · De eerste 60 worden getoond{% endif %}</p>
-{% for item in resultaten %}<article class="panel row between"><div><h3>{{ item.name }}</h3>{{ item.manufacturer }} · {{ item.material }} · {{ item.diameter }} mm{% if item.weight %} · {{ item.weight }} g{% endif %}</div><a class="button secondary" href="{% url 'filament_nieuw' %}?import={{ item.id|urlencode }}">Gegevens overnemen</a></article>{% endfor %}
+{% for item in resultaten %}
+<article class="panel row between">
+<div>
+<h3>{{ item.name }}</h3>
+<div>{{ item.manufacturer }} · {{ item.material }} · {{ item.diameter }} mm{% if item.weight %} · {{ item.weight }} g{% endif %}</div>
+{% if item.kleurstalen %}
+<div class="row">
+{% for kleur in item.kleurstalen %}
+<span><span class="catalogus-kleurvlak" style="background-color:{{ kleur }}" aria-hidden="true"></span> <small>{{ kleur }}</small></span>
+{% endfor %}
+</div>
+{% endif %}
+</div>
+<a class="button secondary" href="{% url 'filament_nieuw' %}?import={{ item.id|urlencode }}">Gegevens overnemen</a>
+</article>
+{% endfor %}
 {% endif %}{% endblock %}
