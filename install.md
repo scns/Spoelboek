@@ -137,10 +137,63 @@ door de hostnaam van je tunnelroute.
 
 ```sh
 sudo apt update
-sudo apt install python3 python3-venv git
+sudo apt install python3 python3-venv git openssh-client
 sudo adduser --system --group --no-create-home --home /var/lib/spoelboek spoelboek
 sudo install -d -o spoelboek -g spoelboek -m 0700 /var/lib/spoelboek
+```
+
+#### Via SSH klonen met een GitHub-deploykey
+
+Maak een SSH-sleutel aan op de Linux-server. Omdat de Git-commando’s in deze
+handleiding met `sudo` draaien, staat de sleutel in de SSH-map van root. Het
+Spoelboek-serviceaccount hoeft geen toegang tot deze sleutel te hebben.
+
+```sh
+sudo install -d -m 0700 /root/.ssh
+sudo ssh-keygen -t ed25519 -C "spoelboek-deploy" -f /root/.ssh/spoelboek_github
+sudo cat /root/.ssh/spoelboek_github.pub
+```
+
+Open op GitHub **scns/Spoelboek → Settings → Deploy keys → Add deploy key**.
+Plak de inhoud van het `.pub`-bestand en laat **Allow write access** uit.
+De privésleutel blijft op de server. [GitHub-documentatie over deploykeys](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys#deploy-keys)
+
+Maak de eerste SSH-verbinding en controleer de getoonde hostfingerprint met de
+officiële GitHub-lijst voordat je de host vertrouwt. Bij succes meldt GitHub
+dat de sleutel is herkend en dat shelltoegang niet beschikbaar is. [GitHub SSH-hostfingerprints](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints)
+
+```sh
+sudo ssh -T -i /root/.ssh/spoelboek_github -o IdentitiesOnly=yes git@github.com
+```
+
+Kloon daarna de repository. De optie `core.sshCommand` wordt lokaal bij de
+checkout opgeslagen en geldt ook voor toekomstige `git fetch`-opdrachten.
+
+```sh
+sudo git clone \
+  -c 'core.sshCommand=ssh -i /root/.ssh/spoelboek_github -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes' \
+  --branch v0.0.24 git@github.com:scns/Spoelboek.git /opt/spoelboek
+```
+
+Heb je de repository al via HTTPS gekloond? Voer de sleutelstappen hierboven
+uit en wijzig daarna de bestaande checkout:
+
+```sh
+sudo git -C /opt/spoelboek remote set-url origin git@github.com:scns/Spoelboek.git
+sudo git -C /opt/spoelboek config --local core.sshCommand \
+  'ssh -i /root/.ssh/spoelboek_github -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes'
+sudo git -C /opt/spoelboek ls-remote --tags origin
+```
+
+Installeren via HTTPS blijft mogelijk voor de openbare repository:
+
+```sh
 sudo git clone --branch v0.0.24 https://github.com/scns/Spoelboek.git /opt/spoelboek
+```
+
+Maak na het klonen de Python-omgeving aan:
+
+```sh
 sudo python3 -m venv /opt/spoelboek/.venv
 sudo /opt/spoelboek/.venv/bin/python -m pip install -r /opt/spoelboek/requirements.txt 'gunicorn>=23,<27'
 ```
@@ -278,6 +331,7 @@ sudo git -C /opt/spoelboek checkout v0.0.24
 sudo /opt/spoelboek/.venv/bin/python -m pip install -r /opt/spoelboek/requirements.txt 'gunicorn>=23,<27'
 ```
 
+Bij een SSH-checkout gebruikt `fetch` de eerder ingestelde deploykey.
 Vervang `v0.0.24` hier door de versie waarnaar je wilt bijwerken. Voer het
 migratiecommando uit stap 2 opnieuw uit en start met
 `sudo systemctl start spoelboek`. Bekijk bij een fout de laatste meldingen
