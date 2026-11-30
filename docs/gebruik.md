@@ -75,7 +75,8 @@ kan meerdere varianten en meerdere rollen per variant bevatten. Een
 2. Geef je kast of rek een naam en stel het aantal rijen en plaatsen per rij in.
    Rij 1 staat bovenaan. Plaatsen tellen van links naar rechts.
    Een vaknummer zoals `K03-R2-P4` betekent locatie 3, rij 2, plek 4.
-   Het locatienummer wordt automatisch toegekend en blijft gelijk bij een naamswijziging.
+   Je kunt de locatiecode zelf invullen of wijzigen, bijvoorbeeld naar `REK7`.
+   Laat het veld leeg om automatisch een code te laten toekennen.
 3. Open een vrije plek, kies een rol en klik op **Opslaan**. Als de rol al een
    plek had, komt die vanzelf vrij. Kies **Vrij** bij een bezette plek om de
    rol uit die plek te halen.

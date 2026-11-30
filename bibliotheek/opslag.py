@@ -13,8 +13,12 @@ from .models import Opslaglocatie, Opslagplek, Rol
 class LocatieForm(forms.ModelForm):
     class Meta:
         model = Opslaglocatie
-        fields = ["naam", "rijen", "plaatsen_per_rij"]
+        fields = ["naam", "locatiecode", "rijen", "plaatsen_per_rij"]
         labels = {"rijen": "Aantal rijen", "plaatsen_per_rij": "Plaatsen per rij"}
+
+    def clean_locatiecode(self):
+        code = self.cleaned_data["locatiecode"]
+        return code.upper() if code else None
 
 
 class RolKeuze(forms.ModelChoiceField):
@@ -114,13 +118,22 @@ def locatie_form(request, pk=None):
                 bestaand = get_object_or_404(Opslaglocatie.objects.select_for_update(), pk=pk) if pk is not None else None
                 voor = momentopname(bestaand) if bestaand else None
                 locatie = form.save()
+                if not locatie.locatiecode:
+                    basiscode = f"K{locatie.pk:02d}"
+                    code = basiscode
+                    volgnummer = 1
+                    while Opslaglocatie.objects.filter(locatiecode=code).exists():
+                        code = f"{basiscode}X{volgnummer}"
+                        volgnummer += 1
+                    locatie.locatiecode = code
+                    locatie.save(update_fields=["locatiecode"])
                 herstel_vakken(locatie)
                 registreer(request, locatie, "Bewerkt" if pk is not None else "Toegevoegd", voor)
             return redirect("opslag_detail", locatie.pk)
         except forms.ValidationError as fout:
             form.add_error(None, fout)
         except IntegrityError:
-            form.add_error(None, "De locatie kon niet worden opgeslagen. Controleer of de naam al in gebruik is.")
+            form.add_error(None, "De locatie kon niet worden opgeslagen. Controleer of de naam of locatiecode al in gebruik is.")
         except OperationalError as fout:
             if "locked" not in str(fout).lower():
                 raise

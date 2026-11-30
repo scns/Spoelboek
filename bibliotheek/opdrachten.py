@@ -177,12 +177,18 @@ PLAN_SALT = "spoelboek.stl-kleurplan"
 def orderboek(request):
     status = request.GET.get("status", "")
     klant = request.GET.get("klant", "")
+    zoekterm = request.GET.get("q", "").strip()
     opdrachten = Opdracht.objects.select_related("klant", "printer")
     if klant.isascii() and klant.isdecimal() and len(klant) <= 18:
         opdrachten = opdrachten.filter(klant_id=int(klant))
     if status in Opdracht.Status.values:
         opdrachten = opdrachten.filter(status=status)
-    return render(request, "orderboek.html", {"opdrachten": opdrachten, "status": status, "statussen": Opdracht.Status.choices, "klant": klant})
+    if zoekterm:
+        opdrachten = opdrachten.filter(Q(naam__icontains=zoekterm) | Q(ordernummer__icontains=zoekterm))
+    return render(request, "orderboek.html", {
+        "opdrachten": opdrachten, "status": status, "statussen": Opdracht.Status.choices,
+        "klant": klant, "zoekterm": zoekterm,
+    })
 
 
 @login_required

@@ -226,6 +226,7 @@ class Opdracht(models.Model):
         GEANNULEERD = "geannuleerd", "Geannuleerd"
 
     naam = models.CharField(max_length=160)
+    ordernummer = models.CharField("offerte-/ordernummer", max_length=80, blank=True)
     klant = models.ForeignKey(Klant, on_delete=models.PROTECT, null=True, blank=True, related_name="opdrachten")
     printer = models.ForeignKey(Printer, on_delete=models.PROTECT, null=True, blank=True, related_name="opdrachten")
     datum = models.DateField()
@@ -392,6 +393,11 @@ class AlgemeneInstellingen(models.Model):
 
 class Opslaglocatie(models.Model):
     naam = models.CharField(max_length=100, unique=True)
+    locatiecode = models.CharField(
+        "locatiecode", max_length=24, unique=True, null=True, blank=True,
+        validators=[RegexValidator(r"\A[A-Z0-9]+\Z", "Gebruik alleen letters en cijfers.")],
+        help_text="Bijvoorbeeld K03 of REK7. Laat leeg voor een automatisch nummer.",
+    )
     rijen = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(50)])
     plaatsen_per_rij = models.PositiveSmallIntegerField(
         validators=[MinValueValidator(1), MaxValueValidator(50)],
@@ -419,7 +425,8 @@ class Opslagplek(models.Model):
 
     @property
     def vaknummer(self):
-        return f"K{self.locatie_id:02d}-R{self.rij}-P{self.plaats}"
+        code = self.locatie.locatiecode or f"K{self.locatie_id:02d}"
+        return f"{code}-R{self.rij}-P{self.plaats}"
 
     def __str__(self):
         return f"{self.locatie} · {self.vaknummer}"
