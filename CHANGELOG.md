@@ -1,5 +1,10 @@
 # Versielogboek van Spoelboek
 
+## v0.0.17
+
+- Bewaar bij een 3MF-project één STL van de volledige opdracht, met download en aparte totaalraming.
+- Neem het STL-totaal desgewenst mee in een nieuwe opdracht, samen met de opgeslagen kleurplanning.
+
 ## v0.0.16
 
 - Creality Print-3MF-projecten importeren, met filamentslots, beschikbare gewichten en ingebouwde preview.

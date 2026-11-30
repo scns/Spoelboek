@@ -25,6 +25,19 @@
 <button>Berekenen en opslaan</button>
 </form>
 </div>
+<section class="panel">
+<div class="row between"><h2>STL voor de hele opdracht</h2>
+<a class="button secondary" href="{% url 'project3mf_stl' project.pk %}">{% if project.stl_raming %}STL vervangen{% else %}STL toevoegen{% endif %}</a></div>
+{% if project.stl_raming %}
+<p><strong>{{ project.stl_raming.gram }} g geraamd voor de hele opdracht</strong> · {{ project.stl_bestandsnaam }}</p>
+<p>{{ project.stl_raming.volume|floatformat:2 }} cm³ massief per exemplaar · {{ project.stl_raming.aantal }} exemplaren · {{ project.stl_raming.vulling|floatformat:"-2" }}% effectief gevuld volume.</p>
+<div class="actions">
+<a href="{% url 'project3mf_stl_download' project.pk %}">Originele STL downloaden</a>
+<a href="{{ stl_opdracht_url }}">STL-totaal gebruiken in nieuwe opdracht{% if project.berekening %} met de opgeslagen kleurplanning{% endif %}</a>
+</div>
+{% endif %}
+<p class="muted">Het STL-totaal is een aparte raming. De grammen per kleur komen uit de 3MF of uit je invoer.</p>
+</section>
 {% if project.berekening %}
 <section class="panel">
 <div class="row between"><h2>Opgeslagen berekening</h2><a class="button secondary" href="{{ opdracht_url }}">Gebruiken in nieuwe opdracht</a></div>

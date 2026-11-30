@@ -1,0 +1,12 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<section class="narrow">
+<p><a href="{% url 'project3mf' project.pk %}">{{ project.naam }}</a></p>
+<h1>STL voor de hele opdracht</h1>
+<p>Upload het volledige model als gesloten STL. Spoelboek bewaart het originele bestand en raamt één totaalgewicht voor de opdracht.</p>
+<form method="post" enctype="multipart/form-data" class="panel stack">
+{% csrf_token %}{{ form.as_div }}
+<button>Ramen en bewaren</button>
+</form>
+</section>
+{% endblock %}

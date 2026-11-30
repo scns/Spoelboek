@@ -6,7 +6,7 @@ from .models import Aankoop, Berekening3MF, Filament, Logboekregel, Opdracht, Pr
 def momentopname(record):
     waarden = {}
     for veld in record._meta.fields:
-        if veld.primary_key or veld.name in {"boekingscode", "origineel", "preview", "toegevoegd", "bijgewerkt", "sleuven"}:
+        if veld.primary_key or veld.name in {"boekingscode", "origineel", "stl_origineel", "preview", "toegevoegd", "bijgewerkt", "sleuven"}:
             continue
         waarde = getattr(record, veld.attname)
         if veld.name == "foto":

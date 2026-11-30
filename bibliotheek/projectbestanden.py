@@ -17,7 +17,8 @@ from .drie_mf import analyseer
 from .kleurplanning import voorraadplan
 from .logboek import momentopname, registreer
 from .models import Berekening3MF, Filament
-from .opdrachten import PLAN_SALT
+from .opdrachten import PLAN_SALT, STLForm
+from .stl import materiaalraming
 
 
 class ProjectUploadForm(forms.Form):
@@ -94,7 +95,7 @@ def _berekening(form, sleuven):
 
 
 def _projecten():
-    return Berekening3MF.objects.defer("origineel", "preview").annotate(
+    return Berekening3MF.objects.defer("origineel", "stl_origineel", "preview").annotate(
         heeft_preview=Case(When(preview=b"", then=Value(False)), default=Value(True)),
     )
 
@@ -138,29 +139,69 @@ def project_detail(request, pk):
         registreer(request, project, "Bewerkt", voor)
         return redirect("project3mf", pk=project.pk)
 
-    opdracht_url = None
+    opdracht_url, stl_opdracht_url = None, None
+    url = reverse("opdracht_nieuw")
     if project.berekening:
         plan = project.berekening["kleurplan"]
-        token = signing.dumps({
+        gegevens = {
             "gebruiker": request.user.pk, "opdracht": None,
             "kleurplan": [{"filament": rij["filament"], "gram": rij["gram"]} for rij in plan],
-        }, salt=PLAN_SALT, compress=True)
-        opdracht_url = f"{reverse('opdracht_nieuw')}?{urlencode({'plan': token})}"
+        }
+        token = signing.dumps(gegevens, salt=PLAN_SALT, compress=True)
+        opdracht_url = f"{url}?{urlencode({'plan': token})}"
+        if project.stl_raming:
+            token = signing.dumps(dict(gegevens, materiaal_gram=project.stl_raming["gram"]), salt=PLAN_SALT, compress=True)
+            stl_opdracht_url = f"{url}?{urlencode({'plan': token})}"
+    elif project.stl_raming:
+        stl_opdracht_url = f"{url}?{urlencode({'gram': project.stl_raming['gram']})}"
     return render(request, "project3mf.html", {
         "project": project, "form": form, "sleufvelden": form.sleufvelden(project.sleuven),
-        "opdracht_url": opdracht_url,
+        "opdracht_url": opdracht_url, "stl_opdracht_url": stl_opdracht_url,
     })
 
 
 @login_required
-def project_bestand(request, pk, preview=False):
-    veld = "preview" if preview else "origineel"
-    project = get_object_or_404(Berekening3MF.objects.only(veld, "bestandsnaam"), pk=pk)
+@require_http_methods(["GET", "POST"])
+def project_stl(request, pk):
+    project = get_object_or_404(_projecten(), pk=pk)
+    data = request.POST if request.method == "POST" else None
+    form = STLForm(data, request.FILES if data is not None else None, initial=project.stl_raming)
+    form.fields.pop("filament")
+    form.fields["aantal"].help_text = "Hoe vaak moet het hele STL-model worden geprint?"
+    if form.is_valid():
+        invoer = form.cleaned_data
+        bestand = invoer["stl"]
+        try:
+            volume, gram = materiaalraming(bestand, invoer["dichtheid"], invoer["vulling"], invoer["aantal"])
+        except ValueError as fout:
+            form.add_error("stl", str(fout))
+        else:
+            bestand.seek(0)
+            with transaction.atomic():
+                project = get_object_or_404(_projecten().select_for_update(), pk=pk)
+                voor = momentopname(project)
+                project.stl_bestandsnaam = bestand.name
+                project.stl_origineel = bestand.read()
+                project.stl_raming = {
+                    "volume": str(volume), "gram": gram, "aantal": invoer["aantal"],
+                    "dichtheid": str(invoer["dichtheid"]), "vulling": str(invoer["vulling"]),
+                }
+                project.save(update_fields=["stl_bestandsnaam", "stl_origineel", "stl_raming", "bijgewerkt"])
+                registreer(request, project, "Bewerkt", voor)
+            return redirect("project3mf", pk=project.pk)
+    return render(request, "project_stl.html", {"project": project, "form": form})
+
+
+@login_required
+def project_bestand(request, pk, preview=False, stl=False):
+    veld = "preview" if preview else "stl_origineel" if stl else "origineel"
+    naamveld = "stl_bestandsnaam" if stl else "bestandsnaam"
+    project = get_object_or_404(Berekening3MF.objects.only(veld, naamveld), pk=pk)
     inhoud = getattr(project, veld)
     if not inhoud:
         raise Http404
     reactie = FileResponse(
-        BytesIO(inhoud), as_attachment=not preview, filename="voorbeeld.png" if preview else project.bestandsnaam,
+        BytesIO(inhoud), as_attachment=not preview, filename="voorbeeld.png" if preview else getattr(project, naamveld),
         content_type="image/png" if preview else "application/octet-stream",
     )
     reactie["Cache-Control"] = "private, no-store"

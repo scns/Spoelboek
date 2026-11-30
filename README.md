@@ -176,6 +176,10 @@ per slot een filament uit je collectie.
 bekende kosten zoals ze op dat moment waren. Je kunt een opgeslagen berekening
 opnieuw openen, bijwerken of gebruiken in een nieuwe opdracht. Download in
 het overzicht of op de detailpagina opnieuw het originele 3MF-bestand.
+Via **STL toevoegen** kun je bij hetzelfde 3MF-project één STL van de hele
+opdracht bewaren. De raming uit die STL blijft apart van de gramgewichten
+per kleur. Je kunt het STL-totaal gebruiken als totaalraming in een nieuwe
+opdracht en de opgeslagen kleurplanning erbij meenemen.
 De databaseback-up bevat ook de originele bestanden en previews.
 
 ### Rollabels en financiën

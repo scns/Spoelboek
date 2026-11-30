@@ -11,7 +11,7 @@
 <article class="tile">
 {% if project.heeft_preview %}<img class="project-preview" src="{% url 'project3mf_preview' project.pk %}" alt="Voorbeeld van {{ project.naam }}" loading="lazy">{% endif %}
 <h2><a href="{% url 'project3mf' project.pk %}">{{ project.naam }}</a></h2>
-<p>{% if project.berekening %}{{ project.berekening.gram|floatformat:"-2" }} g berekend{% else %}Berekening nog niet opgeslagen{% endif %}</p>
+<p>{% if project.berekening %}{{ project.berekening.gram|floatformat:"-2" }} g per kleur opgeteld{% elif not project.stl_raming %}Berekening nog niet opgeslagen{% endif %}{% if project.stl_raming %}{% if project.berekening %}<br>{% endif %}{{ project.stl_raming.gram }} g STL-totaal{% endif %}</p>
 <a href="{% url 'project3mf_download' project.pk %}">Origineel downloaden</a>
 </article>
 {% empty %}<p>Er zijn nog geen 3MF-projecten opgeslagen.</p>{% endfor %}

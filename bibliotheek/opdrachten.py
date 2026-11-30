@@ -136,7 +136,8 @@ def opdracht_form(request, pk=None):
                 planfout = True
             else:
                 nieuw_plan = [dict(regel, naam=str(varianten[regel["filament"]])) for regel in regels]
-                initial.update(plan_token=token, materiaal_gram=sum(regel["gram"] for regel in nieuw_plan))
+                totaal = gegevens.get("materiaal_gram", sum(regel["gram"] for regel in nieuw_plan))
+                initial.update(plan_token=token, materiaal_gram=totaal)
                 initial["filament"] = nieuw_plan[0]["filament"] if len(nieuw_plan) == 1 else None
 
     form = OpdrachtForm(data, instance=opdracht, initial=initial)
