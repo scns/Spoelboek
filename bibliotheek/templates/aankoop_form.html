@@ -1,6 +1,7 @@
 {% extends "basis.html" %}{% block inhoud %}
-<h1>{% if bewerken %}Aankoop bewerken{% else %}Aankoop toevoegen{% endif %}</h1>
+<h1>{% if bewerken %}Aankoop bewerken{% elif origineel %}Aankoop dupliceren{% else %}Aankoop toevoegen{% endif %}</h1>
 {% if bewerken %}<p>Bij een lager aantal of een verwijderde aankoopregel blijven overtollige rollen als losse rollen in je collectie.</p>{% endif %}
+{% if origineel %}<p>Controleer de overgenomen gegevens. De datum staat op vandaag. Vul eventueel een nieuw bestelnummer en een nieuwe factuurlink in.</p>{% endif %}
 <p><a href="{% url 'filament_nieuw' %}">Nieuwe kleur toevoegen</a></p>
 <form method="post" class="panel">
 {% csrf_token %}
@@ -21,7 +22,7 @@
 <div id="regels">{% for regel in regels %}{% include "aankoop_regel.html" %}{% endfor %}</div>
 <template id="lege-regel">{% include "aankoop_regel.html" with regel=regels.empty_form %}</template>
 <button type="button" class="secondary" id="regel-toevoegen">Aankoopregel toevoegen</button>
-</fieldset><p></p><div class="actions"><button>Aankoop opslaan</button><a href="{% url 'aankopen' %}{% if bewerken %}#aankoop-{{ form.instance.pk }}{% endif %}">Annuleren</a></div></form>
+</fieldset><p></p><div class="actions"><button>Aankoop opslaan</button><a href="{% url 'aankopen' %}{% if bewerken %}#aankoop-{{ form.instance.pk }}{% elif origineel %}#aankoop-{{ origineel.pk }}{% endif %}">Annuleren</a></div></form>
 <script>
 {
   const leverancier = document.getElementById('{{ form.leverancier.id_for_label|escapejs }}');

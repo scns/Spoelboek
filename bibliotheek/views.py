@@ -330,18 +330,33 @@ def _bewaar_aankoopregels(regels, vorige_aantallen):
 @login_required
 @require_http_methods(["GET", "POST"])
 @transaction.atomic
-def aankoop_form(request, pk=None):
+def aankoop_form(request, pk=None, bron_pk=None):
     aankoop = get_object_or_404(Aankoop.objects.select_for_update(), pk=pk) if pk else None
+    origineel = get_object_or_404(Aankoop, pk=bron_pk) if bron_pk else None
     data = request.POST if request.method == "POST" else None
     voor = momentopname(aankoop) if aankoop and data is not None else None
-    form = AankoopForm(
-        data, instance=aankoop,
-        initial=None if aankoop else {"leverancier": request.GET.get("leverancier")},
-    )
-    regels = Regels(
-        data, instance=form.instance,
-        initial=None if aankoop else [{"filament": request.GET.get("kleur")}],
-    )
+
+    beginwaarden = None
+    beginregels = None
+    if origineel and data is None:
+        beginwaarden = {
+            "leverancier": origineel.leverancier_id,
+            "valuta": origineel.valuta,
+            "verzending": origineel.verzending,
+            "korting": origineel.korting,
+            "kortingspercentage": origineel.kortingspercentage,
+        }
+        beginregels = list(origineel.regels.order_by("pk").values(
+            "filament", "aantal", "gewicht_gram", "prijs_per_rol",
+        ))
+    elif aankoop is None and origineel is None:
+        beginwaarden = {"leverancier": request.GET.get("leverancier")}
+        beginregels = [{"filament": request.GET.get("kleur")}]
+
+    form = AankoopForm(data, instance=aankoop, initial=beginwaarden)
+    regels = Regels(data, instance=form.instance, initial=beginregels)
+    if origineel and beginregels:
+        regels.extra = max(0, len(beginregels) - regels.min_num)
     vorige_aantallen = dict(aankoop.regels.values_list("pk", "aantal")) if aankoop and data is not None else {}
     if form.is_valid() and regels.is_valid():
         aankoop = form.save(commit=False)
@@ -356,7 +371,9 @@ def aankoop_form(request, pk=None):
         _bewaar_aankoopregels(regels, vorige_aantallen)
         registreer(request, aankoop, "Bewerkt" if pk else "Toegevoegd", voor)
         return redirect(f"{reverse('aankopen')}#aankoop-{aankoop.pk}")
-    return render(request, "aankoop_form.html", {"form": form, "regels": regels, "bewerken": bool(pk)})
+    return render(request, "aankoop_form.html", {
+        "form": form, "regels": regels, "bewerken": bool(pk), "origineel": origineel,
+    })
 
 
 @login_required

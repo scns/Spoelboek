@@ -21,6 +21,7 @@ urlpatterns = [
     path("aankopen/", views.aankopen, name="aankopen"),
     path("aankopen/nieuw/", views.aankoop_form, name="aankoop_nieuw"),
     path("aankopen/<int:pk>/bewerken/", views.aankoop_form, name="aankoop_bewerken"),
+    path("aankopen/<int:bron_pk>/dupliceren/", views.aankoop_form, name="aankoop_dupliceren"),
     path("leveranciers/", views.leveranciers, name="leveranciers"),
     path("leveranciers/nieuw/", views.leverancier_nieuw, name="leverancier_nieuw"),
     path("kleur/<int:pk>/verwijderen/", views.record_verwijderen, {"soort": "kleur"}, name="filament_verwijderen"),

@@ -1,5 +1,9 @@
 # Versielogboek van Spoelboek
 
+## v0.0.13
+
+- Dupliceer een aankoop om de leverancier, aankoopregels, prijzen, verzending en korting over te nemen in een nieuw formulier.
+
 ## v0.0.12
 
 - Financiën filteren op leverancier, materiaal, kleur en filamentvariant, met uitgavengrafieken per maand en leverancier.

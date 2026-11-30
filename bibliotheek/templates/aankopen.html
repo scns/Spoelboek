@@ -25,7 +25,7 @@
 {% endif %}
 </dl>
 {% endif %}
-<div class="actions"><a href="{% url 'aankoop_bewerken' aankoop.pk %}">Aankoop bewerken</a><a href="{% url 'aankoop_verwijderen' aankoop.pk %}">Aankoop verwijderen</a>{% if aankoop.factuurlink %}<a href="{{ aankoop.factuurlink }}">Factuur bekijken</a>{% endif %}</div>
+<div class="actions"><a href="{% url 'aankoop_bewerken' aankoop.pk %}">Aankoop bewerken</a><a href="{% url 'aankoop_dupliceren' aankoop.pk %}">Aankoop dupliceren</a><a href="{% url 'aankoop_verwijderen' aankoop.pk %}">Aankoop verwijderen</a>{% if aankoop.factuurlink %}<a href="{{ aankoop.factuurlink }}">Factuur bekijken</a>{% endif %}</div>
 </div>
 </details>
 {% empty %}<p>Geen aankopen gevonden.</p>{% endfor %}
