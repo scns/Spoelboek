@@ -239,6 +239,12 @@ class Opdracht(models.Model):
     prijs_per_kg = models.DecimalField("inkoopprijs per kg", max_digits=9, decimal_places=2,
                                      null=True, blank=True, validators=[MinValueValidator(0)])
     printuren = models.DecimalField(max_digits=7, decimal_places=2, default=0, validators=[MinValueValidator(0)])
+    werkelijke_printuren = models.DecimalField(
+        max_digits=7, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)],
+    )
+    werkelijke_overige_kosten = models.DecimalField(
+        max_digits=9, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)],
+    )
     machine_uurtarief = models.DecimalField(max_digits=9, decimal_places=2, default=0, validators=[MinValueValidator(0)])
     overige_kosten = models.DecimalField(max_digits=9, decimal_places=2, default=0, validators=[MinValueValidator(0)])
     opslag = models.DecimalField("opslag op kostprijs (%)", max_digits=7, decimal_places=2,
@@ -320,6 +326,8 @@ class OpdrachtFilament(models.Model):
 class Verbruik(models.Model):
     tijdstip = models.DateTimeField(auto_now_add=True)
     rol = models.ForeignKey(Rol, on_delete=models.SET_NULL, null=True, related_name="verbruik")
+    filament = models.ForeignKey(Filament, on_delete=models.SET_NULL, null=True, editable=False)
+    mislukte_print = models.BooleanField(default=False)
     rolnummer = models.PositiveBigIntegerField()
     filamentnaam = models.CharField(max_length=260)
     opdracht = models.ForeignKey(Opdracht, on_delete=models.PROTECT, null=True, blank=True, related_name="verbruik")

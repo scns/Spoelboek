@@ -90,6 +90,21 @@ aan te maken volgens de opgeslagen indeling. Rollen in geldige vakken behouden
 hun plek. Kies **Locatie verwijderen** om een lege kast of een leeg rek te
 verwijderen.
 
+### Voorraad reserveren en rollen pakken
+
+- Zet een opdracht op **Gepland** of **In uitvoering** om het resterende
+  filament per kleur te reserveren. Spoelboek verdeelt bekend restgewicht op
+  volgorde van leverdatum. Opdrachten zonder leverdatum volgen daarna.
+- Open vanuit de opdracht de **Picklijst** voor rolnummers, vakcodes en grammen.
+  Klik op een rolnummer om verbruik voor die opdracht te boeken.
+- In **Voorraad → Voorraadplanning** zie je fysieke, gereserveerde en vrije
+  voorraad. Het inkoopvoorstel trekt bekend onderweg gewicht af van het tekort
+  en toont de laatst geregistreerde leverancier per kleur.
+- Open een vak en kies **Vaklabel printen**. Scan het vaklabel met je telefoon,
+  kies bij een vrij vak **Rol toevoegen via rollabel** en scan het rollabel
+  binnen 15 minuten in dezelfde browser. Kies **Plaatsen in …** op de rolpagina
+  en sla de plaatsing op.
+
 ### Verbruik boeken
 
 Kies **Verbruik boeken** bij een rol, voer het aantal grammen in en selecteer
@@ -102,6 +117,15 @@ Als de aankoopprijs en het oorspronkelijke nettogewicht van de rol bekend
 zijn, legt Spoelboek de materiaalkosten van de boeking vast. Die kosten
 gebruiken de betaalde prijs per rol op dat moment, vóór bestelkorting en
 verzending.
+
+### Nacalculatie
+
+Vul bij **Opdracht bewerken** de werkelijke printuren en eventueel de werkelijke
+overige kosten in. Vink **Mislukte print** aan bij een bijbehorende
+verbruiksboeking. Dat verbruik telt mee in de kosten. De materiaalbehoefte blijft
+open voor de herdruk. De opdrachtpagina vergelijkt de geboekte kosten en de
+marge met de raming. Voor de werkelijke kostprijs moeten de materiaalboekingen
+een bekende kostprijs in de opdrachtvaluta hebben.
 
 ## Leveranciers en inkopen
 

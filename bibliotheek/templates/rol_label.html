@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Label voor rol {{ rol.pk }} · Spoelboek</title>
+<title>{% block titel %}Label voor rol {{ rol.pk }}{% endblock %} · Spoelboek</title>
 <style>
 body{margin:1rem;font:1rem system-ui,sans-serif;color:#162921}
 main{max-width:38rem;margin:auto}
@@ -23,6 +23,7 @@ button{font:inherit;padding:.5rem .8rem;cursor:pointer}
 </head>
 <body>
 <main>
+{% block label %}
 <h1 class="scherm">Rollabel</h1>
 <nav class="scherm" aria-label="Labelacties">
 <button type="button" onclick="window.print()">Label printen</button>
@@ -37,6 +38,7 @@ button{font:inherit;padding:.5rem .8rem;cursor:pointer}
 </div><img class="qr" src="{% url 'rol_qr' rol.pk %}" alt="QR-code om verbruik voor deze rol te boeken">
 </div>
 <p class="scherm">Druk af op 100% voor een label van 60 mm breed. Open Spoelboek via een adres dat je telefoon kan bereiken voordat je het label print.</p>
+{% endblock %}
 </main>
 </body>
 </html>

@@ -186,3 +186,13 @@ legend { font-weight: 700; margin-bottom: .5rem }
 .opslagvak.bezet {
     border-style: solid;
 }
+
+@media print {
+    body.picklijst-pagina { display: block; background: white }
+    .picklijst-pagina .zijbalk,
+    .picklijst-pagina .pagina-voet,
+    .picklijst-pagina .overslaan,
+    .picklijst-pagina .picklijst-actie { display: none }
+    .picklijst-pagina .app-inhoud { padding: 0 }
+    .picklijst-pagina .table-wrap { overflow: visible }
+}

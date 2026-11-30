@@ -1,6 +1,6 @@
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
-from . import algemeen, opdrachten, opslag, projectbestanden, stamgegevens, views, vormgeving
+from . import algemeen, opdrachten, opslag, projectbestanden, stamgegevens, views, voorraadplanning, vormgeving
 
 urlpatterns = [
     path("vormgeving/<str:naam>", vormgeving.bestand, name="vormgeving"),
@@ -37,6 +37,11 @@ urlpatterns = [
     path("stl-calculator/", opdrachten.stl_calculator, name="stl_calculator"),
     path("rol/<int:pk>/verbruik/", opdrachten.verbruik_boeken, name="verbruik_boeken"),
     path("rol/<int:pk>/qr/", views.rol_qr, name="rol_qr"),
+    path("voorraadplanning/", voorraadplanning.overzicht, name="voorraadplanning"),
+    path("orderboek/<int:pk>/picklijst/", voorraadplanning.picklijst, name="opdracht_picklijst"),
+    path("opslag/plek/<int:pk>/label/", opslag.plek_label, name="opslag_plek_label"),
+    path("opslag/plek/<int:pk>/qr/", opslag.plek_qr, name="opslag_plek_qr"),
+    path("opslag/plek/<int:pk>/scan/", opslag.plek_scan, name="opslag_plek_scan"),
     path("opslag/", opslag.overzicht, name="opslag"),
     path("opslag/nieuw/", opslag.locatie_form, name="opslag_nieuw"),
     path("opslag/<int:pk>/", opslag.detail, name="opslag_detail"),

@@ -46,21 +46,26 @@
 <dt>Geraamde marge</dt><dd>{% include "bedrag.html" with bedrag=marge valuta=opdracht.valuta %}</dd>
 </dl>
 </section>
-<section class="panel"><h2>Geboekt verbruik</h2>
+<section class="panel"><h2>Nacalculatie</h2>
 <dl>
-<dt>Filament</dt><dd>{{ gram }} g</dd>
+<dt>Geboekt filament</dt><dd>{{ gram }} g{% if mislukt_gram %} · {{ mislukt_gram }} g aan mislukte prints{% endif %}</dd>
+<dt>Printuren</dt><dd>{{ opdracht.printuren }} uur geraamd · {{ opdracht.werkelijke_printuren|default_if_none:"—" }} werkelijk</dd>
 <dt>Materiaalkosten</dt><dd>{% include "bedrag.html" with bedrag=materiaal valuta=opdracht.valuta %}</dd>
-<dt>Kostprijs met geboekt materiaal</dt><dd>{% include "bedrag.html" with bedrag=geboekte_kostprijs valuta=opdracht.valuta %}</dd>
-<dt>Marge met geboekt materiaal</dt><dd>{% include "bedrag.html" with bedrag=geboekte_marge valuta=opdracht.valuta %}</dd>
+<dt>Werkelijke kostprijs</dt><dd>{% include "bedrag.html" with bedrag=geboekte_kostprijs valuta=opdracht.valuta %}</dd>
+<dt>Verschil met geraamde kostprijs</dt><dd>{% include "bedrag.html" with bedrag=verschil_kostprijs valuta=opdracht.valuta %}</dd>
+<dt>Werkelijke marge</dt><dd>{% include "bedrag.html" with bedrag=geboekte_marge valuta=opdracht.valuta %}</dd>
 </dl>
+{% if opdracht.werkelijke_printuren == None %}<p>Vul de werkelijke printuren in bij Opdracht bewerken om de nacalculatie af te ronden.</p>{% endif %}
+{% if opdracht.werkelijke_overige_kosten == None %}<p>Zonder werkelijk bedrag voor overige kosten gebruikt de nacalculatie de raming.</p>{% endif %}
 {% if verbruik and materiaal == None %}<p>De kosten zijn pas compleet als alle boekingen een aankoopprijs en rolgewicht hebben in de valuta van de opdracht.</p>{% endif %}
 <p><a href="{% url 'rollen' %}?opdracht={{ opdracht.pk }}">Verbruik boeken vanaf een rol</a></p>
 
 </section>
 </div>
+{% include "reserveringen.html" %}
 <section class="panel">
 <h2>Inkoop voor deze opdracht</h2>
-{% if voorraad and not planning %}
+{% if voorraad and not planning and not reserveert %}
 <p>{{ opdracht.filament }} · {{ voorraad.gram }} g bekende voorraad{% if voorraad.onbekend %} · {{ voorraad.onbekend }} met onbekend gewicht{% endif %}</p>
 {% if tekort %}<p>Op basis van het bekende restgewicht kom je {{ tekort }} g tekort voor de volledige raming.</p>{% endif %}
 {% endif %}
@@ -79,7 +84,7 @@
 <tbody>{% for boeking in verbruik %}
 <tr><td>{{ boeking.tijdstip|date:"d-m-Y H:i" }}</td>
 <td>{% if boeking.rol_id %}<a href="{% url 'verbruik_boeken' boeking.rol_id %}">Rol {{ boeking.rolnummer }}</a>{% else %}Rol {{ boeking.rolnummer }}{% endif %} · {{ boeking.filamentnaam }}</td>
-<td>{{ boeking.gram }} g</td>
+<td>{{ boeking.gram }} g{% if boeking.mislukte_print %} · Mislukte print{% endif %}</td>
 <td>{% include "bedrag.html" with bedrag=boeking.kosten valuta=boeking.valuta %}</td></tr>
 {% endfor %}</tbody>
 </table>
