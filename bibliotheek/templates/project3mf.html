@@ -2,7 +2,7 @@
 {% block inhoud %}
 <p><a href="{% url 'projecten3mf' %}">3MF-projecten</a></p>
 <div class="row between"><h1>{{ project.naam }}</h1><a class="button secondary" href="{% url 'project3mf_download' project.pk %}">Origineel downloaden</a></div>
-<p>{{ project.categorie|default:"Zonder categorie" }} · <a href="{% url 'project3mf_categorie' project.pk %}">Categorie wijzigen</a></p>
+<p>{{ project.categorie|default:"Zonder categorie" }} · <a href="{% url 'project3mf_categorie' project.pk %}">Categorie wijzigen</a> · <a href="{% url 'project3mf_naam' project.pk %}">Naam wijzigen</a></p>
 <div class="split">
 <section class="panel">
 <h2>Voorbeeld</h2>

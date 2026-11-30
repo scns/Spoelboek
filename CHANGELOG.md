@@ -1,5 +1,9 @@
 # Versielogboek van Spoelboek
 
+## v0.0.22
+
+- De naam van een opgeslagen 3MF-project kan worden gewijzigd. De oorspronkelijke bestandsnaam blijft behouden.
+
 ## v0.0.21
 
 - Nieuwe vormgeving voor de hele app met een Spoelboek-logo, vaste navigatie en opnieuw vormgegeven tabellen, kaarten en formulieren.

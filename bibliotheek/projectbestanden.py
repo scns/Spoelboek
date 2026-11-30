@@ -36,6 +36,10 @@ class CategorieForm(forms.Form):
         return next((categorie for categorie in _categorieen() if categorie.casefold() == naam.casefold()), naam)
 
 
+class ProjectnaamForm(forms.Form):
+    naam = forms.CharField(max_length=160, label="Naam in het overzicht")
+
+
 class ProjectUploadForm(CategorieForm):
     field_order = ["naam", "bestand", "categorie"]
     naam = forms.CharField(max_length=160, required=False, label="Naam in het overzicht")
@@ -192,18 +196,22 @@ def project_detail(request, pk):
 @login_required
 @require_http_methods(["GET", "POST"])
 @transaction.atomic
-def project_categorie(request, pk):
+def project_gegeven_wijzigen(request, pk, veld):
     project = get_object_or_404(_projecten().select_for_update(), pk=pk)
     data = request.POST if request.method == "POST" else None
-    form = CategorieForm(data, initial={"categorie": project.categorie})
+    is_categorie = veld == "categorie"
+    formulier = CategorieForm if is_categorie else ProjectnaamForm
+    form = formulier(data, initial={veld: getattr(project, veld)})
     if form.is_valid():
         voor = momentopname(project)
-        project.categorie = form.cleaned_data["categorie"]
-        project.save(update_fields=["categorie", "bijgewerkt"])
+        setattr(project, veld, form.cleaned_data[veld])
+        project.save(update_fields=[veld, "bijgewerkt"])
         registreer(request, project, "Bewerkt", voor)
         return redirect("project3mf", pk=pk)
-    return render(request, "project_categorie.html", {
-        "project": project, "form": form, "categorieen": _categorieen(),
+    return render(request, "project_gegeven.html", {
+        "project": project, "form": form,
+        "titel": "Categorie wijzigen" if is_categorie else "Projectnaam wijzigen",
+        "categorieen": _categorieen() if is_categorie else [],
     })
 
 
