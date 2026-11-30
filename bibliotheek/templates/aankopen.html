@@ -5,17 +5,41 @@
 <label>Kleur<select name="kleur"><option value="">Alle kleuren</option>{% for item in kleuren %}<option value="{{ item.pk }}" {% if kleur_id == item.pk|stringformat:"s" %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
 <label>Jaar<input name="jaar" type="number" min="1" max="9999" value="{{ jaar }}"></label><button>Filteren</button>
 </form>
-{% for aankoop in aankopen %}<article class="order" id="aankoop-{{ aankoop.pk }}">
-<div class="row between"><h2>{{ aankoop.leverancier }}</h2><span>{{ aankoop.datum }}</span></div>
-{% if aankoop.bestelnummer %}<p>Bestelling {{ aankoop.bestelnummer }}</p>{% endif %}
+{% for aankoop in aankopen %}
+<details class="order aankoop" id="aankoop-{{ aankoop.pk }}">
+<summary>
+<span class="aankoop-hoofdregel">
+<strong>{{ aankoop.leverancier }}</strong>
+<span>{{ aankoop.datum }}{% if aankoop.bestelnummer %} · Bestelling {{ aankoop.bestelnummer }}{% endif %}</span>
+<strong>{% include "bedrag.html" with bedrag=aankoop.totaal valuta=aankoop.valuta %}</strong>
+</span>
+</summary>
+<div class="aankoop-details">
 <div class="table-wrap"><table><thead><tr><th>Kleur</th><th>Rollen</th><th>Prijs per rol</th><th>Prijs per kg</th></tr></thead>
 <tbody>{% for regel in aankoop.regels.all %}<tr><td><a href="{% url 'detail' regel.filament_id %}">{{ regel.filament }}</a>{% if regel.gewicht_gram %}<br><small>{{ regel.gewicht_gram }} g per rol</small>{% endif %}</td><td>{{ regel.aantal }}</td><td>{% include "bedrag.html" with bedrag=regel.prijs_per_rol valuta=aankoop.valuta %}</td><td>{% include "bedrag.html" with bedrag=regel.prijs_per_kilo valuta=aankoop.valuta %}</td></tr>{% endfor %}</tbody></table></div>
+{% if aankoop.verzending != None or aankoop.korting != None or aankoop.kortingspercentage != None %}
 <dl>{% if aankoop.verzending != None %}<dt>Verzending</dt><dd>{% include "bedrag.html" with bedrag=aankoop.verzending valuta=aankoop.valuta %}</dd>{% endif %}
 {% if aankoop.korting != None or aankoop.kortingspercentage != None %}
 <dt>Bestelkorting{% if aankoop.kortingspercentage != None %} ({{ aankoop.kortingspercentage|floatformat:"-2" }}%) {% endif %}</dt>
 <dd>{% include "bedrag.html" with bedrag=aankoop.kortingsbedrag valuta=aankoop.valuta %}</dd>
 {% endif %}
-<dt>Totaal</dt><dd>{% include "bedrag.html" with bedrag=aankoop.totaal valuta=aankoop.valuta %}</dd></dl>
+</dl>
+{% endif %}
 <div class="actions"><a href="{% url 'aankoop_bewerken' aankoop.pk %}">Aankoop bewerken</a><a href="{% url 'aankoop_verwijderen' aankoop.pk %}">Aankoop verwijderen</a>{% if aankoop.factuurlink %}<a href="{{ aankoop.factuurlink }}">Factuur bekijken</a>{% endif %}</div>
-</article>{% empty %}<p>Geen aankopen gevonden.</p>{% endfor %}
+</div>
+</details>
+{% empty %}<p>Geen aankopen gevonden.</p>{% endfor %}
+<script>
+{
+    function openGelinkteAankoop() {
+        const aankoop = document.getElementById(window.location.hash.slice(1));
+        if (aankoop?.matches('details.aankoop')) {
+            aankoop.open = true;
+        }
+    }
+
+    openGelinkteAankoop();
+    window.addEventListener('hashchange', openGelinkteAankoop);
+}
+</script>
 {% endblock %}
