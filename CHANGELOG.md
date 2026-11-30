@@ -1,5 +1,10 @@
 # Versielogboek van Spoelboek
 
+## v0.0.18
+
+- Deel 3MF-projecten in categorieën in en filter het overzicht per categorie.
+- Verwijder de STL-totaalraming of berekening per kleur afzonderlijk met behoud van de bestanden.
+
 ## v0.0.17
 
 - Bewaar bij een 3MF-project één STL van de volledige opdracht, met download en aparte totaalraming.

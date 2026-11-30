@@ -1,0 +1,12 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<section class="narrow">
+<h1>Categorie wijzigen</h1>
+<p>{{ project.naam }}</p>
+<form method="post" class="panel stack">
+{% csrf_token %}{{ form.as_div }}
+{% include "categorie_suggesties.html" %}
+<div class="actions"><button>Opslaan</button><a href="{% url 'project3mf' project.pk %}">Annuleren</a></div>
+</form>
+</section>
+{% endblock %}

@@ -2,6 +2,7 @@
 {% block inhoud %}
 <p><a href="{% url 'projecten3mf' %}">3MF-projecten</a></p>
 <div class="row between"><h1>{{ project.naam }}</h1><a class="button secondary" href="{% url 'project3mf_download' project.pk %}">Origineel downloaden</a></div>
+<p>{{ project.categorie|default:"Zonder categorie" }} · <a href="{% url 'project3mf_categorie' project.pk %}">Categorie wijzigen</a></p>
 <div class="split">
 <section class="panel">
 <h2>Voorbeeld</h2>
@@ -27,20 +28,21 @@
 </div>
 <section class="panel">
 <div class="row between"><h2>STL voor de hele opdracht</h2>
-<a class="button secondary" href="{% url 'project3mf_stl' project.pk %}">{% if project.stl_raming %}STL vervangen{% else %}STL toevoegen{% endif %}</a></div>
+<a class="button secondary" href="{% url 'project3mf_stl' project.pk %}">{% if project.stl_bestandsnaam %}STL ramen of vervangen{% else %}STL toevoegen{% endif %}</a></div>
 {% if project.stl_raming %}
 <p><strong>{{ project.stl_raming.gram }} g geraamd voor de hele opdracht</strong> · {{ project.stl_bestandsnaam }}</p>
 <p>{{ project.stl_raming.volume|floatformat:2 }} cm³ massief per exemplaar · {{ project.stl_raming.aantal }} exemplaren · {{ project.stl_raming.vulling|floatformat:"-2" }}% effectief gevuld volume.</p>
 <div class="actions">
-<a href="{% url 'project3mf_stl_download' project.pk %}">Originele STL downloaden</a>
+<a href="{% url 'project3mf_wissen' project.pk 'stl' %}">STL-totaalraming verwijderen</a>
 <a href="{{ stl_opdracht_url }}">STL-totaal gebruiken in nieuwe opdracht{% if project.berekening %} met de opgeslagen kleurplanning{% endif %}</a>
 </div>
 {% endif %}
+{% if project.stl_bestandsnaam %}<p><a href="{% url 'project3mf_stl_download' project.pk %}">Originele STL downloaden</a></p>{% endif %}
 <p class="muted">Het STL-totaal is een aparte raming. De grammen per kleur komen uit de 3MF of uit je invoer.</p>
 </section>
 {% if project.berekening %}
 <section class="panel">
-<div class="row between"><h2>Opgeslagen berekening</h2><a class="button secondary" href="{{ opdracht_url }}">Gebruiken in nieuwe opdracht</a></div>
+<div class="row between"><h2>Opgeslagen berekening</h2><a class="button secondary" href="{{ opdracht_url }}">Gebruiken in nieuwe opdracht</a><a href="{% url 'project3mf_wissen' project.pk 'kleur' %}">Berekening per kleur verwijderen</a></div>
 <p><strong>{{ project.berekening.gram|floatformat:"-2" }} g totaal</strong> · {{ project.bijgewerkt|date:"d-m-Y H:i" }}</p>
 <p>De voorraad en kosten hieronder zijn vastgelegd bij de berekening. Het rolvoorstel rondt per variant naar boven af op hele grammen.</p>
 <div class="table-wrap"><table>

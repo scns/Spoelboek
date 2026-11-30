@@ -180,6 +180,9 @@ Via **STL toevoegen** kun je bij hetzelfde 3MF-project één STL van de hele
 opdracht bewaren. De raming uit die STL blijft apart van de gramgewichten
 per kleur. Je kunt het STL-totaal gebruiken als totaalraming in een nieuwe
 opdracht en de opgeslagen kleurplanning erbij meenemen.
+Geef je project een categorie tijdens het importeren of via **Categorie wijzigen**.
+In het overzicht kun je op categorie filteren. Je kunt de STL-raming en
+kleurberekening afzonderlijk wissen en opnieuw maken met behoud van de bestanden.
 De databaseback-up bevat ook de originele bestanden en previews.
 
 ### Rollabels en financiën

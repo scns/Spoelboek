@@ -56,6 +56,8 @@ class STLForm(forms.Form):
 
     def clean_stl(self):
         bestand = self.cleaned_data["stl"]
+        if bestand is None:
+            return None
         if bestand.size > 5_000_000 or not bestand.name.lower().endswith(".stl"):
             raise forms.ValidationError("Kies een STL-bestand van maximaal 5 MB.")
         return bestand

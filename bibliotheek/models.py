@@ -221,6 +221,7 @@ class Verbruik(models.Model):
 
 class Berekening3MF(models.Model):
     naam = models.CharField(max_length=160)
+    categorie = models.CharField(max_length=100, blank=True)
     bestandsnaam = models.CharField(max_length=255)
     origineel = models.BinaryField()
     stl_bestandsnaam = models.CharField(max_length=255, blank=True)

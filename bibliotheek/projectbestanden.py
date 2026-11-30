@@ -21,7 +21,23 @@ from .opdrachten import PLAN_SALT, STLForm
 from .stl import materiaalraming
 
 
-class ProjectUploadForm(forms.Form):
+def _categorieen():
+    return list(Berekening3MF.objects.exclude(categorie="").order_by("categorie").values_list("categorie", flat=True).distinct())
+
+
+class CategorieForm(forms.Form):
+    categorie = forms.CharField(
+        max_length=100, required=False, widget=forms.TextInput(attrs={"list": "categorieen"}),
+        help_text="Kies een bestaande categorie of typ een nieuwe naam.",
+    )
+
+    def clean_categorie(self):
+        naam = self.cleaned_data["categorie"]
+        return next((categorie for categorie in _categorieen() if categorie.casefold() == naam.casefold()), naam)
+
+
+class ProjectUploadForm(CategorieForm):
+    field_order = ["naam", "bestand", "categorie"]
     naam = forms.CharField(max_length=160, required=False, label="Naam in het overzicht")
     bestand = forms.FileField(label="Origineel 3MF-project", widget=forms.ClearableFileInput(attrs={"accept": ".3mf"}))
 
@@ -116,13 +132,26 @@ def projecten(request):
             with transaction.atomic():
                 project = Berekening3MF.objects.create(
                     naam=form.cleaned_data["naam"] or bestand.name[:-4][:160], bestandsnaam=bestand.name,
-                    origineel=inhoud, preview=preview, sleuven=sleuven,
+                    categorie=form.cleaned_data["categorie"], origineel=inhoud, preview=preview, sleuven=sleuven,
                 )
                 registreer(request, project, "Toegevoegd")
             return redirect("project3mf", pk=project.pk)
     lijst = _projecten().defer("sleuven")
+    categorieen = _categorieen()
+    categorie = request.GET.get("categorie", "")
+    filter_keuze = request.GET.get("filter", "")
+    if filter_keuze == "zonder":
+        lijst = lijst.filter(categorie="")
+    elif categorie in categorieen:
+        lijst = lijst.filter(categorie=categorie)
+    else:
+        categorie = ""
     pagina = Paginator(lijst, 20).get_page(request.GET.get("pagina"))
-    return render(request, "projecten3mf.html", {"form": form, "pagina": pagina})
+    return render(request, "projecten3mf.html", {
+        "form": form, "pagina": pagina, "categorieen": categorieen,
+        "categorie": categorie, "zonder_categorie": filter_keuze == "zonder",
+        "filters": urlencode({"categorie": categorie, "filter": filter_keuze}),
+    })
 
 
 @login_required
@@ -162,32 +191,84 @@ def project_detail(request, pk):
 
 @login_required
 @require_http_methods(["GET", "POST"])
+@transaction.atomic
+def project_categorie(request, pk):
+    project = get_object_or_404(_projecten().select_for_update(), pk=pk)
+    data = request.POST if request.method == "POST" else None
+    form = CategorieForm(data, initial={"categorie": project.categorie})
+    if form.is_valid():
+        voor = momentopname(project)
+        project.categorie = form.cleaned_data["categorie"]
+        project.save(update_fields=["categorie", "bijgewerkt"])
+        registreer(request, project, "Bewerkt", voor)
+        return redirect("project3mf", pk=pk)
+    return render(request, "project_categorie.html", {
+        "project": project, "form": form, "categorieen": _categorieen(),
+    })
+
+
+WISBARE_BEREKENINGEN = {
+    "stl": ("stl_raming", "STL-totaalraming"),
+    "kleur": ("berekening", "Berekening per kleur"),
+}
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def project_berekening_wissen(request, pk, soort):
+    if soort not in WISBARE_BEREKENINGEN:
+        raise Http404
+    veld, titel = WISBARE_BEREKENINGEN[soort]
+    project = get_object_or_404(_projecten().select_for_update(), pk=pk)
+    if request.method == "POST":
+        if getattr(project, veld):
+            voor = momentopname(project)
+            setattr(project, veld, {})
+            project.save(update_fields=[veld, "bijgewerkt"])
+            registreer(request, project, "Bewerkt", voor)
+        return redirect("project3mf", pk=pk)
+    if not getattr(project, veld):
+        return redirect("project3mf", pk=pk)
+    return render(request, "verwijderen.html", {
+        "soort": titel, "naam": project.naam,
+        "uitleg": "Alleen deze opgeslagen berekening wordt gewist. De bestanden en preview blijven beschikbaar.",
+        "annuleren": reverse("project3mf", args=[pk]),
+    })
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
 def project_stl(request, pk):
-    project = get_object_or_404(_projecten(), pk=pk)
+    project = get_object_or_404(_projecten().select_for_update(), pk=pk)
     data = request.POST if request.method == "POST" else None
     form = STLForm(data, request.FILES if data is not None else None, initial=project.stl_raming)
     form.fields.pop("filament")
+    form.fields["stl"].required = not bool(project.stl_bestandsnaam)
     form.fields["aantal"].help_text = "Hoe vaak moet het hele STL-model worden geprint?"
     if form.is_valid():
         invoer = form.cleaned_data
-        bestand = invoer["stl"]
+        upload = invoer["stl"]
+        bestand = upload if upload else BytesIO(project.stl_origineel)
         try:
             volume, gram = materiaalraming(bestand, invoer["dichtheid"], invoer["vulling"], invoer["aantal"])
         except ValueError as fout:
             form.add_error("stl", str(fout))
         else:
-            bestand.seek(0)
-            with transaction.atomic():
-                project = get_object_or_404(_projecten().select_for_update(), pk=pk)
-                voor = momentopname(project)
-                project.stl_bestandsnaam = bestand.name
-                project.stl_origineel = bestand.read()
-                project.stl_raming = {
-                    "volume": str(volume), "gram": gram, "aantal": invoer["aantal"],
-                    "dichtheid": str(invoer["dichtheid"]), "vulling": str(invoer["vulling"]),
-                }
-                project.save(update_fields=["stl_bestandsnaam", "stl_origineel", "stl_raming", "bijgewerkt"])
-                registreer(request, project, "Bewerkt", voor)
+            voor = momentopname(project)
+            velden = ["stl_raming", "bijgewerkt"]
+            if upload:
+                upload.seek(0)
+                project.stl_bestandsnaam = upload.name
+                project.stl_origineel = upload.read()
+                velden.extend(["stl_bestandsnaam", "stl_origineel"])
+            project.stl_raming = {
+                "volume": str(volume), "gram": gram, "aantal": invoer["aantal"],
+                "dichtheid": str(invoer["dichtheid"]), "vulling": str(invoer["vulling"]),
+            }
+            project.save(update_fields=velden)
+            registreer(request, project, "Bewerkt", voor)
             return redirect("project3mf", pk=project.pk)
     return render(request, "project_stl.html", {"project": project, "form": form})
 
