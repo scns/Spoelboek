@@ -1,0 +1,28 @@
+{% load l10n %}
+<figure class="panel prijsgrafiek">
+<figcaption><strong>Prijsverloop per rol · {{ grafiek.valuta }}</strong></figcaption>
+<svg viewBox="0 0 412 178" role="img" aria-label="Aankoopprijzen per rol in {{ grafiek.valuta }}. De bedragen per aankoop staan in de tabel hieronder.">
+<g fill="none" stroke="var(--line)">
+<path d="M96 20H396 M96 80H396 M96 140H396 M96 20V140"/>
+</g>
+<g fill="var(--muted)">
+<text x="88" y="20" text-anchor="end" dominant-baseline="middle">{{ grafiek.hoog|floatformat:2 }}</text>
+<text x="88" y="140" text-anchor="end" dominant-baseline="middle">{{ grafiek.laag|floatformat:2 }}</text>
+{% if grafiek.begin == grafiek.einde %}
+<text x="246" y="163" text-anchor="middle">{{ grafiek.begin|date:"d-m-Y" }}</text>
+{% else %}
+<text x="96" y="163">{{ grafiek.begin|date:"d-m-Y" }}</text>
+<text x="396" y="163" text-anchor="end">{{ grafiek.einde|date:"d-m-Y" }}</text>
+{% endif %}
+</g>
+{% if grafiek.lijn %}
+<polyline fill="none" stroke="var(--accent)" stroke-width="2" points="{% for punt in grafiek.punten %}{{ punt.x|unlocalize }},{{ punt.y|unlocalize }} {% endfor %}"/>
+{% endif %}
+{% for punt in grafiek.punten %}
+<circle cx="{{ punt.x|unlocalize }}" cy="{{ punt.y|unlocalize }}" r="4" fill="var(--accent)">
+<title>{{ punt.regel.aankoop.datum|date:"d-m-Y" }} · {{ punt.regel.aankoop.leverancier }} · {{ punt.regel.prijs_per_rol|floatformat:2 }} {{ grafiek.valuta }} per rol{% if punt.regel.gewicht_gram %} · {{ punt.regel.gewicht_gram }} g{% endif %}</title>
+</circle>
+{% endfor %}
+</svg>
+<small>De grafiek gebruikt de ingevoerde prijs per rol, vóór eventuele bestelkorting en verzending.</small>
+</figure>

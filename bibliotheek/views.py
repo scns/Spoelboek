@@ -13,6 +13,7 @@ from django.views.decorators.http import require_http_methods
 from . import catalogus as bron
 from .forms import AankoopForm, FilamentForm, LeverancierForm, ProefprintForm, Regels, RolForm
 from .models import Aankoop, Aankoopregel, Filament, Leverancier, Proefprint, Rol
+from .prijsgrafiek import prijsgrafieken
 
 
 def _proefprints():
@@ -72,7 +73,10 @@ def collectie(request):
 def detail(request, pk):
     kleur = get_object_or_404(Filament, pk=pk)
     regels = kleur.aankoopregels.select_related("aankoop__leverancier").order_by("-aankoop__datum", "-pk")
-    return render(request, "detail.html", {"kleur": kleur, "regels": regels, "proeven": _proefprints().filter(filament=kleur)})
+    return render(request, "detail.html", {
+        "kleur": kleur, "regels": regels, "grafieken": prijsgrafieken(regels),
+        "proeven": _proefprints().filter(filament=kleur),
+    })
 
 
 @login_required
