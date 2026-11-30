@@ -48,14 +48,22 @@ Open http://127.0.0.1:8000 en log in met het account dat je hebt aangemaakt.
 Bewaar voor later gebruik dezelfde geheime sleutel in je privé-omgevingsconfiguratie.
 Met een andere sleutel verlopen bestaande sessies.
 
+## Versies
+
+Op de [GitHub-releasepagina](https://github.com/scns/Spoelboek/releases) staat
+per versie een download en een overzicht van wijzigingen. De app toont het
+versienummer onderaan de pagina. Voor een volgende `0.0.x`-release werk je
+eerst `VERSIE` bij in `bibliotheek/versie.py` en maak je daarna een Git-tag
+met hetzelfde versienummer en het voorvoegsel `v`.
+
 ## Bijwerken
 
 Stop Spoelboek met **Ctrl+C** en maak een kopie van je datamap
 (standaard `data`). Daarin staan de database en de proefprintfoto’s.
 
-- **Geïnstalleerd via Download ZIP:** [download de nieuwste ZIP](https://github.com/scns/Spoelboek/archive/refs/heads/main.zip)
-  en pak die uit in een tijdelijke map. Kopieer de **inhoud** van de uitgepakte
-  map `Spoelboek-main` naar je bestaande Spoelboek-map, waar `manage.py` staat.
+- **Geïnstalleerd via Download ZIP:** open de [nieuwste release](https://github.com/scns/Spoelboek/releases/latest),
+  download **Source code (zip)** en pak die uit in een tijdelijke map. Kopieer
+  de **inhoud** van de uitgepakte projectmap naar je bestaande Spoelboek-map, waar `manage.py` staat.
   Laat Windows de bestaande bronbestanden vervangen. Bewaar je datamap,
   `.venv` en eventuele eigen configuratie.
 - **Geïnstalleerd met Git:** voer `git pull --ff-only` uit in je bestaande projectmap.
