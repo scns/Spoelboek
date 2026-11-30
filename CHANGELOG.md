@@ -1,5 +1,10 @@
 # Versielogboek van Spoelboek
 
+## v0.0.12
+
+- Financiën filteren op leverancier, materiaal, kleur en filamentvariant, met uitgavengrafieken per maand en leverancier.
+- In Mijn kleuren wisselen tussen kaarten en een compacte tabel.
+
 ## v0.0.11
 
 - Het aankoopformulier verbergt de velden voor een nieuwe leverancier zodra een bestaande leverancier is gekozen.

@@ -2,17 +2,17 @@
 {% block inhoud %}
 <h1>Financiën</h1>
 <form class="panel row filters">
-<label>Jaar<select name="jaar">
-<option value="">Alle jaren</option>
-{% for datum in jaren %}{% with keuze=datum.year|stringformat:"s" %}
-<option value="{{ keuze }}" {% if keuze == jaar %}selected{% endif %}>{{ keuze }}</option>
-{% endwith %}{% endfor %}
-</select></label>
-<button>Toepassen</button>
+{% for veld in form %}
+<div>{{ veld.errors }}{{ veld.label_tag }}{{ veld }}</div>
+{% endfor %}
+<button>Toepassen</button><a href="{% url 'financien' %}">Filters wissen</a>
 </form>
-{% if bedragen %}<div class="split">
+{% if gericht and bedragen %}
+<p>Bij een selectie binnen een bestelling zijn verzending en korting verdeeld naar verhouding van het filamentbedrag. Bij een filamentbedrag van nul gebeurt dat op basis van het aantal rollen.</p>
+{% endif %}
 {% for valuta, totaal in bedragen %}
-<section class="panel">
+<section aria-label="Uitgaven in {{ valuta }}">
+<div class="panel">
 <h2>{{ valuta }}</h2>
 <dl>
 <dt>Filament</dt><dd>{% include "bedrag.html" with bedrag=totaal.filament %}</dd>
@@ -22,12 +22,16 @@
 <dd><strong>{% include "bedrag.html" with bedrag=totaal.totaal %}</strong></dd>
 </dl>
 <p class="muted">{{ totaal.aantal }} {% if totaal.aantal == 1 %}aankoop{% else %}aankopen{% endif %}{% if totaal.ontbrekend %} · {{ totaal.ontbrekend }} met ontbrekende prijzen{% endif %}</p>
+</div>
+<div class="split">
+{% include "financiele_grafiek.html" with titel="Uitgaven per maand" rijen=totaal.maanden datums=True %}
+{% include "financiele_grafiek.html" with titel="Uitgaven per leverancier" rijen=totaal.leveranciers %}
+</div>
 </section>
-{% endfor %}
-</div>{% else %}<p>Er zijn nog geen aankopen voor deze periode.</p>{% endif %}
+{% empty %}{% if not form.errors %}<p>Geen aankopen gevonden voor deze selectie.</p>{% endif %}{% endfor %}
 {% if onvolledig %}
 <h2>Aankopen met ontbrekende prijzen</h2>
-<p>Het bekende bedrag telt alleen ingevulde prijzen, verzendkosten en kortingen mee.</p>
+<p>De totalen en grafieken tonen de bekende bedragen. Bij een deel van een onvolledige bestelling worden verzending en korting pas verdeeld zodra alle regelprijzen bekend zijn.</p>
 <ul>{% for aankoop in onvolledig %}
 <li><a href="{% url 'aankoop_bewerken' aankoop.pk %}">{{ aankoop.datum }} · {{ aankoop.leverancier }}{% if aankoop.bestelnummer %} · {{ aankoop.bestelnummer }}{% endif %}</a></li>
 {% endfor %}</ul>

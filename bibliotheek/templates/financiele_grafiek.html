@@ -1,0 +1,19 @@
+{% load l10n %}
+<figure class="panel financieel-grafiek">
+<figcaption><strong>{{ titel }} · {{ valuta }}</strong></figcaption>
+<table>
+<thead class="visueel-verborgen"><tr><th scope="col">Periode of leverancier</th><th scope="col">Bedrag in {{ valuta }}</th></tr></thead>
+<tbody>
+{% for rij in rijen %}
+<tr>
+<th scope="row">{% if datums %}{{ rij.label|date:"M Y" }}{% else %}{{ rij.label }}{% endif %}</th>
+<td>
+<span class="grafiek-baan" aria-hidden="true" style="--nul:{{ rij.nul|unlocalize }}%;--balk:{{ rij.breedte|unlocalize }}%">
+<span class="grafiek-balk{% if rij.negatief %} negatief{% endif %}"></span></span>
+<span class="grafiek-bedrag">{{ rij.bedrag|floatformat:2 }}</span>
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</figure>

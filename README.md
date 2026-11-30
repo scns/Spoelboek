@@ -93,6 +93,7 @@ Voor meerkleurig filament kun je meerdere HEX-codes bewaren. Typ bijvoorbeeld
 **Kleur toevoegen**. De volgorde in het veld bepaalt de volgorde op de kaart.
 Bij import neemt Spoelboek de beschikbare kleuren over uit SpoolmanDB.
 
+- Kies bij **Mijn kleuren** tussen **Kaarten** en **Compact**. Spoelboek onthoudt je keuze tijdens je sessie.
 - Kies bij **Mijn kleuren** tussen sorteren op kleurnaam en op tint. Bij meerkleurig filament bepaalt de eerste HEX-code de volgorde.
 - Voeg een leverancier en een kleur toe. Bij **Filament toevoegen** kun je eerdere waarden kiezen of nieuwe invoeren. Via **Zoeken in SpoolmanDB** kun je filteren op merk en materiaal, een variant kiezen en de specificaties controleren voordat je opslaat.
 - Leg een aankoop vast met één of meer regels. De app maakt per gekochte rol een voorraadrecord aan.
@@ -119,7 +120,8 @@ en kan via het afdrukvenster op papier of als pdf worden opgeslagen. Zoek in
 bij die rol terug te vinden.
 
 In **Financiën** zie je de vastgelegde bedragen per valuta, inclusief
-verzendkosten en korting. Je kunt filteren op jaar. Aankopen waarvan een
+verzendkosten en korting. Filter op jaar, leverancier, materiaal, kleur en
+filamentvariant en vergelijk de uitgaven per maand en leverancier in de grafieken. Aankopen waarvan een
 regelprijs ontbreekt, staan onder het overzicht met een link om ze aan te vullen.
 
 ### Records verwijderen

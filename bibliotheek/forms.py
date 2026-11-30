@@ -103,6 +103,22 @@ class ProefprintForm(forms.ModelForm):
         widgets = {"datum": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
 
 
+class FinancieelfilterForm(forms.Form):
+    jaar = forms.ChoiceField(required=False)
+    leverancier = forms.ModelChoiceField(queryset=Leverancier.objects.all(), required=False, empty_label="Alle leveranciers")
+    materiaal = forms.ChoiceField(required=False)
+    kleur = forms.ChoiceField(required=False)
+    variant = forms.ModelChoiceField(queryset=Filament.objects.all(), required=False, empty_label="Alle varianten", label="Filamentvariant")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        jaren = [datum.year for datum in Aankoop.objects.dates("datum", "year", order="DESC")]
+        self.fields["jaar"].choices = [("", "Alle jaren"), *((jaar, jaar) for jaar in jaren)]
+        for veld, label in (("materiaal", "Alle materialen"), ("kleur", "Alle kleuren")):
+            waarden = Filament.objects.order_by(veld).values_list(veld, flat=True).distinct()
+            self.fields[veld].choices = [("", label), *((waarde, waarde) for waarde in waarden if waarde)]
+
+
 class AankoopForm(forms.ModelForm):
     nieuwe_leverancier = forms.CharField(max_length=120, required=False)
     webshop = forms.URLField(required=False, label="Webshop nieuwe leverancier")

@@ -13,7 +13,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 from . import catalogus as bron
-from .forms import AankoopForm, FilamentForm, LeverancierForm, ProefprintForm, Regels, RolForm, RollenBewerkenForm
+from .forms import AankoopForm, FilamentForm, FinancieelfilterForm, LeverancierForm, ProefprintForm, Regels, RolForm, RollenBewerkenForm
+from .financien import overzicht
 from .logboek import momentopname, registreer
 from .models import Aankoop, Aankoopregel, Filament, Leverancier, Logboekregel, Proefprint, Rol
 from .prijsgrafiek import prijsgrafieken
@@ -44,6 +45,11 @@ def collectie(request):
         voorraad=Count("rollen", filter=Q(rollen__op=False), distinct=True),
         totaal_rollen=Count("rollen", distinct=True),
     )
+    weergave = request.GET.get("weergave")
+    if weergave in {"kaarten", "compact"}:
+        request.session["kleuren_weergave"] = weergave
+    else:
+        weergave = request.session.get("kleuren_weergave", "kaarten")
     q = request.GET.get("q", "").strip()
     status = request.GET.get("status", "")
     materiaal = request.GET.get("materiaal", "")
@@ -68,6 +74,7 @@ def collectie(request):
         kleuren = sorted(kleuren, key=_tintvolgorde)
     return render(request, "collectie.html", {
         "kleuren": kleuren, "q": q, "status": status, "materiaal": materiaal, "sortering": sortering,
+        "weergave": weergave, "weergavelinks": urlencode({"q": q, "status": status, "materiaal": materiaal, "sortering": sortering}),
         "materialen": Filament.objects.order_by("materiaal").values_list("materiaal", flat=True).distinct(),
     })
 
@@ -282,33 +289,21 @@ def aankopen(request):
 
 @login_required
 def financien(request):
-    jaren = list(Aankoop.objects.dates("datum", "year", order="DESC"))
-    jaar = request.GET.get("jaar", "")
-    aankopen = Aankoop.objects.select_related("leverancier").prefetch_related("regels")
-    if jaar in {str(datum.year) for datum in jaren}:
-        aankopen = aankopen.filter(datum__year=int(jaar))
-    else:
-        jaar = ""
-
-    bedragen = {}
-    onvolledig = []
-    for aankoop in aankopen:
-        totaal = bedragen.setdefault(aankoop.valuta, {
-            "filament": 0, "verzending": 0, "korting": 0, "totaal": 0,
-            "aantal": 0, "ontbrekend": 0,
-        })
-        totaal["aantal"] += 1
-        totaal["filament"] += aankoop.filamentbedrag
-        totaal["verzending"] += aankoop.verzending or 0
-        totaal["korting"] += aankoop.kortingsbedrag or 0
-        if aankoop.prijzen_ontbreken:
-            totaal["ontbrekend"] += 1
-            onvolledig.append(aankoop)
-    for totaal in bedragen.values():
-        totaal["totaal"] = totaal["filament"] + totaal["verzending"] - totaal["korting"]
-
+    form = FinancieelfilterForm(request.GET)
+    bedragen, onvolledig, gericht = [], [], False
+    if form.is_valid():
+        keuze = form.cleaned_data
+        aankopen = Aankoop.objects.select_related("leverancier").prefetch_related("regels__filament")
+        if keuze["jaar"]:
+            aankopen = aankopen.filter(datum__year=int(keuze["jaar"]))
+        if keuze["leverancier"]:
+            aankopen = aankopen.filter(leverancier=keuze["leverancier"])
+        gericht = bool(keuze["variant"] or keuze["materiaal"] or keuze["kleur"])
+        bedragen, onvolledig = overzicht(
+            aankopen, variant=keuze["variant"], materiaal=keuze["materiaal"], kleur=keuze["kleur"],
+        )
     return render(request, "financien.html", {
-        "bedragen": sorted(bedragen.items()), "onvolledig": onvolledig, "jaren": jaren, "jaar": jaar,
+        "form": form, "bedragen": bedragen, "onvolledig": onvolledig, "gericht": gericht,
     })
 
 
