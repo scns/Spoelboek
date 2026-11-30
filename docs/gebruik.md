@@ -1,6 +1,6 @@
 # Spoelboek gebruiken
 
-Deze handleiding beschrijft Spoelboek v0.0.27. De screenshots zijn gemaakt in
+Deze handleiding beschrijft Spoelboek v0.0.30. De screenshots zijn gemaakt in
 v0.0.23 met fictieve gegevens. Zie [install.md](../install.md) voor installatie, bijwerken en back-ups.
 
 - [Beginnen](#beginnen)
