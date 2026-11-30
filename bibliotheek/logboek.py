@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from .models import Aankoop, Berekening3MF, Filament, Klant, Logboekregel, Opdracht, Printer, Proefprint, Rol, Verbruik
+from .models import Aankoop, AlgemeneInstellingen, Berekening3MF, Filament, Klant, Logboekregel, Opdracht, Printer, Proefprint, Rol, Verbruik
 
 
 def momentopname(record):
@@ -11,7 +11,7 @@ def momentopname(record):
         waarde = getattr(record, veld.attname)
         if veld.name == "foto":
             waarde = "Aanwezig" if waarde else "Geen foto"
-        elif veld.is_relation and veld.name in {"filament", "leverancier", "klant", "printer"} and waarde is not None:
+        elif veld.is_relation and veld.name in {"filament", "leverancier", "klant", "printer", "standaard_printer"} and waarde is not None:
             waarde = f"#{waarde} · {getattr(record, veld.name)}"
         elif isinstance(waarde, Decimal):
             waarde = f"{waarde:.{veld.decimal_places}f}"
@@ -58,6 +58,8 @@ def registreer(request, record, actie, voor=None):
         naam = f"Aankoop #{record.pk} · {record.leverancier}"
     elif isinstance(record, Rol):
         naam = f"Rol #{record.pk} · {record.filament}"
+    elif isinstance(record, AlgemeneInstellingen):
+        naam = "Algemene instellingen"
     elif isinstance(record, Berekening3MF):
         naam = f"3MF-project #{record.pk} · {record.naam}"
     elif isinstance(record, (Klant, Printer)):

@@ -367,3 +367,24 @@ class Berekening3MF(models.Model):
 
     def __str__(self):
         return self.naam
+
+
+class AlgemeneInstellingen(models.Model):
+    overige_kosten = models.DecimalField(
+        "standaard overige kosten", max_digits=9, decimal_places=2, default=0,
+        validators=[MinValueValidator(0)],
+    )
+    opslag = models.DecimalField(
+        "standaard opslag op kostprijs (%)", max_digits=7, decimal_places=2, default=0,
+        validators=[MinValueValidator(0)],
+    )
+    valuta = models.CharField(
+        "standaard valuta", max_length=3, default="EUR", validators=[RegexValidator(r"^[A-Z]{3}$")],
+    )
+    standaard_printer = models.ForeignKey(
+        Printer, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="standaardprinter",
+    )
+
+    @classmethod
+    def huidig(cls):
+        return cls.objects.filter(pk=1).first() or cls(pk=1)

@@ -1,4 +1,4 @@
-VERSIE = "0.0.23"
+VERSIE = "0.0.24"
 
 
 def context(request):

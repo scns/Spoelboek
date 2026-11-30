@@ -1,5 +1,9 @@
 # Versielogboek van Spoelboek
 
+## v0.0.24
+
+- Algemene instellingen met standaard overige kosten, opslag, valuta en printer voor nieuwe opdrachten.
+
 ## v0.0.23
 
 - Ken meerdere categorieën toe aan een 3MF-project en filter het overzicht per categorie. Bestaande categorieën worden overgenomen.

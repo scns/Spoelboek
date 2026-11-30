@@ -15,7 +15,7 @@ from django.views.decorators.http import require_http_methods
 
 from .kleurplanning import rolkosten, voorraadplan
 from .logboek import momentopname, registreer
-from .models import Aankoopregel, Filament, Opdracht, OpdrachtFilament, Printer, Rol, Verbruik
+from .models import Aankoopregel, AlgemeneInstellingen, Filament, Opdracht, OpdrachtFilament, Printer, Rol, Verbruik
 from .stl import materiaalraming
 
 
@@ -222,9 +222,17 @@ def opdracht_form(request, pk=None):
     opdracht = get_object_or_404(Opdracht.objects.select_for_update(), pk=pk) if pk else None
     data = request.POST if request.method == "POST" else None
     voor = momentopname(opdracht) if opdracht and data is not None else None
-    initial = {} if opdracht else {
-        "klant": request.GET.get("klant"), "printer": request.GET.get("printer"), "machine_uurtarief": None,
-    }
+    initial = {}
+    if opdracht is None:
+        standaard = AlgemeneInstellingen.huidig()
+        initial = {
+            "klant": request.GET.get("klant"),
+            "printer": request.GET.get("printer") or standaard.standaard_printer_id,
+            "machine_uurtarief": None,
+            "valuta": standaard.valuta,
+            "overige_kosten": standaard.overige_kosten,
+            "opslag": standaard.opslag,
+        }
     gram = request.GET.get("gram", "")
     if gram.isascii() and gram.isdecimal() and len(gram) <= 10 and int(gram) <= 2147483647:
         initial["materiaal_gram"] = int(gram)

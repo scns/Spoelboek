@@ -20,6 +20,7 @@
 <p class="menu-label">Beheer</p>
 <a href="{% url 'financien' %}" {% if route == "financien" or route == "financien_opdrachten" %}aria-current="page"{% endif %}>Financiën</a>
 <a href="{% url 'printers' %}" {% if route == "printers" or route == "printer_nieuw" or route == "printer_bewerken" %}aria-current="page"{% endif %}>Printers</a>
+<a href="{% url 'algemene_instellingen' %}" {% if route == "algemene_instellingen" %}aria-current="page"{% endif %}>Algemene instellingen</a>
 <a href="{% url 'logboek' %}" {% if route == "logboek" %}aria-current="page"{% endif %}>Logboek</a>
 </div>
 {% endwith %}

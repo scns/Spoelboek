@@ -1,7 +1,7 @@
 # Spoelboek gebruiken
 
-Deze handleiding beschrijft Spoelboek v0.0.23. De afbeeldingen tonen fictieve
-gegevens. Zie [install.md](../install.md) voor installatie, bijwerken en back-ups.
+Deze handleiding beschrijft Spoelboek v0.0.24. De screenshots zijn gemaakt in
+v0.0.23 met fictieve gegevens. Zie [install.md](../install.md) voor installatie, bijwerken en back-ups.
 
 - [Beginnen](#beginnen)
 - [Kleuren en proefprints](#kleuren-en-proefprints)
@@ -117,6 +117,14 @@ staan leeg. Controleer vóór het opslaan ook de ontvangststatus.
   en het uurtarief in. Een opdracht neemt het tarief over als de valuta
   overeenkomt. Een wijziging aan de printer achteraf laat het opgeslagen
   opdrachttarief intact.
+
+### Standaardwaarden instellen
+
+Open **Beheer → Algemene instellingen**. Stel daar voor nieuwe opdrachten
+de overige kosten, procentuele opslag op de kostprijs, valuta en eventueel
+een standaardprinter in. De velden zijn bij de opdracht aan te passen.
+Eerder opgeslagen opdrachten behouden hun bedragen en printer. Een
+wijziging in de algemene instellingen verschijnt in het logboek.
 
 ### Een opdracht van offerte tot levering
 
