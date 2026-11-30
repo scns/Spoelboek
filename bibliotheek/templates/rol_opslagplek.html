@@ -1,0 +1,5 @@
+{% if rol.opslagplek %}
+<a href="{% url 'opslag_plek' rol.opslagplek.pk %}">{{ rol.opslagplek }}</a>
+{% else %}
+<a href="{% url 'opslag' %}">Plek kiezen</a>
+{% endif %}

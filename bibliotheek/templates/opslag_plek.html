@@ -1,0 +1,9 @@
+{% extends "formulier.html" %}
+{% block boven_formulier %}
+<p><a href="{% url 'opslag_detail' plek.locatie_id %}">Terug naar {{ plek.locatie }}</a></p>
+{% if plek.rol_id %}
+<p><a href="{% url 'rol_bewerken' plek.rol_id %}">Rol {{ plek.rol_id }} · {{ plek.rol.filament }}</a>. Kies ‘Vrij’ om deze plek leeg te maken.</p>
+{% else %}
+<p>Kies een rol. Als die al een plek heeft, komt de oude plek vrij.</p>
+{% endif %}
+{% endblock %}

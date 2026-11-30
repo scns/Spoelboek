@@ -24,7 +24,7 @@
 <thead><tr>
 <th scope="col"><label><input id="selecteer-pagina" type="checkbox" hidden><span id="selecteer-label" hidden>Alles op pagina</span></label><noscript>Selectie</noscript></th>
 <th scope="col">Rol</th><th scope="col">Filament</th><th scope="col">Status</th>
-<th scope="col">Restgewicht</th><th scope="col">Batch</th><th scope="col">Acties</th>
+<th scope="col">Restgewicht</th><th scope="col">Batch</th><th scope="col">Opslagplek</th><th scope="col">Acties</th>
 </tr></thead>
 <tbody>
 {% for rol in pagina %}
@@ -36,6 +36,7 @@
 <td>{% if rol.besteld %}Besteld{% elif rol.op %}Op{% else %}Op voorraad{% endif %}</td>
 <td>{% if rol.restgewicht_gram != None %}{{ rol.restgewicht_gram }} g{% else %}—{% endif %}</td>
 <td>{{ rol.batch|default:"—" }}</td>
+<td>{% include "rol_opslagplek.html" %}</td>
 <td><a href="{% url 'verbruik_boeken' rol.pk %}{% if opdracht %}?opdracht={{ opdracht }}{% endif %}">Verbruik boeken</a><br><a href="{% url 'rol_label' rol.pk %}" aria-label="Label printen voor rol {{ rolnummer }}">Printen</a></td>
 </tr>
 {% endwith %}

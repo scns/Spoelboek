@@ -168,3 +168,21 @@ legend { font-weight: 700; margin-bottom: .5rem }
 .adresmelding:empty { display: none }
 .adresmelding { font-size: .88rem; margin-bottom: .7rem }
 .factuur-keuze { margin-top: 1rem; padding: .65rem .75rem; border: 1px solid var(--line); border-radius: 8px }
+
+.opslagrooster td {
+    vertical-align: top;
+}
+
+.opslagvak {
+    display: grid;
+    gap: .3rem;
+    min-width: 7rem;
+    min-height: 5rem;
+    padding: .65rem;
+    border: 1px dashed currentColor;
+    border-radius: .5rem;
+}
+
+.opslagvak.bezet {
+    border-style: solid;
+}

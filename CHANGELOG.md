@@ -1,5 +1,9 @@
 # Versielogboek van Spoelboek
 
+## v0.0.25
+
+- Deel kasten en rekken in met rijen en plaatsen. Wijs rollen toe aan vrije plekken en zie hun opslagplek in het rollenoverzicht en op de kleurkaart.
+
 ## v0.0.24
 
 - Algemene instellingen met standaard overige kosten, opslag, valuta en printer voor nieuwe opdrachten.

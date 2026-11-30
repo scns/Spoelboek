@@ -388,3 +388,34 @@ class AlgemeneInstellingen(models.Model):
     @classmethod
     def huidig(cls):
         return cls.objects.filter(pk=1).first() or cls(pk=1)
+
+
+class Opslaglocatie(models.Model):
+    naam = models.CharField(max_length=100, unique=True)
+    rijen = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(50)])
+    plaatsen_per_rij = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(50)],
+    )
+
+    class Meta:
+        ordering = ["naam"]
+        verbose_name = "opslaglocatie"
+
+    def __str__(self):
+        return self.naam
+
+
+class Opslagplek(models.Model):
+    locatie = models.ForeignKey(Opslaglocatie, on_delete=models.CASCADE, related_name="plekken")
+    rij = models.PositiveSmallIntegerField()
+    plaats = models.PositiveSmallIntegerField()
+    rol = models.OneToOneField(Rol, on_delete=models.SET_NULL, null=True, blank=True, related_name="opslagplek")
+
+    class Meta:
+        ordering = ["rij", "plaats"]
+        constraints = [
+            models.UniqueConstraint(fields=["locatie", "rij", "plaats"], name="unieke_opslagplek"),
+        ]
+
+    def __str__(self):
+        return f"{self.locatie} · R{self.rij}-P{self.plaats}"

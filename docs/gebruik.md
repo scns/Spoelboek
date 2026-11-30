@@ -1,6 +1,6 @@
 # Spoelboek gebruiken
 
-Deze handleiding beschrijft Spoelboek v0.0.24. De screenshots zijn gemaakt in
+Deze handleiding beschrijft Spoelboek v0.0.25. De screenshots zijn gemaakt in
 v0.0.23 met fictieve gegevens. Zie [install.md](../install.md) voor installatie, bijwerken en back-ups.
 
 - [Beginnen](#beginnen)
@@ -68,6 +68,19 @@ kan meerdere varianten en meerdere rollen per variant bevatten. Een
   via het browserdialoogvenster een pdf op. De QR-code opent
   **Verbruik boeken**. Gebruik voor het afdrukken het Spoelboek-adres dat
   ook op de telefoon bereikbaar is. [Netwerkinstellingen](../install.md#optionele-configuratie)
+
+### Kasten en rekken
+
+1. Ga naar **Voorraad → Kasten en rekken** en kies **Locatie toevoegen**.
+2. Geef je kast of rek een naam en stel het aantal rijen en plaatsen per rij in.
+   Rij 1 staat bovenaan. Plaatsen tellen van links naar rechts.
+3. Open een vrije plek, kies een rol en klik op **Opslaan**. Als de rol al een
+   plek had, komt die vanzelf vrij. Kies **Vrij** bij een bezette plek om de
+   rol uit die plek te halen.
+
+In **Rollen** en op de kleurkaart staat waar elke rol ligt. Bij **Indeling
+bewerken** kun je de kast uitbreiden of verkleinen. Maak plekken die vervallen
+eerst leeg.
 
 ### Verbruik boeken
 

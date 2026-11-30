@@ -122,7 +122,7 @@ def detail(request, pk):
     regels = kleur.aankoopregels.select_related("aankoop__leverancier").order_by("-aankoop__datum", "-pk")
     return render(request, "detail.html", {
         "kleur": kleur, "regels": regels, "grafieken": prijsgrafieken(regels),
-        "rollen": kleur.rollen.select_related("aankoopregel"),
+        "rollen": kleur.rollen.select_related("aankoopregel", "opslagplek__locatie"),
         "proeven": _proefprints().filter(filament=kleur),
     })
 
@@ -226,7 +226,7 @@ def rol_bewerken(request, pk):
 def rollen(request):
     q = request.GET.get("q", "").strip()
     status = request.GET.get("status", "")
-    lijst = Rol.objects.select_related("filament", "aankoopregel").order_by("-pk")
+    lijst = Rol.objects.select_related("filament", "aankoopregel", "opslagplek__locatie").order_by("-pk")
     if status in {"voorraad", "op"}:
         lijst = lijst.binnen().filter(op=status == "op")
     elif status == "besteld":
