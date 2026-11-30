@@ -12,7 +12,12 @@ from .models import Klant, Printer
 class KlantForm(forms.ModelForm):
     class Meta:
         model = Klant
-        fields = ["naam", "contactpersoon", "email", "telefoon", "notities"]
+        fields = [
+            "naam", "contactpersoon", "email", "telefoon",
+            "verzendadres", "verzendpostcode", "verzendplaats", "verzendland",
+            "factuuradres", "factuurpostcode", "factuurplaats", "factuurland", "notities",
+        ]
+        widgets = {veld: forms.Textarea(attrs={"rows": 2}) for veld in ("verzendadres", "factuuradres")}
 
 
 class PrinterForm(forms.ModelForm):
@@ -50,3 +55,9 @@ def bewerken(request, soort, pk=None):
     return render(request, "formulier.html", {
         "form": form, "title": f"{soort.capitalize()} {'bewerken' if pk else 'toevoegen'}",
     })
+
+
+@login_required
+def verzendlabel(request, pk):
+    klant = get_object_or_404(Klant, pk=pk)
+    return render(request, "verzendlabel.html", {"klant": klant})

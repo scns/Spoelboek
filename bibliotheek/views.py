@@ -1,3 +1,4 @@
+from collections import defaultdict
 from colorsys import rgb_to_hls
 import re
 from io import BytesIO
@@ -52,6 +53,23 @@ def _met_restgewicht(kleuren):
     )
 
 
+def _opdrachten_bij_kleuren(kleuren):
+    ids = {kleur.pk for kleur in kleuren}
+    gevonden = defaultdict(list)
+    if ids:
+        opdrachten = Opdracht.objects.filter(
+            Q(filament_id__in=ids) | Q(extra_filamenten__filament_id__in=ids) | ~Q(kleurplan=[]),
+        ).only("naam", "filament", "kleurplan", "datum").prefetch_related("extra_filamenten").distinct()
+        for opdracht in opdrachten:
+            varianten = {opdracht.filament_id}
+            varianten.update(regel.filament_id for regel in opdracht.extra_filamenten.all())
+            varianten.update(rij["filament"] for rij in opdracht.kleurplan)
+            for pk in ids & varianten:
+                gevonden[pk].append(opdracht)
+    for kleur in kleuren:
+        kleur.opdrachten_bij_kleur = gevonden[kleur.pk]
+
+
 @login_required
 def collectie(request):
     binnen = Q(rollen__aankoopregel__binnen=True) | Q(rollen__aankoopregel__isnull=True)
@@ -86,8 +104,10 @@ def collectie(request):
     elif status == "besteld":
         kleuren = kleuren.filter(besteld__gt=0)
     kleuren = kleuren.prefetch_related(Prefetch("proefprints", queryset=_proefprints()))
+    kleuren = list(kleuren)
     if sortering == "tint":
-        kleuren = sorted(kleuren, key=_tintvolgorde)
+        kleuren.sort(key=_tintvolgorde)
+    _opdrachten_bij_kleuren(kleuren)
     return render(request, "collectie.html", {
         "kleuren": kleuren, "q": q, "status": status, "materiaal": materiaal, "sortering": sortering,
         "weergave": weergave, "weergavelinks": urlencode({"q": q, "status": status, "materiaal": materiaal, "sortering": sortering}),
@@ -98,6 +118,7 @@ def collectie(request):
 @login_required
 def detail(request, pk):
     kleur = get_object_or_404(_met_restgewicht(Filament.objects.all()), pk=pk)
+    _opdrachten_bij_kleuren([kleur])
     regels = kleur.aankoopregels.select_related("aankoop__leverancier").order_by("-aankoop__datum", "-pk")
     return render(request, "detail.html", {
         "kleur": kleur, "regels": regels, "grafieken": prijsgrafieken(regels),
@@ -342,7 +363,7 @@ def financien(request):
 
 @login_required
 def financien_opdrachten(request):
-    opdrachten = Opdracht.objects.select_related("klant", "printer").prefetch_related("verbruik")
+    opdrachten = Opdracht.objects.select_related("klant", "printer").prefetch_related("verbruik", "extra_filamenten")
     jaren = list(Opdracht.objects.dates("datum", "year", order="DESC"))
     jaar = request.GET.get("jaar", "")
     status = request.GET.get("status", "")
@@ -462,10 +483,11 @@ def leverancier_nieuw(request):
     return render(request, "formulier.html", {"form": form, "title": "Leverancier toevoegen"})
 
 VERWIJDERBARE_RECORDS = {
-    "kleur": (Filament, "collectie", "Verwijder eerst de gekoppelde rollen, proefprints en aankopen."),
+    "kleur": (Filament, "collectie", "Verwijder eerst de gekoppelde rollen, proefprints, aankopen en extra filamentregels op opdrachten."),
     "rol": (Rol, "detail", ""),
     "proefprint": (Proefprint, "detail", ""),
     "aankoop": (Aankoop, "aankopen", ""),
+    "opdracht": (Opdracht, "orderboek", ""),
     "leverancier": (Leverancier, "leveranciers", "Verwijder eerst de gekoppelde aankopen."),
 }
 
@@ -482,7 +504,7 @@ def record_verwijderen(request, soort, pk):
     uitleg = ""
     if model is Filament:
         naam = str(record)
-        geblokkeerd = record.rollen.exists() or record.proefprints.exists() or record.aankoopregels.exists()
+        geblokkeerd = record.rollen.exists() or record.proefprints.exists() or record.aankoopregels.exists() or record.opdrachtregels.exists()
         annuleren = reverse("detail", args=[record.pk])
     elif model is Leverancier:
         naam = str(record)
@@ -497,6 +519,10 @@ def record_verwijderen(request, soort, pk):
                 naam += f" · {record.bestelnummer}"
             uitleg = "De aankoop en aankoopregels worden verwijderd. Ontvangen rollen blijven als losse rollen in je collectie. Openstaande rollen worden verwijderd."
             annuleren = f"{terug}#aankoop-{record.pk}"
+        elif model is Opdracht:
+            naam = str(record)
+            uitleg = "De gekoppelde inkoop en het geboekte verbruik blijven bewaard."
+            annuleren = reverse("opdracht_detail", args=[record.pk])
         elif model is Proefprint:
             naam = record.code
             uitleg = "De foto en vastgelegde printinstellingen van deze proefprint worden ook verwijderd."
@@ -515,6 +541,9 @@ def record_verwijderen(request, soort, pk):
                 if model is Aankoop:
                     _ontkoppel_aankooprollen(Rol.objects.filter(aankoopregel__aankoop=record))
                     record.regels.all().delete()
+                elif model is Opdracht:
+                    record.verbruik.filter(projectnaam="").update(projectnaam=record.naam)
+                    record.verbruik.update(opdracht=None)
                 record.delete()
         except ProtectedError:
             geblokkeerd = True

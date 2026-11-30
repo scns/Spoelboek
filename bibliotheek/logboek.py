@@ -33,6 +33,11 @@ def momentopname(record):
                 f"· {gewicht} · {ontvangst} · Rollen: {rollen or 'geen'}"
             )
 
+    if isinstance(record, Opdracht):
+        for regel in record.extra_filamenten.select_related("filament"):
+            gram = f"{regel.gram} g" if regel.gram is not None else "gewicht onbekend"
+            prijs = f"{regel.prijs_per_kg} {record.valuta}/kg" if regel.prijs_per_kg is not None else "prijs onbekend"
+            waarden[f"Filamentregel #{regel.pk}"] = f"{regel.filament} · {gram} · {prijs}"
     return waarden
 
 

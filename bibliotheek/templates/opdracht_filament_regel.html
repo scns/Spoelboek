@@ -1,0 +1,10 @@
+<div class="line">
+{{ regel.non_field_errors }}
+{% for veld in regel.hidden_fields %}{{ veld }}{{ veld.errors }}{% endfor %}
+<div class="fields">
+<div>{{ regel.filament.as_field_group }}</div>
+<div>{{ regel.gram.as_field_group }}</div>
+<div>{{ regel.prijs_per_kg.as_field_group }}</div>
+</div>
+<label>{{ regel.DELETE }} Regel weglaten</label>
+</div>

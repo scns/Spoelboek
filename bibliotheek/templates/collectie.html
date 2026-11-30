@@ -20,12 +20,14 @@
 {% else %}
 <div class="grid">
 {% for item in kleuren %}{% with proef=item.proefprints.all.0 kleuren=item.hexkleuren %}
-<a class="tile" href="{% url 'detail' item.pk %}">
+<article class="tile"><a class="kleurkaart-link" href="{% url 'detail' item.pk %}">
 {% if proef.heeft_foto %}<img class="swatch" src="{% url 'foto' proef.pk %}" alt="" loading="lazy">{% else %}<span class="swatch kleurstrook" aria-hidden="true">{% for hex in kleuren %}<span style="background-color:{{ hex }}"></span>{% endfor %}</span>{% endif %}
 <h3>{{ item.kleur }}</h3>
 {% if kleuren %}<div class="row kleurstalen">{% for hex in kleuren %}{% include "kleurvlak.html" with hexkleur=hex only %}{% endfor %}</div>{% endif %}<p class="muted">{{ item.merk }} · {{ item.materiaal }}</p>
 <p>{% if item.voorraad or item.totaal_rollen or not item.besteld %}<span class="pill">{% if item.voorraad %}{{ item.voorraad }} op voorraad{% elif item.totaal_rollen %}Op{% elif not item.besteld %}Geen rollen{% endif %}</span>{% endif %}{% if item.besteld %} <span class="pill">{{ item.besteld }} in bestelling</span>{% endif %}</p>
 <p><small>{% include "restvoorraad.html" %}</small></p>
 <small>{% if proef %}Proefprint {{ proef.code }}{% else %}Zonder proefprint{% endif %}</small></a>
+{% include "opdrachten_bij_kleur.html" with item=item beperkt=True only %}
+</article>
 {% endwith %}{% endfor %}
 </div>{% endif %}{% endblock %}

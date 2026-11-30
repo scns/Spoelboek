@@ -1,5 +1,13 @@
 # Versielogboek van Spoelboek
 
+## v0.0.20
+
+- Neem bij een opdracht de inkoopprijs per kilo over uit de meest recente aankoopprijs voor het gekozen filament en de opdrachtvaluta.
+- Selecteer meerdere filamentkleuren per opdracht. Open gekoppelde opdrachten vanaf de kleurkaart.
+- Verwijder opdrachten met behoud van de inkopen en verbruiksboekingen.
+- Leg verzend- en factuuradressen per klant vast en print een adreslabel.
+- Hoofdnavigatie gegroepeerd in Voorraad, Inkoop, Verkoop en Beheer, met Financiën rechtstreeks bereikbaar.
+
 ## v0.0.19
 
 - Beheer printers met type, valuta en kostprijs per uur. Een gekozen printer vult het tarief op een opdracht in.

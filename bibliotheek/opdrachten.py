@@ -1,4 +1,4 @@
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 from urllib.parse import urlencode
 from uuid import uuid4
 
@@ -6,7 +6,8 @@ from django import forms
 from django.contrib.auth.decorators import login_required
 from django.core import signing
 from django.db import transaction
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, F, Q, Sum, Window
+from django.db.models.functions import RowNumber
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.timezone import localdate
@@ -14,8 +15,40 @@ from django.views.decorators.http import require_http_methods
 
 from .kleurplanning import rolkosten, voorraadplan
 from .logboek import momentopname, registreer
-from .models import Filament, Opdracht, Printer, Rol, Verbruik
+from .models import Aankoopregel, Filament, Opdracht, OpdrachtFilament, Printer, Rol, Verbruik
 from .stl import materiaalraming
+
+
+def _laatste_prijsregels():
+    return Aankoopregel.objects.filter(prijs_per_rol__isnull=False).order_by(
+        "-aankoop__datum", "-aankoop_id", "-pk",
+    ).select_related("aankoop__leverancier")
+
+
+def _inkoopprijs_per_kg(regel):
+    prijs = regel.prijs_per_kilo if regel else None
+    if prijs is None or prijs > Decimal("9999999.99"):
+        return None
+    return prijs.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
+def _filamentprijzen():
+    regels = _laatste_prijsregels().annotate(
+        rang=Window(
+            expression=RowNumber(),
+            partition_by=[F("filament_id"), F("aankoop__valuta")],
+            order_by=[F("aankoop__datum").desc(), F("aankoop_id").desc(), F("pk").desc()],
+        ),
+    ).filter(rang=1)
+    prijzen = {}
+    for regel in regels:
+        prijs = _inkoopprijs_per_kg(regel)
+        prijzen.setdefault(str(regel.filament_id), {})[regel.aankoop.valuta] = {
+            "prijs": str(prijs) if prijs is not None else None,
+            "datum": regel.aankoop.datum.strftime("%d-%m-%Y"),
+            "leverancier": regel.aankoop.leverancier.naam,
+        }
+    return prijzen
 
 
 class OpdrachtForm(forms.ModelForm):
@@ -23,6 +56,7 @@ class OpdrachtForm(forms.ModelForm):
         label="Machine-uurtarief", min_value=0, decimal_places=2, max_digits=9, required=False,
         help_text="Laat leeg om het tarief van de gekozen printer te gebruiken.",
     )
+    prijs_overgenomen = forms.BooleanField(required=False, widget=forms.HiddenInput)
     plan_token = forms.CharField(required=False, widget=forms.HiddenInput, max_length=4096)
     kleurplan_wissen = forms.BooleanField(required=False, label="Opgeslagen STL-kleurplanning wissen")
     datum = forms.DateField(initial=localdate, widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}))
@@ -35,6 +69,12 @@ class OpdrachtForm(forms.ModelForm):
                 self.add_error("machine_uurtarief", "Vul een uurtarief in de valuta van de opdracht in.")
             else:
                 gegevens["machine_uurtarief"] = printer.kostprijs_per_uur if printer else Decimal("0")
+        nieuwe_keuze = not self.instance.pk or bool({"filament", "valuta"} & set(self.changed_data))
+        filament, valuta = gegevens.get("filament"), gegevens.get("valuta")
+        if filament and valuta and "prijs_per_kg" in gegevens:
+            if gegevens.get("prijs_overgenomen") or (nieuwe_keuze and gegevens["prijs_per_kg"] is None):
+                regel = _laatste_prijsregels().filter(filament=filament, aankoop__valuta=valuta).first()
+                gegevens["prijs_per_kg"] = _inkoopprijs_per_kg(regel)
         return gegevens
 
     class Meta:
@@ -43,9 +83,58 @@ class OpdrachtForm(forms.ModelForm):
         widgets = {"leverdatum": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})}
         help_texts = {
             "materiaal_gram": "Totaal voor deze opdracht. Gebruik bij voorkeur de grammen uit je slicer.",
+            "prijs_per_kg": "Gebaseerd op de laatste geregistreerde prijs per rol vóór verzending en bestelkorting. Je kunt dit bedrag aanpassen.",
             "overige_kosten": "Bijvoorbeeld arbeid, verpakking, stroom of verzending voor deze opdracht.",
             "verkoopprijs": "Afgesproken totaalprijs in de gekozen valuta. Gebruik dezelfde btw-grondslag als bij de kosten.",
         }
+
+
+class OpdrachtFilamentForm(forms.ModelForm):
+    prijs_overgenomen = forms.BooleanField(required=False, widget=forms.HiddenInput)
+
+    class Meta:
+        model = OpdrachtFilament
+        fields = ["filament", "gram", "prijs_per_kg"]
+
+
+class ExtraFilamentFormSet(forms.BaseInlineFormSet):
+    def __init__(self, *args, opdracht_form, **kwargs):
+        self.opdracht_form = opdracht_form
+        super().__init__(*args, **kwargs)
+
+    def clean(self):
+        super().clean()
+        if self.instance.pk:
+            opgeslagen_ids = set(self.get_queryset().values_list("pk", flat=True))
+            ingediende_ids = [form.instance.pk for form in self.initial_forms]
+            if len(ingediende_ids) != len(opgeslagen_ids) or set(ingediende_ids) != opgeslagen_ids:
+                raise forms.ValidationError("De filamentregels zijn gewijzigd. Open de opdracht opnieuw.")
+        if any(self.errors):
+            return
+        gegevens = self.opdracht_form.cleaned_data
+        hoofd = gegevens.get("filament")
+        gekozen = {hoofd.pk} if hoofd else set()
+        valuta = gegevens.get("valuta")
+        for form in self.forms:
+            rij = form.cleaned_data
+            if not rij or rij.get("DELETE"):
+                continue
+            filament = rij["filament"]
+            if filament.pk in gekozen:
+                form.add_error("filament", "Dit filament staat al op deze opdracht.")
+                continue
+            gekozen.add(filament.pk)
+            nieuwe_keuze = not form.instance.pk or "filament" in form.changed_data or "valuta" in self.opdracht_form.changed_data
+            if valuta and (rij.get("prijs_overgenomen") or (rij["prijs_per_kg"] is None and nieuwe_keuze)):
+                regel = _laatste_prijsregels().filter(filament=filament, aankoop__valuta=valuta).first()
+                prijs = _inkoopprijs_per_kg(regel)
+                rij["prijs_per_kg"] = form.instance.prijs_per_kg = prijs
+
+
+ExtraFilamenten = forms.inlineformset_factory(
+    Opdracht, OpdrachtFilament, form=OpdrachtFilamentForm, formset=ExtraFilamentFormSet,
+    extra=0, max_num=24, validate_max=True, absolute_max=48, can_delete=True,
+)
 
 
 class VerbruikForm(forms.Form):
@@ -98,7 +187,7 @@ def orderboek(request):
 
 @login_required
 def opdracht_detail(request, pk):
-    opdracht = get_object_or_404(Opdracht.objects.select_related("filament", "klant", "printer").prefetch_related("verbruik"), pk=pk)
+    opdracht = get_object_or_404(Opdracht.objects.select_related("filament", "klant", "printer").prefetch_related("verbruik", "extra_filamenten__filament"), pk=pk)
     voorraad = None
     tekort = None
     if opdracht.filament_id:
@@ -164,22 +253,29 @@ def opdracht_form(request, pk=None):
     if not opdracht or not opdracht.kleurplan:
         form.fields.pop("kleurplan_wissen")
     geldig = form.is_valid()
+    heeft_extra_post = data is not None and "kleuren-TOTAL_FORMS" in data
+    extra = ExtraFilamenten(
+        data if heeft_extra_post else None, prefix="kleuren", instance=form.instance, opdracht_form=form,
+    )
     if planfout:
         if data is not None:
             form.add_error("plan_token", "De STL-raming is niet meer beschikbaar. Bereken de raming opnieuw.")
-    elif geldig:
+    elif geldig and (not heeft_extra_post or extra.is_valid()):
         opdracht = form.save(commit=False)
         if form.cleaned_data.get("kleurplan_wissen"):
             opdracht.kleurplan = []
         elif nieuw_plan:
             opdracht.kleurplan = nieuw_plan
         opdracht.save()
+        if heeft_extra_post:
+            extra.save()
         registreer(request, opdracht, "Bewerkt" if pk else "Toegevoegd", voor)
         return redirect("opdracht_detail", pk=opdracht.pk)
     calculator = reverse("stl_calculator") + (f"?opdracht={pk}" if pk else "")
     return render(request, "opdracht_form.html", {
         "form": form, "opdracht": opdracht, "calculator": calculator,
-        "nieuw_plan": nieuw_plan, "planfout": planfout,
+        "nieuw_plan": nieuw_plan, "planfout": planfout, "extra": extra,
+        "filamentprijzen": _filamentprijzen(),
         "printertarieven": {str(printer.pk): {"tarief": str(printer.kostprijs_per_uur), "valuta": printer.valuta}
                            for printer in Printer.objects.all()},
     })

@@ -25,7 +25,7 @@
 <td>{{ record.contactpersoon|default:"—" }}</td>
 <td>{{ record.email }}{% if record.telefoon %}<br>{{ record.telefoon }}{% endif %}</td>
 <td><a href="{% url 'orderboek' %}?klant={{ record.pk }}">{{ record.aantal }} bekijken</a></td>
-<td><a href="{% url 'klant_bewerken' record.pk %}">Bewerken</a> · <a href="{% url 'opdracht_nieuw' %}?klant={{ record.pk }}">Nieuwe opdracht</a></td>
+<td><a href="{% url 'klant_bewerken' record.pk %}">Bewerken</a> · <a href="{% url 'opdracht_nieuw' %}?klant={{ record.pk }}">Nieuwe opdracht</a> · <a href="{% url 'klant_verzendlabel' record.pk %}">Verzendlabel</a></td>
 {% endif %}
 </tr>
 {% endfor %}</tbody>

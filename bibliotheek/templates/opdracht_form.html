@@ -9,11 +9,20 @@
 <form method="post" class="panel stack">
 {% csrf_token %}
 {{ form.as_div }}
+<fieldset class="panel">
+<legend>Extra filamentkleuren</legend>
+<p>Vul per extra kleur de grammen in. Geraamd filament en inkoopprijs hierboven gelden voor het geplande hoofdfilament, of voor een totaalraming als je geen losse regels gebruikt.</p>
+{{ extra.management_form }}{{ extra.non_form_errors }}
+<div id="extra-filamenten">{% for regel in extra %}{% include "opdracht_filament_regel.html" %}{% endfor %}</div>
+<template id="extra-filament-leeg">{% include "opdracht_filament_regel.html" with regel=extra.empty_form %}</template>
+<button type="button" class="secondary" id="extra-filament-toevoegen">Filamentkleur toevoegen</button>
+</fieldset>
 <div class="actions"><button>Opdracht opslaan</button>
 {% if opdracht %}<a href="{% url 'opdracht_detail' opdracht.pk %}">Annuleren</a>{% else %}<a href="{% url 'orderboek' %}">Annuleren</a>{% endif %}</div>
 </form>
 </section>
 {{ printertarieven|json_script:"printertarieven" }}
+{{ filamentprijzen|json_script:"filamentprijzen" }}
 <script>
 {
     const profielen = JSON.parse(document.getElementById('printertarieven').textContent);
@@ -38,6 +47,71 @@
     valuta.addEventListener('input', () => vulUurtariefIn());
     tarief.addEventListener('input', () => { automatisch = false; handmatig = true; });
     vulUurtariefIn();
+
+    const prijzen = JSON.parse(document.getElementById('filamentprijzen').textContent);
+    function koppelInkoopprijs(filament, prijs, overgenomen, automatischBijOpenen) {
+        const bron = document.createElement('p');
+        bron.className = 'muted';
+        bron.setAttribute('role', 'status');
+        prijs.insertAdjacentElement('afterend', bron);
+        let handmatig = false;
+
+        function vulInkoopprijsIn() {
+            const munt = valuta.value.trim().toUpperCase();
+            const laatste = prijzen[filament.value]?.[munt];
+            if (handmatig) return;
+            prijs.value = laatste?.prijs ?? '';
+            overgenomen.value = laatste?.prijs != null ? 'True' : '';
+            if (laatste?.prijs != null) {
+                bron.textContent = `Laatste aankoop bij ${laatste.leverancier} op ${laatste.datum}.`;
+            } else if (laatste) {
+                bron.textContent = 'Controleer het rolgewicht en bedrag van de laatste aankoop.';
+            } else {
+                bron.textContent = filament.value ? 'Geen bekende aankoopprijs voor dit filament in deze valuta.' : '';
+            }
+        }
+
+        filament.addEventListener('change', () => {
+            handmatig = false;
+            vulInkoopprijsIn();
+        });
+        valuta.addEventListener('input', vulInkoopprijsIn);
+        prijs.addEventListener('input', () => {
+            handmatig = prijs.value !== '';
+            overgenomen.value = '';
+            bron.textContent = '';
+        });
+        if (overgenomen.value === 'True' || (!prijs.value && automatischBijOpenen)) {
+            vulInkoopprijsIn();
+        }
+    }
+
+    koppelInkoopprijs(document.getElementById('id_filament'), document.getElementById('id_prijs_per_kg'),
+        document.getElementById('id_prijs_overgenomen'), {{ opdracht|yesno:"false,true" }});
+
+    const extra = document.getElementById('extra-filamenten');
+    const teller = document.getElementById('id_kleuren-TOTAL_FORMS');
+    const leeg = document.getElementById('extra-filament-leeg');
+    const toevoegen = document.getElementById('extra-filament-toevoegen');
+
+    function koppelRegel(regel) {
+        koppelInkoopprijs(regel.querySelector('[name$="-filament"]'), regel.querySelector('[name$="-prijs_per_kg"]'),
+            regel.querySelector('[name$="-prijs_overgenomen"]'), false);
+    }
+    function werkKnopBij() {
+        const verwijderd = extra.querySelectorAll('input[name$="-DELETE"]:checked').length;
+        toevoegen.disabled = Number(teller.value) >= 48 || Number(teller.value) - verwijderd >= 24;
+    }
+    extra.querySelectorAll('.line').forEach(koppelRegel);
+    extra.addEventListener('change', werkKnopBij);
+    toevoegen.addEventListener('click', () => {
+        extra.insertAdjacentHTML('beforeend', leeg.innerHTML.replaceAll('__prefix__', teller.value));
+        teller.value = Number(teller.value) + 1;
+        koppelRegel(extra.lastElementChild);
+        werkKnopBij();
+        extra.lastElementChild.querySelector('select').focus();
+    });
+    werkKnopBij();
 }
 </script>
 {% endblock %}

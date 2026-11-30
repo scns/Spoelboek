@@ -1,9 +1,38 @@
 {% extends "basis.html" %}
 {% block inhoud %}
 <p><a href="{% url 'orderboek' %}">Orderboek</a></p>
-<div class="row between"><h1>{{ opdracht.naam }}</h1><a class="button" href="{% url 'opdracht_bewerken' opdracht.pk %}">Opdracht bewerken</a></div>
+<div class="row between"><h1>{{ opdracht.naam }}</h1><div class="actions"><a class="button" href="{% url 'opdracht_bewerken' opdracht.pk %}">Opdracht bewerken</a><a href="{% url 'opdracht_verwijderen' opdracht.pk %}">Opdracht verwijderen</a></div></div>
 <p>{{ opdracht.get_status_display }} · {{ opdracht.datum }}{% if opdracht.klant %} · {{ opdracht.klant }}{% endif %}{% if opdracht.printer %} · {{ opdracht.printer }}{% endif %}{% if opdracht.leverdatum %} · Leveren op {{ opdracht.leverdatum }}{% endif %}</p>
 {% if opdracht.notities %}{{ opdracht.notities|linebreaks }}{% endif %}
+{% if opdracht.klant %}
+<div class="split">
+<section class="panel"><h2>Verzendadres</h2>
+{% for regel in opdracht.klant.verzendregels %}{{ regel }}<br>{% empty %}<p>Geen verzendadres ingevuld.</p>{% endfor %}
+<p><a href="{% url 'klant_verzendlabel' opdracht.klant_id %}">Verzendlabel printen</a></p>
+</section>
+<section class="panel"><h2>Factuuradres</h2>
+{% for regel in opdracht.klant.factuurregels %}{{ regel }}<br>{% empty %}<p>Geen factuuradres ingevuld.</p>{% endfor %}
+</section>
+</div>
+{% endif %}
+{% if opdracht.extra_filamenten.all %}
+<section class="panel table-wrap">
+<h2>Geplande filamentkleuren</h2>
+<table><thead><tr><th scope="col">Filament</th><th scope="col">Gram</th><th scope="col">Inkoop per kg</th><th scope="col">Materiaalkosten</th></tr></thead>
+<tbody>
+{% if opdracht.filament_id %}
+<tr><th scope="row"><a href="{% url 'detail' opdracht.filament_id %}">{{ opdracht.filament }}</a></th>
+<td>{{ opdracht.materiaal_gram|default_if_none:"—" }}</td><td>{% include "bedrag.html" with bedrag=opdracht.prijs_per_kg valuta=opdracht.valuta %}</td>
+<td>{% include "bedrag.html" with bedrag=opdracht.geraamde_hoofdmateriaalkosten valuta=opdracht.valuta %}</td></tr>
+{% endif %}
+{% for regel in opdracht.extra_filamenten.all %}
+<tr><th scope="row"><a href="{% url 'detail' regel.filament_id %}">{{ regel.filament }}</a></th>
+<td>{{ regel.gram|default_if_none:"—" }}</td><td>{% include "bedrag.html" with bedrag=regel.prijs_per_kg valuta=opdracht.valuta %}</td>
+<td>{% include "bedrag.html" with bedrag=regel.kosten valuta=opdracht.valuta %}</td></tr>
+{% endfor %}
+</tbody></table>
+</section>
+{% endif %}
 <div class="split">
 <section class="panel"><h2>Raming en verkoop</h2>
 <dl>

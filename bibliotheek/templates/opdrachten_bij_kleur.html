@@ -1,0 +1,10 @@
+{% if item.opdrachten_bij_kleur %}
+<ul class="kleur-opdrachten" aria-label="Opdrachten met deze kleur">
+{% if beperkt %}
+{% for opdracht in item.opdrachten_bij_kleur|slice:":3" %}<li><a href="{% url 'opdracht_detail' opdracht.pk %}">{{ opdracht.naam }}</a></li>{% endfor %}
+{% else %}
+{% for opdracht in item.opdrachten_bij_kleur %}<li><a href="{% url 'opdracht_detail' opdracht.pk %}">{{ opdracht.naam }}</a></li>{% endfor %}
+{% endif %}
+</ul>
+{% if beperkt and item.opdrachten_bij_kleur|length > 3 %}<a href="{% url 'detail' item.pk %}#opdrachten">Alle opdrachten</a>{% endif %}
+{% endif %}

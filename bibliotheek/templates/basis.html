@@ -31,14 +31,34 @@ input:not([type=checkbox]),select,textarea{border:1px solid #a7bbb0;border-radiu
 .visueel-verborgen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .project-preview{display:block;width:100%;height:148px;object-fit:contain;background:var(--paper);border-radius:8px;margin-bottom:.75rem}
 .project-preview.groot{height:auto;max-height:330px}
+.hoofdnavigatie{gap:.35rem .8rem}
+.hoofdnavigatie details{position:relative}
+.hoofdnavigatie summary{cursor:pointer;padding:.4rem .2rem}
+.hoofdnavigatie details>div{position:absolute;z-index:5;top:100%;left:0;min-width:9rem;background:#142e25;border:1px solid #b6c8bf;border-radius:7px;padding:.25rem}
+.hoofdnavigatie details:last-of-type>div{left:auto;right:0}
+.hoofdnavigatie details a{display:block;padding:.45rem .55rem}
+@media(max-width:520px){.hoofdnavigatie details{position:static}.hoofdnavigatie details>div{position:static;margin-bottom:.4rem}}
+.kleurkaart-link{display:block;color:inherit;text-decoration:none}
+.kleur-opdrachten{margin:.4rem 0 0;padding-inline-start:1.15rem;font-size:.88rem}
 </style>
 </head>
 <body>
 <header><div class="bar"><a class="brand" href="{% url 'collectie' %}">Spoelboek</a>
 {% if user.is_authenticated %}
-<nav aria-label="Hoofdnavigatie">
-<a href="{% url 'collectie' %}">Mijn kleuren</a><a href="{% url 'rollen' %}">Rollen</a><a href="{% url 'orderboek' %}">Orderboek</a><a href="{% url 'aankopen' %}">Aankopen</a><a href="{% url 'financien' %}">Financiën</a><a href="{% url 'leveranciers' %}">Leveranciers</a><a href="{% url 'printers' %}">Printers</a><a href="{% url 'klanten' %}">Klanten</a>
-<a href="{% url 'logboek' %}">Logboek</a>
+<nav class="hoofdnavigatie" aria-label="Hoofdnavigatie">
+<details name="hoofdnavigatie"><summary>Voorraad</summary><div>
+<a href="{% url 'collectie' %}">Mijn kleuren</a><a href="{% url 'rollen' %}">Rollen</a>
+</div></details>
+<details name="hoofdnavigatie"><summary>Inkoop</summary><div>
+<a href="{% url 'aankopen' %}">Aankopen</a><a href="{% url 'leveranciers' %}">Leveranciers</a>
+</div></details>
+<details name="hoofdnavigatie"><summary>Verkoop</summary><div>
+<a href="{% url 'orderboek' %}">Orderboek</a><a href="{% url 'klanten' %}">Klanten</a>
+</div></details>
+<a href="{% url 'financien' %}">Financiën</a>
+<details name="hoofdnavigatie"><summary>Beheer</summary><div>
+<a href="{% url 'printers' %}">Printers</a><a href="{% url 'logboek' %}">Logboek</a>
+</div></details>
 <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Uitloggen</button></form>
 </nav>
 {% endif %}</div></header>

@@ -171,6 +171,14 @@ class Klant(models.Model):
     contactpersoon = models.CharField(max_length=120, blank=True)
     email = models.EmailField("e-mailadres", blank=True)
     telefoon = models.CharField(max_length=40, blank=True)
+    verzendadres = models.TextField(blank=True, help_text="Straat, huisnummer en eventuele tweede adresregel.")
+    verzendpostcode = models.CharField(max_length=20, blank=True)
+    verzendplaats = models.CharField(max_length=100, blank=True)
+    verzendland = models.CharField(max_length=100, blank=True)
+    factuuradres = models.TextField(blank=True, help_text="Laat het factuuradres leeg om het verzendadres te gebruiken.")
+    factuurpostcode = models.CharField(max_length=20, blank=True)
+    factuurplaats = models.CharField(max_length=100, blank=True)
+    factuurland = models.CharField(max_length=100, blank=True)
     notities = models.TextField(blank=True)
 
     class Meta:
@@ -179,6 +187,24 @@ class Klant(models.Model):
 
     def __str__(self):
         return self.naam
+
+
+    @property
+    def verzendregels(self):
+        return [regel for regel in (
+            *self.verzendadres.splitlines(),
+            " ".join(filter(None, (self.verzendpostcode, self.verzendplaats))),
+            self.verzendland,
+        ) if regel]
+
+    @property
+    def factuurregels(self):
+        regels = [regel for regel in (
+            *self.factuuradres.splitlines(),
+            " ".join(filter(None, (self.factuurpostcode, self.factuurplaats))),
+            self.factuurland,
+        ) if regel]
+        return regels or self.verzendregels
 
 
 class Opdracht(models.Model):
@@ -218,12 +244,24 @@ class Opdracht(models.Model):
         return self.naam
 
     @property
-    def geraamde_materiaalkosten(self):
+    def geraamde_hoofdmateriaalkosten(self):
         if self.materiaal_gram == 0:
             return Decimal("0.00")
         if self.materiaal_gram is None or self.prijs_per_kg is None:
             return None
         return (self.materiaal_gram * self.prijs_per_kg / 1000).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+    @property
+    def geraamde_materiaalkosten(self):
+        extra = list(self.extra_filamenten.all())
+        if not extra:
+            return self.geraamde_hoofdmateriaalkosten
+        bedragen = [regel.kosten for regel in extra]
+        if self.filament_id:
+            bedragen.append(self.geraamde_hoofdmateriaalkosten)
+        if any(bedrag is None for bedrag in bedragen):
+            return None
+        return sum(bedragen, Decimal("0.00"))
 
     @property
     def bijkomende_kosten(self):
@@ -249,6 +287,24 @@ class Opdracht(models.Model):
         if kosten is not None:
             return (kosten * (1 + self.opslag / 100)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         return None
+
+
+class OpdrachtFilament(models.Model):
+    opdracht = models.ForeignKey(Opdracht, on_delete=models.CASCADE, related_name="extra_filamenten")
+    filament = models.ForeignKey(Filament, on_delete=models.PROTECT, related_name="opdrachtregels")
+    gram = models.PositiveIntegerField(null=True, blank=True)
+    prijs_per_kg = models.DecimalField(max_digits=9, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)])
+
+    class Meta:
+        ordering = ["pk"]
+
+    @property
+    def kosten(self):
+        if self.gram == 0:
+            return Decimal("0.00")
+        if self.gram is None or self.prijs_per_kg is None:
+            return None
+        return (self.gram * self.prijs_per_kg / 1000).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
 class Verbruik(models.Model):

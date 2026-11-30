@@ -163,13 +163,25 @@ eventueel tekort worden apart getoond. De planning reserveert geen rollen.
 Bij opslaan in een opdracht wordt de beschikbaarheid daarna opnieuw berekend
 op basis van de actuele voorraad.
 
+Bij het kiezen van een gepland filament neemt Spoelboek de laatst bekende
+aankoopprijs per kilo over in de valuta van de opdracht. Het rolgewicht van
+die aankoopregel moet bekend zijn. Voeg extra filamentkleuren toe om hun
+grammen en prijzen afzonderlijk mee te tellen. Kleurkaarten linken naar de
+opdrachten waarin de kleur voorkomt.
+
+Via **Opdracht verwijderen** kun je een opdracht na bevestiging wissen.
+Gekoppelde inkopen en geboekt verbruik blijven behouden.
+
 ### Printers, klanten en ontvangst
 
-Voeg via **Printers** je machines, type en uurtarief toe. Kies bij een opdracht
+Voeg via **Beheer → Printers** je machines, type en uurtarief toe. Kies bij een opdracht
 een printer om het tarief in dezelfde valuta over te nemen. Je kunt het tarief
 per opdracht aanpassen. Wijzigingen aan de printer wijzigen opgeslagen opdrachten niet.
 
-Maak klanten aan via **Klanten** en kies dezelfde klant in meerdere opdrachten.
+Maak klanten aan via **Verkoop → Klanten** en kies dezelfde klant in meerdere
+opdrachten. Vul een verzendadres en eventueel een apart factuuradres in. Laat
+het factuuradres leeg om hetzelfde adres te gebruiken. Via **Verzendlabel**
+print je het adres vanuit de klantenlijst of de opdracht.
 Bij het bijwerken worden bestaande klantnamen omgezet naar klantrecords.
 
 Kies per aankoopregel **Besteld** of **Binnen**. Bestelde rollen staan op de

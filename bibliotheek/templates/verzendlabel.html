@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verzendlabel · {{ klant.naam }}</title>
+<style>
+body{margin:1rem;font:1rem system-ui,sans-serif;color:#111}
+nav{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin-bottom:1rem}
+button{font:inherit;padding:.5rem .8rem;cursor:pointer}
+address{box-sizing:border-box;width:100mm;max-width:100%;min-height:60mm;padding:8mm;border:1px solid;font:normal 13pt/1.4 system-ui,sans-serif;overflow-wrap:anywhere;break-inside:avoid}
+@media print{body{margin:0}.scherm{display:none}}
+</style>
+</head>
+<body>
+<h1 class="scherm">Verzendlabel</h1>
+<nav class="scherm" aria-label="Labelacties">
+{% if klant.verzendregels %}<button type="button" onclick="window.print()">Adreslabel printen</button>{% endif %}
+<a href="{% url 'klanten' %}">Klanten</a>
+</nav>
+{% if klant.verzendregels %}
+<address>
+<strong>{{ klant.naam }}</strong><br>
+{% if klant.contactpersoon and klant.contactpersoon != klant.naam %}{{ klant.contactpersoon }}<br>{% endif %}
+{% for regel in klant.verzendregels %}{{ regel }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+</address>
+<p class="scherm">Druk af op 100% voor een label van 100 mm breed.</p>
+{% else %}
+<p>Deze klant heeft nog geen verzendadres.</p>
+<a href="{% url 'klant_bewerken' klant.pk %}">Verzendadres toevoegen</a>
+{% endif %}
+</body>
+</html>
