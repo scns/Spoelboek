@@ -126,6 +126,163 @@ rollabel te printen dat vanaf je telefoon werkt. De ontwikkelserver is bedoeld
 voor lokaal gebruik. Gebruik voor hosting een WSGI-server met
 `bibliotheek.wsgi:application`, persistente opslag, een vaste sleutel en HTTPS.
 
+## Productie op Linux met Cloudflare Tunnel
+
+Dit voorbeeld is voor Debian of Ubuntu met systemd, Python 3.11 of nieuwer
+en een bestaande Cloudflare Tunnel. Het gaat ervan uit dat `cloudflared`
+op dezelfde server draait als Spoelboek. Vervang `spoelboek.example.com`
+door de hostnaam van je tunnelroute.
+
+### 1. Installeer Spoelboek en Gunicorn
+
+```sh
+sudo apt update
+sudo apt install python3 python3-venv git
+sudo adduser --system --group --no-create-home --home /var/lib/spoelboek spoelboek
+sudo install -d -o spoelboek -g spoelboek -m 0700 /var/lib/spoelboek
+sudo git clone --branch v0.0.24 https://github.com/scns/Spoelboek.git /opt/spoelboek
+sudo python3 -m venv /opt/spoelboek/.venv
+sudo /opt/spoelboek/.venv/bin/python -m pip install -r /opt/spoelboek/requirements.txt 'gunicorn>=23,<27'
+```
+
+`v0.0.24` is de versie in dit voorbeeld. Kies desgewenst een andere tag
+van de [releasepagina](https://github.com/scns/Spoelboek/releases).
+Het account `spoelboek` voert de app uit. De database staat buiten de bronmap.
+
+### 2. Stel de omgeving in en neem eventueel je Windows-data mee
+
+Maak een afgeschermd configuratiebestand:
+
+```sh
+sudo touch /etc/spoelboek.env
+sudo chown root:root /etc/spoelboek.env
+sudo chmod 0600 /etc/spoelboek.env
+sudoedit /etc/spoelboek.env
+```
+
+Vul dit bestand als volgt in:
+
+```ini
+FILAMENT_DATA=/var/lib/spoelboek
+FILAMENT_HOSTS=spoelboek.example.com
+FILAMENT_HTTPS=1
+FILAMENT_SECRET_KEY=vervang_dit_door_je_geheime_sleutel
+```
+
+Bij een lege installatie genereer je lokaal een sleutel met
+`python3 -c 'import secrets; print(secrets.token_urlsafe(48))'`. Bij een
+verhuizing gebruik je je bestaande `FILAMENT_SECRET_KEY` of de inhoud van
+`data\spoelboek.secret` bij een Windows-installatie die het startscript gebruikt.
+`FILAMENT_HTTPS=1` zorgt voor veilige cookies in de browser. Cloudflare
+verzorgt de HTTPS-verbinding aan de buitenkant. Gunicorn ontvangt lokaal HTTP
+via de tunnel.
+
+Stop vóór een verhuizing de Windows-app en maak een back-up van `data`.
+Kopieer `filament.sqlite3` naar je eigen thuismap op de Linux-server en
+plaats die in de datamap. Dit commando kopieert alleen als er nog geen
+database op de server staat:
+
+```sh
+sudo test ! -e /var/lib/spoelboek/filament.sqlite3 &&
+  sudo install -o spoelboek -g spoelboek -m 0600 "$HOME/filament.sqlite3" /var/lib/spoelboek/filament.sqlite3
+```
+
+De database bevat ook je account, foto's en projectbestanden. Voer daarna
+de migraties uit. Dat geldt voor zowel een verhuizing als een lege installatie:
+
+```sh
+sudo systemd-run --wait --pipe --collect \
+  --property=User=spoelboek --property=Group=spoelboek \
+  --property=WorkingDirectory=/opt/spoelboek --property=EnvironmentFile=/etc/spoelboek.env \
+  /opt/spoelboek/.venv/bin/python manage.py migrate --noinput
+```
+
+Alleen bij een lege database maak je een account aan:
+
+```sh
+sudo systemd-run --wait --pty --collect \
+  --property=User=spoelboek --property=Group=spoelboek \
+  --property=WorkingDirectory=/opt/spoelboek --property=EnvironmentFile=/etc/spoelboek.env \
+  /opt/spoelboek/.venv/bin/python manage.py createsuperuser
+```
+
+### 3. Start Gunicorn met systemd
+
+Maak met `sudoedit /etc/spoelboek-gunicorn.py` het volgende bestand aan:
+
+```python
+secure_scheme_headers = {"X-FORWARDED-PROTO": "https"}
+```
+
+Zo herkent Django via Gunicorn of het verzoek oorspronkelijk via HTTPS
+bij Cloudflare binnenkwam. Gunicorn vertrouwt die header in deze opstelling
+alleen op de lokale verbinding. [Gunicorn-instellingen](https://docs.gunicorn.org/en/stable/settings.html#secure-scheme-headers) · [Cloudflare HTTP-headers](https://developers.cloudflare.com/fundamentals/reference/http-headers/#x-forwarded-proto)
+
+Maak met `sudoedit /etc/systemd/system/spoelboek.service` de service aan:
+
+```ini
+[Unit]
+Description=Spoelboek
+After=network.target
+
+[Service]
+User=spoelboek
+Group=spoelboek
+WorkingDirectory=/opt/spoelboek
+EnvironmentFile=/etc/spoelboek.env
+ExecStartPre=/opt/spoelboek/.venv/bin/python manage.py migrate --check
+ExecStart=/opt/spoelboek/.venv/bin/gunicorn --config /etc/spoelboek-gunicorn.py --bind 127.0.0.1:8000 --forwarded-allow-ips 127.0.0.1 --workers 1 --timeout 60 bibliotheek.wsgi:application
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/spoelboek
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Schakel de service in en controleer of die draait:
+
+```sh
+sudo systemctl daemon-reload
+sudo systemctl enable --now spoelboek
+sudo systemctl status spoelboek --no-pager
+```
+
+### 4. Verbind de Cloudflare Tunnel
+
+Stel bij de gepubliceerde route in je bestaande tunnel deze waarden in:
+
+| Veld | Waarde |
+| --- | --- |
+| Hostnaam | Dezelfde hostnaam als in `FILAMENT_HOSTS` |
+| Type | HTTP |
+| Service | `http://127.0.0.1:8000` |
+
+Laat **HTTP Host Header** leeg, zodat de publieke hostnaam behouden blijft.
+Gunicorn luistert alleen lokaal. Je hoeft poort 8000 niet open te zetten
+in de firewall en installeert geen certificaat of tweede webserver op Linux.
+Open je publieke Cloudflare-adres en test het inloggen. [Cloudflare Tunnel instellen](https://developers.cloudflare.com/tunnel/get-started/)
+
+### Bijwerken op de Linux-server
+
+Stop de service met `sudo systemctl stop spoelboek` en maak een back-up
+van `/var/lib/spoelboek` en `/etc/spoelboek.env`. Haal de gewenste versie op:
+
+```sh
+sudo git -C /opt/spoelboek fetch --tags
+sudo git -C /opt/spoelboek checkout v0.0.24
+sudo /opt/spoelboek/.venv/bin/python -m pip install -r /opt/spoelboek/requirements.txt 'gunicorn>=23,<27'
+```
+
+Vervang `v0.0.24` hier door de versie waarnaar je wilt bijwerken. Voer het
+migratiecommando uit stap 2 opnieuw uit en start met
+`sudo systemctl start spoelboek`. Bekijk bij een fout de laatste meldingen
+met `sudo journalctl -u spoelboek -n 50 --no-pager`.
+
 ## Veelvoorkomende meldingen
 
 | Melding | Wat je doet |

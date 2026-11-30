@@ -10,6 +10,7 @@ gebruikersnaam en wachtwoord. Je collectie, foto's, klanten en projectbestanden
 staan in je eigen installatie.
 
 - [Installeren, bijwerken en back-ups maken](install.md)
+- [Linux-productie via Cloudflare Tunnel](install.md#productie-op-linux-met-cloudflare-tunnel)
 - [Uitgebreide gebruikershandleiding](docs/gebruik.md)
 - [Wijzigingen per versie](CHANGELOG.md)
 - [Downloads op GitHub](https://github.com/scns/Spoelboek/releases)
