@@ -2,9 +2,12 @@ from io import BytesIO
 from PIL import Image, ImageOps
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
+from django.db.models.deletion import ProtectedError
 from django.db.models import Count, Q, Prefetch, Case, When, Value, BooleanField
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.views.decorators.http import require_http_methods
 from . import catalogus as bron
 from .forms import AankoopForm, FilamentForm, LeverancierForm, ProefprintForm, Regels, RolForm
 from .models import Aankoop, Aankoopregel, Filament, Leverancier, Proefprint, Rol
@@ -222,3 +225,65 @@ def leverancier_nieuw(request):
         form.save()
         return redirect("leveranciers")
     return render(request, "formulier.html", {"form": form, "title": "Leverancier toevoegen"})
+
+VERWIJDERBARE_RECORDS = {
+    "kleur": (Filament, "collectie", "Verwijder eerst de gekoppelde rollen, proefprints en aankopen."),
+    "rol": (Rol, "detail", ""),
+    "proefprint": (Proefprint, "detail", ""),
+    "aankoop": (Aankoop, "aankopen", ""),
+    "leverancier": (Leverancier, "leveranciers", "Verwijder eerst de gekoppelde aankopen."),
+}
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def record_verwijderen(request, soort, pk):
+    model, overzicht, blokkade = VERWIJDERBARE_RECORDS[soort]
+    records = model.objects.all()
+    if model is Proefprint:
+        records = records.defer("foto")
+    record = get_object_or_404(records, pk=pk)
+    terug = reverse(overzicht, args=[record.filament_id] if overzicht == "detail" else [])
+    uitleg = ""
+    if model is Filament:
+        naam = str(record)
+        geblokkeerd = record.rollen.exists() or record.proefprints.exists() or record.aankoopregels.exists()
+        annuleren = reverse("detail", args=[record.pk])
+    elif model is Leverancier:
+        naam = str(record)
+        geblokkeerd = record.aankoop_set.exists()
+        annuleren = terug
+    else:
+        geblokkeerd = False
+        annuleren = terug
+        if model is Aankoop:
+            naam = f"{record.leverancier} · {record.datum:%d-%m-%Y}"
+            if record.bestelnummer:
+                naam += f" · {record.bestelnummer}"
+            uitleg = "De aankoop en aankoopregels worden verwijderd. Gekoppelde rollen blijven als losse rollen in je collectie."
+            annuleren = f"{terug}#aankoop-{record.pk}"
+        elif model is Proefprint:
+            naam = record.code
+            uitleg = "De foto en vastgelegde printinstellingen van deze proefprint worden ook verwijderd."
+        else:
+            naam = f"Rol {record.pk} · {record.filament}"
+            if record.aankoopregel_id:
+                uitleg = "De rol verdwijnt uit je collectie. Het oorspronkelijk gekochte aantal blijft in de aankoophistorie staan."
+
+    if request.method == "POST" and not geblokkeerd:
+        try:
+            with transaction.atomic():
+                if model is Aankoop:
+                    Rol.objects.filter(aankoopregel__aankoop=record).update(aankoopregel=None)
+                    record.regels.all().delete()
+                record.delete()
+        except ProtectedError:
+            geblokkeerd = True
+            blokkade = blokkade or "Dit record is inmiddels gekoppeld aan andere gegevens."
+        else:
+            return redirect(terug)
+
+    return render(request, "verwijderen.html", {
+        "soort": soort, "naam": naam, "uitleg": uitleg,
+        "blokkade": blokkade if geblokkeerd else "", "annuleren": annuleren,
+    }, status=409 if geblokkeerd and request.method == "POST" else 200)

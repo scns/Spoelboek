@@ -1,7 +1,8 @@
 {% extends "basis.html" %}{% block inhoud %}
 <p><a href="{% url 'collectie' %}">Mijn kleuren</a></p>
 <div class="row between"><div><h1>{{ kleur.kleur }}</h1><p>{{ kleur.merk }}{% if kleur.productlijn %} · {{ kleur.productlijn }}{% endif %} · {{ kleur.materiaal }}</p></div>
-<a class="button secondary" href="{% url 'filament_bewerken' kleur.pk %}">Kleur bewerken</a></div>
+<div class="actions"><a class="button secondary" href="{% url 'filament_bewerken' kleur.pk %}">Kleur bewerken</a>
+<a href="{% url 'filament_verwijderen' kleur.pk %}">Kleur verwijderen</a></div></div>
 <div class="split"><section>
 <div class="row between"><h2>Proefprints</h2><a class="button" href="{% url 'proefprint' kleur.pk %}">Proefprint toevoegen</a></div>
 {% for proef in proeven %}<article class="panel">
@@ -9,7 +10,7 @@
 <h3>{{ proef.code }}</h3><p>{{ proef.bewaarplek }}{% if proef.datum %} · {{ proef.datum }}{% endif %}</p>
 {% if proef.printer %}<p>{{ proef.printer }}</p>{% endif %}
 {% if proef.instellingen %}<h3>Zelf getest</h3>{{ proef.instellingen|linebreaks }}{% endif %}
-{{ proef.notities|linebreaks }}</article>{% empty %}<p class="muted">Deze kleur heeft nog geen proefprint.</p>{% endfor %}
+{{ proef.notities|linebreaks }}<a href="{% url 'proefprint_verwijderen' proef.pk %}">Proefprint verwijderen</a></article>{% empty %}<p class="muted">Deze kleur heeft nog geen proefprint.</p>{% endfor %}
 </section><section>
 <h2>Specificaties</h2><div class="panel">
 <dl><dt>Diameter</dt><dd>{{ kleur.diameter }} mm</dd>
@@ -18,7 +19,7 @@
 {% if kleur.dichtheid %}<dt>Dichtheid</dt><dd>{{ kleur.dichtheid }} g/cm³</dd>{% endif %}</dl>
 {% if kleur.bron %}<a href="{{ kleur.bron }}">Bron bekijken</a>{% endif %}{{ kleur.notities|linebreaks }}</div>
 <div class="row between"><h2>Rollen</h2><a class="button secondary" href="{% url 'rol_nieuw' kleur.pk %}">Losse rol toevoegen</a></div>
-<ul>{% for rol in kleur.rollen.all %}<li><a href="{% url 'rol_bewerken' rol.pk %}">Rol {{ rol.pk }}</a> · {% if rol.op %}Op{% else %}Op voorraad{% endif %}{% if rol.batch %} · {{ rol.batch }}{% endif %}{% if rol.restgewicht_gram != None %} · {{ rol.restgewicht_gram }} g{% endif %}{% if rol.aankoopregel %} · <a href="{% url 'aankopen' %}?kleur={{ kleur.pk }}#aankoop-{{ rol.aankoopregel.aankoop_id }}">Aankoop</a>{% endif %}</li>{% empty %}<li>Geen rollen geregistreerd.</li>{% endfor %}</ul></section></div>
+<ul>{% for rol in kleur.rollen.all %}<li><a href="{% url 'rol_bewerken' rol.pk %}">Rol {{ rol.pk }}</a> · {% if rol.op %}Op{% else %}Op voorraad{% endif %}{% if rol.batch %} · {{ rol.batch }}{% endif %}{% if rol.restgewicht_gram != None %} · {{ rol.restgewicht_gram }} g{% endif %}{% if rol.aankoopregel %} · <a href="{% url 'aankopen' %}?kleur={{ kleur.pk }}#aankoop-{{ rol.aankoopregel.aankoop_id }}">Aankoop</a>{% endif %} · <a href="{% url 'rol_verwijderen' rol.pk %}" aria-label="Rol {{ rol.pk }} verwijderen">Verwijderen</a></li>{% empty %}<li>Geen rollen geregistreerd.</li>{% endfor %}</ul></section></div>
 <section><div class="row between"><h2>Aankoophistorie</h2><a class="button" href="{% url 'aankoop_nieuw' %}?kleur={{ kleur.pk }}">Aankoop toevoegen</a></div>
 {% if regels %}<div class="table-wrap panel"><table><thead><tr><th>Datum</th><th>Leverancier</th><th>Rollen</th><th>Prijs per rol</th><th>Prijs per kg</th></tr></thead><tbody>
 {% for regel in regels %}<tr><td><a href="{% url 'aankopen' %}?kleur={{ kleur.pk }}#aankoop-{{ regel.aankoop_id }}">{{ regel.aankoop.datum }}</a></td><td>{{ regel.aankoop.leverancier }}</td><td>{{ regel.aantal }}</td><td>{% include "bedrag.html" with bedrag=regel.prijs_per_rol valuta=regel.aankoop.valuta %}</td><td>{% include "bedrag.html" with bedrag=regel.prijs_per_kilo valuta=regel.aankoop.valuta %}</td></tr>{% endfor %}

@@ -79,6 +79,14 @@ Je bestaande gebruikersaccount blijft in de database staan.
 - Voeg op de kleurpagina een proefprint toe. Schrijf dezelfde code op de fysieke print om die via het zoekveld terug te vinden.
 - Open een rol op de kleurpagina om de batch, het restgewicht of de status bij te werken.
 
+### Records verwijderen
+
+Via de kleurpagina kun je kleuren, rollen en proefprints verwijderen. Op
+**Aankopen** en **Leveranciers** vind je de verwijderknop bij elk record.
+Spoelboek vraagt eerst om bevestiging. Bij het verwijderen van een aankoop
+blijven de rollen als losse rollen in je collectie. Een kleur of leverancier
+met gekoppelde gegevens kun je verwijderen zodra die koppelingen weg zijn.
+
 ## Opslag en back-up
 
 De SQLite-database bevat de gegevens én de proefprintfoto’s. Maak een consistente

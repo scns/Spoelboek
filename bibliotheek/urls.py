@@ -18,4 +18,9 @@ urlpatterns = [
     path("aankopen/nieuw/", views.aankoop_nieuw, name="aankoop_nieuw"),
     path("leveranciers/", views.leveranciers, name="leveranciers"),
     path("leveranciers/nieuw/", views.leverancier_nieuw, name="leverancier_nieuw"),
+    path("kleur/<int:pk>/verwijderen/", views.record_verwijderen, {"soort": "kleur"}, name="filament_verwijderen"),
+    path("rol/<int:pk>/verwijderen/", views.record_verwijderen, {"soort": "rol"}, name="rol_verwijderen"),
+    path("proefprint/<int:pk>/verwijderen/", views.record_verwijderen, {"soort": "proefprint"}, name="proefprint_verwijderen"),
+    path("aankopen/<int:pk>/verwijderen/", views.record_verwijderen, {"soort": "aankoop"}, name="aankoop_verwijderen"),
+    path("leveranciers/<int:pk>/verwijderen/", views.record_verwijderen, {"soort": "leverancier"}, name="leverancier_verwijderen"),
 ]

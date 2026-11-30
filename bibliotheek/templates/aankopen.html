@@ -13,6 +13,6 @@
 <dl>{% if aankoop.verzending != None %}<dt>Verzending</dt><dd>{% include "bedrag.html" with bedrag=aankoop.verzending valuta=aankoop.valuta %}</dd>{% endif %}
 {% if aankoop.korting != None %}<dt>Bestelkorting</dt><dd>{% include "bedrag.html" with bedrag=aankoop.korting valuta=aankoop.valuta %}</dd>{% endif %}
 <dt>Totaal</dt><dd>{% include "bedrag.html" with bedrag=aankoop.totaal valuta=aankoop.valuta %}</dd></dl>
-{% if aankoop.factuurlink %}<a href="{{ aankoop.factuurlink }}">Factuur bekijken</a>{% endif %}
+<div class="actions"><a href="{% url 'aankoop_verwijderen' aankoop.pk %}">Aankoop verwijderen</a>{% if aankoop.factuurlink %}<a href="{{ aankoop.factuurlink }}">Factuur bekijken</a>{% endif %}</div>
 </article>{% empty %}<p>Geen aankopen gevonden.</p>{% endfor %}
 {% endblock %}

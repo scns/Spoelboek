@@ -1,0 +1,21 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<section class="narrow">
+<h1>{{ soort|capfirst }} verwijderen</h1>
+<div class="panel">
+<p><strong>{{ naam }}</strong></p>
+{% if blokkade %}
+<p role="status">{{ blokkade }}</p>
+<a class="button secondary" href="{{ annuleren }}">Terug</a>
+{% else %}
+{% if uitleg %}<p>{{ uitleg }}</p>{% endif %}
+<p>Deze actie is definitief.</p>
+<form method="post" class="actions">
+{% csrf_token %}
+<a class="button secondary" href="{{ annuleren }}">Annuleren</a>
+<button style="background:#9c241b;border-color:#9c241b">Definitief verwijderen</button>
+</form>
+{% endif %}
+</div>
+</section>
+{% endblock %}
