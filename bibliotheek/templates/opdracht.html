@@ -30,7 +30,7 @@
 </div>
 <section class="panel">
 <h2>Inkoop voor deze opdracht</h2>
-{% if voorraad %}
+{% if voorraad and not planning %}
 <p>{{ opdracht.filament }} · {{ voorraad.gram }} g bekende voorraad{% if voorraad.onbekend %} · {{ voorraad.onbekend }} met onbekend gewicht{% endif %}</p>
 {% if tekort %}<p>Op basis van het bekende restgewicht kom je {{ tekort }} g tekort voor de volledige raming.</p>{% endif %}
 {% endif %}
@@ -41,6 +41,7 @@
 {% empty %}<li>Geen gekoppelde inkopen.</li>{% endfor %}</ul>
 <p class="muted">De kostprijs gebruikt het verbruikte materiaal. De aankoop van een hele rol staat hier apart.</p>
 </section>
+{% include "stl_kleurplan.html" with planning=planning %}
 {% if verbruik %}
 <div class="panel table-wrap">
 <table>

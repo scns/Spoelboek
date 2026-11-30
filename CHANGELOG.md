@@ -1,5 +1,10 @@
 # Versielogboek van Spoelboek
 
+## v0.0.15
+
+- Bereken een meerkleurige print met afzonderlijke STL-onderdelen en filament uit je collectie.
+- Bekijk benodigde grammen, voorgestelde rollen, bekende kosten en tekorten per kleur, en bewaar de planning bij een opdracht.
+
 ## v0.0.14
 
 - Verbruik per rol boeken, restgewicht bijwerken en bekende voorraad per kleur tonen.

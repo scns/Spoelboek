@@ -1,8 +1,10 @@
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal
+from urllib.parse import urlencode
 from uuid import uuid4
 
 from django import forms
 from django.contrib.auth.decorators import login_required
+from django.core import signing
 from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
@@ -10,12 +12,15 @@ from django.urls import reverse
 from django.utils.timezone import localdate
 from django.views.decorators.http import require_http_methods
 
+from .kleurplanning import rolkosten, voorraadplan
 from .logboek import momentopname, registreer
-from .models import Opdracht, Rol, Verbruik
+from .models import Filament, Opdracht, Rol, Verbruik
 from .stl import materiaalraming
 
 
 class OpdrachtForm(forms.ModelForm):
+    plan_token = forms.CharField(required=False, widget=forms.HiddenInput, max_length=4096)
+    kleurplan_wissen = forms.BooleanField(required=False, label="Opgeslagen STL-kleurplanning wissen")
     datum = forms.DateField(initial=localdate, widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}))
 
     class Meta:
@@ -37,6 +42,10 @@ class VerbruikForm(forms.Form):
 
 
 class STLForm(forms.Form):
+    filament = forms.ModelChoiceField(
+        queryset=Filament.objects.all(), required=False, label="Filament uit je collectie",
+        empty_label="Geen kleur toewijzen",
+    )
     stl = forms.FileField(label="STL-bestand", widget=forms.ClearableFileInput(attrs={"accept": ".stl"}))
     dichtheid = forms.DecimalField(min_value=Decimal("0.01"), max_value=25, initial=Decimal("1.24"),
                                    max_digits=5, decimal_places=2, label="Materiaaldichtheid (g/cm³)")
@@ -50,6 +59,13 @@ class STLForm(forms.Form):
         if bestand.size > 5_000_000 or not bestand.name.lower().endswith(".stl"):
             raise forms.ValidationError("Kies een STL-bestand van maximaal 5 MB.")
         return bestand
+
+
+STLOnderdelen = forms.formset_factory(
+    STLForm, extra=0, min_num=1, validate_min=True, max_num=12, validate_max=True,
+    absolute_max=24, can_delete=True,
+)
+PLAN_SALT = "spoelboek.stl-kleurplan"
 
 
 @login_required
@@ -88,7 +104,7 @@ def opdracht_detail(request, pk):
         "opdracht": opdracht, "verbruik": verbruik, "gram": sum(boeking.gram for boeking in verbruik),
         "materiaal": materiaal, "geboekte_kostprijs": geboekte_kostprijs,
         "marge": marge, "geboekte_marge": geboekte_marge, "voorraad": voorraad, "tekort": tekort,
-        "aankopen": aankopen,
+        "aankopen": aankopen, "planning": voorraadplan(opdracht.kleurplan),
     })
 
 
@@ -103,13 +119,47 @@ def opdracht_form(request, pk=None):
     gram = request.GET.get("gram", "")
     if gram.isascii() and gram.isdecimal() and len(gram) <= 10 and int(gram) <= 2147483647:
         initial["materiaal_gram"] = int(gram)
+    token = data.get("plan_token", "") if data is not None else request.GET.get("plan", "")
+    nieuw_plan = []
+    planfout = False
+    if token:
+        try:
+            gegevens = signing.loads(token, salt=PLAN_SALT, max_age=86400)
+            if gegevens["gebruiker"] != request.user.pk or gegevens["opdracht"] != pk:
+                raise signing.BadSignature
+        except signing.BadSignature:
+            planfout = True
+        else:
+            regels = gegevens["kleurplan"]
+            varianten = Filament.objects.in_bulk(regel["filament"] for regel in regels)
+            if len(varianten) != len(regels):
+                planfout = True
+            else:
+                nieuw_plan = [dict(regel, naam=str(varianten[regel["filament"]])) for regel in regels]
+                initial.update(plan_token=token, materiaal_gram=sum(regel["gram"] for regel in nieuw_plan))
+                initial["filament"] = nieuw_plan[0]["filament"] if len(nieuw_plan) == 1 else None
+
     form = OpdrachtForm(data, instance=opdracht, initial=initial)
-    if form.is_valid():
-        opdracht = form.save()
+    if not opdracht or not opdracht.kleurplan:
+        form.fields.pop("kleurplan_wissen")
+    geldig = form.is_valid()
+    if planfout:
+        if data is not None:
+            form.add_error("plan_token", "De STL-raming is niet meer beschikbaar. Bereken de raming opnieuw.")
+    elif geldig:
+        opdracht = form.save(commit=False)
+        if form.cleaned_data.get("kleurplan_wissen"):
+            opdracht.kleurplan = []
+        elif nieuw_plan:
+            opdracht.kleurplan = nieuw_plan
+        opdracht.save()
         registreer(request, opdracht, "Bewerkt" if pk else "Toegevoegd", voor)
         return redirect("opdracht_detail", pk=opdracht.pk)
     calculator = reverse("stl_calculator") + (f"?opdracht={pk}" if pk else "")
-    return render(request, "opdracht_form.html", {"form": form, "opdracht": opdracht, "calculator": calculator})
+    return render(request, "opdracht_form.html", {
+        "form": form, "opdracht": opdracht, "calculator": calculator,
+        "nieuw_plan": nieuw_plan, "planfout": planfout,
+    })
 
 
 @login_required
@@ -136,13 +186,7 @@ def verbruik_boeken(request, pk):
         elif Verbruik.objects.filter(boekingscode=invoer["boekingscode"]).exists():
             form.add_error(None, "Deze boekingscode is al gebruikt. Open het formulier opnieuw.")
         else:
-            regel = rol.aankoopregel
-            kosten, valuta = None, ""
-            if regel and regel.gewicht_gram and regel.prijs_per_rol is not None:
-                kosten = (regel.prijs_per_rol * gram / regel.gewicht_gram).quantize(
-                    Decimal("0.01"), rounding=ROUND_HALF_UP,
-                )
-                valuta = regel.aankoop.valuta
+            kosten, valuta = rolkosten(rol, gram)
 
             boeking = Verbruik.objects.create(
                 rol=rol, rolnummer=rol.pk, filamentnaam=str(rol.filament), opdracht=invoer["opdracht"],
@@ -166,19 +210,47 @@ def verbruik_boeken(request, pk):
 @require_http_methods(["GET", "POST"])
 def stl_calculator(request):
     data = request.POST if request.method == "POST" else None
-    form = STLForm(data, request.FILES if data is not None else None)
+    onderdelen = STLOnderdelen(data, request.FILES if data is not None else None)
     opdracht_pk = request.GET.get("opdracht", "")
     opdracht = None
     if opdracht_pk.isascii() and opdracht_pk.isdecimal() and len(opdracht_pk) <= 18:
         opdracht = get_object_or_404(Opdracht, pk=int(opdracht_pk))
     resultaat = None
-    if form.is_valid():
-        invoer = form.cleaned_data
-        try:
-            volume, gram = materiaalraming(invoer["stl"], invoer["dichtheid"], invoer["vulling"], invoer["aantal"])
-        except ValueError as fout:
-            form.add_error("stl", str(fout))
-        else:
-            url = reverse("opdracht_bewerken", args=[opdracht.pk]) if opdracht else reverse("opdracht_nieuw")
-            resultaat = {"volume": volume, "gram": gram, "url": f"{url}?gram={gram}"}
-    return render(request, "stl.html", {"form": form, "resultaat": resultaat})
+    if onderdelen.is_valid():
+        actief = [form for form in onderdelen.forms if not form.cleaned_data.get("DELETE") and form.cleaned_data]
+        ramingen = []
+        per_kleur = {}
+        for form in actief:
+            invoer = form.cleaned_data
+            variant = invoer["filament"]
+            if len(actief) > 1 and not variant:
+                form.add_error("filament", "Kies voor elk onderdeel een filament.")
+                continue
+            bestand = invoer["stl"]
+            try:
+                volume, gram = materiaalraming(bestand, invoer["dichtheid"], invoer["vulling"], invoer["aantal"])
+            except ValueError as fout:
+                form.add_error("stl", str(fout))
+                continue
+            ramingen.append({"naam": bestand.name, "volume": volume, "gram": gram, "variant": variant})
+            if variant:
+                rij = per_kleur.setdefault(variant.pk, {"filament": variant.pk, "naam": str(variant), "gram": 0})
+                rij["gram"] += gram
+        if len(ramingen) == len(actief):
+            gram = sum(raming["gram"] for raming in ramingen)
+            if gram > 2147483647:
+                actief[0].add_error(None, "Het totale gewicht valt buiten het bereik van een opdracht.")
+            else:
+                url = reverse("opdracht_bewerken", args=[opdracht.pk]) if opdracht else reverse("opdracht_nieuw")
+                kleurplan = list(per_kleur.values())
+                parameters = {"gram": gram}
+                if kleurplan:
+                    parameters["plan"] = signing.dumps({
+                        "gebruiker": request.user.pk, "opdracht": opdracht.pk if opdracht else None,
+                        "kleurplan": [{"filament": rij["filament"], "gram": rij["gram"]} for rij in kleurplan],
+                    }, salt=PLAN_SALT, compress=True)
+                resultaat = {
+                    "ramingen": ramingen, "gram": gram, "url": f"{url}?{urlencode(parameters)}",
+                    "planning": voorraadplan(kleurplan),
+                }
+    return render(request, "stl.html", {"onderdelen": onderdelen, "resultaat": resultaat, "opdracht": opdracht})

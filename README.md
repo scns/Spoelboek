@@ -155,6 +155,14 @@ aantal exemplaren. Het bestand wordt na de berekening niet opgeslagen. Gebruik
 voor nauwkeuriger gewicht inclusief support en voor printtijd de waarden uit je
 slicer. Neem de raming desgewenst over in een nieuwe of bestaande opdracht.
 
+Voor meerdere kleuren exporteer je per onderdeel of kleur een afzonderlijke
+STL. Voeg maximaal 12 onderdelen toe en wijs ieder onderdeel toe aan een
+filamentvariant uit je collectie. De planner telt de grammen per variant op en
+stelt rollen met bekend restgewicht voor. Voorraad met onbekend gewicht en een
+eventueel tekort worden apart getoond. De planning reserveert geen rollen.
+Bij opslaan in een opdracht wordt de beschikbaarheid daarna opnieuw berekend
+op basis van de actuele voorraad.
+
 ### Rollabels en financiën
 
 Kies **Label printen** bij een rol op de kleurpagina. Het label is 60 mm breed

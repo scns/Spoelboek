@@ -1,16 +1,48 @@
 {% extends "basis.html" %}
 {% block inhoud %}
-<section class="narrow">
 <h1>STL-calculator</h1>
-<p>Raam het filamentgewicht van een gesloten STL in millimeters. Een STL bevat geen printinstellingen. Gebruik je slicer voor het verbruik inclusief support en voor de printtijd.</p>
+<p>Gebruik per kleur of onderdeel een afzonderlijke, gesloten STL in millimeters. Wijs de onderdelen toe aan filament uit je collectie om de benodigde rollen te plannen.</p>
+<p>Een STL bevat geen betrouwbare kleur- of printinstellingen. Gebruik je slicer voor nauwkeuriger gewicht inclusief support en voor printtijd.</p>
 <form method="post" enctype="multipart/form-data" class="panel stack">
-{% csrf_token %}{{ form.as_div }}<button>Materiaal ramen</button>
+{% csrf_token %}{{ onderdelen.management_form }}{{ onderdelen.non_form_errors }}
+<div id="stl-onderdelen">
+{% for onderdeel in onderdelen %}{% include "stl_onderdeel.html" %}{% endfor %}
+</div>
+<template id="stl-leeg">{% include "stl_onderdeel.html" with onderdeel=onderdelen.empty_form %}</template>
+<div class="actions">
+<button type="button" class="secondary" id="stl-toevoegen" hidden>STL-onderdeel toevoegen</button>
+<button>Materiaal ramen</button>
+</div>
 </form>
 {% if resultaat %}
 <section class="panel"><h2>Materiaalraming</h2>
-<p>{{ resultaat.volume|floatformat:2 }} cm³ massief volume per exemplaar. Geschat filament voor alle exemplaren samen <strong>{{ resultaat.gram }} g</strong>.</p>
-<a class="button secondary" href="{{ resultaat.url }}">Gramgewicht gebruiken in opdracht</a>
+<p>Geschat filament voor alle exemplaren samen <strong>{{ resultaat.gram }} g</strong>.</p>
+<ul>{% for raming in resultaat.ramingen %}
+<li>{{ raming.naam }}{% if raming.variant %} · {{ raming.variant }}{% endif %} · {{ raming.volume|floatformat:2 }} cm³ massief per exemplaar · {{ raming.gram }} g geraamd</li>
+{% endfor %}</ul>
+<a class="button secondary" href="{{ resultaat.url }}">{% if resultaat.planning %}Kleurplanning gebruiken in opdracht{% else %}Gramgewicht gebruiken in opdracht{% endif %}</a>
 </section>
+{% include "stl_kleurplan.html" with planning=resultaat.planning %}
 {% endif %}
-</section>
+<script>
+{
+    const lijst = document.getElementById('stl-onderdelen');
+    const leeg = document.getElementById('stl-leeg');
+    const teller = document.getElementById('id_form-TOTAL_FORMS');
+    const toevoegen = document.getElementById('stl-toevoegen');
+    function werkKnopBij() {
+        const weggelaten = lijst.querySelectorAll('input[name$="-DELETE"]:checked').length;
+        toevoegen.disabled = Number(teller.value) >= 24 || Number(teller.value) - weggelaten >= 12;
+    }
+    lijst.addEventListener('change', werkKnopBij);
+    toevoegen.addEventListener('click', () => {
+        lijst.insertAdjacentHTML('beforeend', leeg.innerHTML.replaceAll('__prefix__', teller.value));
+        teller.value = Number(teller.value) + 1;
+        werkKnopBij();
+        lijst.lastElementChild.querySelector('input[type="file"]').focus();
+    });
+    toevoegen.hidden = false;
+    werkKnopBij();
+}
+</script>
 {% endblock %}

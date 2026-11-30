@@ -1,0 +1,31 @@
+{% if planning %}
+<section class="panel">
+<h2>Kleurplanning</h2>
+<p>Rolvoorstellen gebruiken het bekende restgewicht van rollen op voorraad. De geschatte kosten zijn gebaseerd op de aankoopprijs en het oorspronkelijke gewicht per rol.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Filament</th><th scope="col">Nodig</th><th scope="col">Bekende voorraad</th><th scope="col">Voorgestelde rollen</th><th scope="col">Tekort op bekende voorraad</th></tr></thead>
+<tbody>
+{% for rij in planning %}
+<tr>
+<th scope="row">
+{% if rij.variant %}<a href="{% url 'detail' rij.variant.pk %}">{{ rij.variant }}</a>
+<div class="row kleurstalen">{% for kleur in rij.variant.hexkleuren %}{% include "kleurvlak.html" with hexkleur=kleur only %}{% endfor %}</div>
+{% else %}{{ rij.naam }} <small>· uit collectie verwijderd</small>{% endif %}
+</th>
+<td>{{ rij.gram }} g</td>
+<td>{{ rij.bekend }} g{% if rij.onbekend %}<br><small>{{ rij.onbekend }} met onbekend gewicht</small>{% endif %}</td>
+<td>{% if rij.rollen %}<ul>
+{% for voorstel in rij.rollen %}
+<li><a href="{% url 'verbruik_boeken' voorstel.rol.pk %}{% if opdracht %}?opdracht={{ opdracht.pk }}{% endif %}">Rol {{ voorstel.rol.pk }}</a>
+· {{ voorstel.gram }} g{% if voorstel.kosten != None %} · {% include "bedrag.html" with bedrag=voorstel.kosten valuta=voorstel.valuta %}{% endif %}</li>
+{% endfor %}
+</ul>{% else %}—{% endif %}</td>
+<td>{{ rij.tekort }} g</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</section>
+{% endif %}

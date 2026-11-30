@@ -152,6 +152,7 @@ class Opdracht(models.Model):
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.OFFERTE)
     valuta = models.CharField(max_length=3, default="EUR", validators=[RegexValidator(r"^[A-Z]{3}$")])
     filament = models.ForeignKey(Filament, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="gepland filament")
+    kleurplan = models.JSONField(default=list, blank=True, editable=False)
     materiaal_gram = models.PositiveIntegerField("geraamd filament (g)", null=True, blank=True)
     prijs_per_kg = models.DecimalField("inkoopprijs per kg", max_digits=9, decimal_places=2,
                                      null=True, blank=True, validators=[MinValueValidator(0)])
