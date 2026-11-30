@@ -3,7 +3,7 @@ setlocal
 cd /d "%~dp0"
 set "SPOELBOEK_PY=.venv\Scripts\python.exe"
 if not exist "%SPOELBOEK_PY%" (
-    echo Maak eerst de Python-omgeving aan volgens README.md.
+    echo Maak eerst de Python-omgeving aan volgens install.md.
     exit /b 1
 )
 

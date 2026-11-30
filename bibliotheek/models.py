@@ -337,9 +337,20 @@ class Verbruik(models.Model):
         return f"{self.gram} g · Rol {self.rolnummer}"
 
 
+class ProjectCategorie(models.Model):
+    naam = models.CharField(max_length=100)
+    sleutel = models.CharField(max_length=300, unique=True, editable=False)
+
+    class Meta:
+        ordering = ["naam", "pk"]
+
+    def __str__(self):
+        return self.naam
+
+
 class Berekening3MF(models.Model):
     naam = models.CharField(max_length=160)
-    categorie = models.CharField(max_length=100, blank=True)
+    categorieen = models.ManyToManyField(ProjectCategorie, blank=True, related_name="projecten")
     bestandsnaam = models.CharField(max_length=255)
     origineel = models.BinaryField()
     stl_bestandsnaam = models.CharField(max_length=255, blank=True)

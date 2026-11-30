@@ -16,24 +16,33 @@ from django.views.decorators.http import require_http_methods
 from .drie_mf import analyseer
 from .kleurplanning import voorraadplan
 from .logboek import momentopname, registreer
-from .models import Berekening3MF, Filament
+from .models import Berekening3MF, Filament, ProjectCategorie
 from .opdrachten import PLAN_SALT, STLForm
 from .stl import materiaalraming
 
 
-def _categorieen():
-    return list(Berekening3MF.objects.exclude(categorie="").order_by("categorie").values_list("categorie", flat=True).distinct())
-
-
 class CategorieForm(forms.Form):
+    categorieen = forms.ModelMultipleChoiceField(
+        queryset=ProjectCategorie.objects.all(), required=False, widget=forms.CheckboxSelectMultiple,
+        label="Bestaande categorieën",
+    )
     categorie = forms.CharField(
-        max_length=100, required=False, widget=forms.TextInput(attrs={"list": "categorieen"}),
-        help_text="Kies een bestaande categorie of typ een nieuwe naam.",
+        max_length=1000, required=False, label="Nieuwe categorieën",
+        help_text="Scheid nieuwe categorienamen met komma’s.",
     )
 
     def clean_categorie(self):
-        naam = self.cleaned_data["categorie"]
-        return next((categorie for categorie in _categorieen() if categorie.casefold() == naam.casefold()), naam)
+        namen = [naam.strip() for naam in self.cleaned_data["categorie"].split(",") if naam.strip()]
+        if any(len(naam) > 100 for naam in namen):
+            raise forms.ValidationError("Een categorienaam mag maximaal 100 tekens bevatten.")
+        return namen
+
+    def bewaar_categorieen(self, project):
+        gekozen = {categorie.pk for categorie in self.cleaned_data["categorieen"]}
+        for naam in self.cleaned_data["categorie"]:
+            categorie, _ = ProjectCategorie.objects.get_or_create(sleutel=naam.casefold(), defaults={"naam": naam})
+            gekozen.add(categorie.pk)
+        project.categorieen.set(gekozen)
 
 
 class ProjectnaamForm(forms.Form):
@@ -41,7 +50,7 @@ class ProjectnaamForm(forms.Form):
 
 
 class ProjectUploadForm(CategorieForm):
-    field_order = ["naam", "bestand", "categorie"]
+    field_order = ["naam", "bestand", "categorieen", "categorie"]
     naam = forms.CharField(max_length=160, required=False, label="Naam in het overzicht")
     bestand = forms.FileField(label="Origineel 3MF-project", widget=forms.ClearableFileInput(attrs={"accept": ".3mf"}))
 
@@ -115,7 +124,7 @@ def _berekening(form, sleuven):
 
 
 def _projecten():
-    return Berekening3MF.objects.defer("origineel", "stl_origineel", "preview").annotate(
+    return Berekening3MF.objects.defer("origineel", "stl_origineel", "preview").prefetch_related("categorieen").annotate(
         heeft_preview=Case(When(preview=b"", then=Value(False)), default=Value(True)),
     )
 
@@ -136,20 +145,25 @@ def projecten(request):
             with transaction.atomic():
                 project = Berekening3MF.objects.create(
                     naam=form.cleaned_data["naam"] or bestand.name[:-4][:160], bestandsnaam=bestand.name,
-                    categorie=form.cleaned_data["categorie"], origineel=inhoud, preview=preview, sleuven=sleuven,
+                    origineel=inhoud, preview=preview, sleuven=sleuven,
                 )
+                form.bewaar_categorieen(project)
                 registreer(request, project, "Toegevoegd")
             return redirect("project3mf", pk=project.pk)
     lijst = _projecten().defer("sleuven")
-    categorieen = _categorieen()
+    categorieen = list(ProjectCategorie.objects.all())
     categorie = request.GET.get("categorie", "")
     filter_keuze = request.GET.get("filter", "")
     if filter_keuze == "zonder":
-        lijst = lijst.filter(categorie="")
-    elif categorie in categorieen:
-        lijst = lijst.filter(categorie=categorie)
-    else:
+        lijst = lijst.filter(categorieen__isnull=True)
         categorie = ""
+    elif categorie:
+        gekozen = next((optie for optie in categorieen if optie.sleutel == categorie.casefold()), None)
+        if gekozen:
+            lijst = lijst.filter(categorieen=gekozen)
+            categorie = gekozen.naam
+        else:
+            categorie = ""
     pagina = Paginator(lijst, 20).get_page(request.GET.get("pagina"))
     return render(request, "projecten3mf.html", {
         "form": form, "pagina": pagina, "categorieen": categorieen,
@@ -201,17 +215,21 @@ def project_gegeven_wijzigen(request, pk, veld):
     data = request.POST if request.method == "POST" else None
     is_categorie = veld == "categorie"
     formulier = CategorieForm if is_categorie else ProjectnaamForm
-    form = formulier(data, initial={veld: getattr(project, veld)})
+    initial = {"categorieen": [categorie.pk for categorie in project.categorieen.all()]} if is_categorie else {"naam": project.naam}
+    form = formulier(data, initial=initial)
     if form.is_valid():
         voor = momentopname(project)
-        setattr(project, veld, form.cleaned_data[veld])
-        project.save(update_fields=[veld, "bijgewerkt"])
+        if is_categorie:
+            form.bewaar_categorieen(project)
+            project.save(update_fields=["bijgewerkt"])
+        else:
+            project.naam = form.cleaned_data["naam"]
+            project.save(update_fields=["naam", "bijgewerkt"])
         registreer(request, project, "Bewerkt", voor)
         return redirect("project3mf", pk=pk)
     return render(request, "project_gegeven.html", {
         "project": project, "form": form,
-        "titel": "Categorie wijzigen" if is_categorie else "Projectnaam wijzigen",
-        "categorieen": _categorieen() if is_categorie else [],
+        "titel": "Categorieën wijzigen" if is_categorie else "Projectnaam wijzigen",
     })
 
 

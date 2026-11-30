@@ -1,0 +1,5 @@
+<p class="row kleurstalen">
+{% for categorie in project.categorieen.all %}
+<a class="pill" href="{% url 'projecten3mf' %}?categorie={{ categorie.naam|urlencode }}">{{ categorie.naam }}</a>
+{% empty %}<span class="muted">Zonder categorie</span>{% endfor %}
+</p>

@@ -5,7 +5,6 @@
 <p>{{ project.naam }}</p>
 <form method="post" class="panel stack">
 {% csrf_token %}{{ form.as_div }}
-{% if categorieen %}{% include "categorie_suggesties.html" %}{% endif %}
 <div class="actions"><button>Opslaan</button><a href="{% url 'project3mf' project.pk %}">Annuleren</a></div>
 </form>
 </section>

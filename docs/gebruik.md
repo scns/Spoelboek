@@ -1,0 +1,217 @@
+# Spoelboek gebruiken
+
+Deze handleiding beschrijft Spoelboek v0.0.23. De afbeeldingen tonen fictieve
+gegevens. Zie [install.md](../install.md) voor installatie, bijwerken en back-ups.
+
+- [Beginnen](#beginnen)
+- [Kleuren en proefprints](#kleuren-en-proefprints)
+- [Rollen, labels en verbruik](#rollen-labels-en-verbruik)
+- [Leveranciers en inkopen](#leveranciers-en-inkopen)
+- [Klanten, printers en opdrachten](#klanten-printers-en-opdrachten)
+- [3MF-projecten en STL-ramingen](#3mf-projecten-en-stl-ramingen)
+- [Financiën](#financiën)
+- [Logboek en verwijderen](#logboek-en-verwijderen)
+
+## Beginnen
+
+1. Log in met je Spoelboek-account.
+2. Voeg onder **Voorraad → Mijn kleuren** een filamentvariant toe of importeer
+   deze uit SpoolmanDB.
+3. Leg de aankoop vast onder **Inkoop → Aankopen**. Spoelboek maakt voor elke
+   gekochte eenheid een rolrecord aan. Via de kleurpagina kun je ook een losse
+   rol toevoegen als de aankoopgegevens onbekend zijn.
+4. Voeg onder **Verkoop → Orderboek** een opdracht toe en boek tijdens het
+   printen het materiaalverbruik per rol.
+
+Een **filamentvariant** beschrijft het product, bijvoorbeeld DemoFilament Mat
+PLA Terracotta. Een **rol** is één exemplaar van die variant. Een **aankoop**
+kan meerdere varianten en meerdere rollen per variant bevatten. Een
+**opdracht** is een print die je plant, uitvoert of levert.
+
+## Kleuren en proefprints
+
+- Open **Mijn kleuren** en kies **Kaarten** of **Compact**. Beide weergaven
+  gebruiken dezelfde zoekopdracht, filters en sortering.
+- Zoek op merk, kleur, productlijn, proefprintcode of rolnummer zoals `Rol 42`.
+  Sorteer op kleurnaam of HEX-tint. Bij meerdere HEX-kleuren bepaalt de eerste
+  code de volgorde.
+- Gebruik **Filament toevoegen** voor handmatige invoer. Bij meerkleurig
+  filament gebruik je de kleurkiezer of typ je codes met komma's ertussen,
+  bijvoorbeeld `#FF6600, #0044CC`.
+- Gebruik **Importeren** om in SpoolmanDB te zoeken op kleur, merk of
+  materiaal. Controleer de specificaties die worden ingevuld voordat je
+  opslaat. Je kunt ontbrekende velden zelf aanvullen.
+- Open een kleur om de rollen, voorraad in grammen, opdrachten en
+  aankoophistorie te zien. Als er minstens twee aankopen met een bekende
+  prijs in dezelfde valuta zijn, verschijnt een grafiek van de prijs per
+  rol vóór eventuele korting en verzending.
+
+### Een fysieke proefprint koppelen
+
+1. Open de kleur en kies **Proefprint toevoegen**.
+2. Vul een code in, bijvoorbeeld `F-012`. Schrijf dezelfde code op je fysieke
+   proefprint.
+3. Voeg eventueel een foto, bewaarplek en gebruikte printer en instellingen toe.
+
+![Compacte kleurenlijst met voorraad, proefprintcodes en opdrachtlinks](screenshots/kleuren-compact.webp)
+
+## Rollen, labels en verbruik
+
+- Op **Voorraad → Rollen** vind je alle rolrecords. Je kunt zoeken op rol,
+  filament of batch en filteren op **Op voorraad**, **Besteld** en **Op**.
+- Klik op een rolnummer om het gemeten restgewicht, de batch of de voorraadstatus
+  bij te werken. Gebruik het netto filamentgewicht, exclusief de spoel.
+- Voor bulkbewerking vink je maximaal 50 rollen aan en verdeel je één
+  voorraadstatus, restgewicht of batch over die selectie. Lege velden houden
+  hun oude waarde. Met `0` zet je het restgewicht op nul gram.
+- **Label printen** opent een rollabel van 60 mm breed. Druk af op 100% of sla
+  via het browserdialoogvenster een pdf op. De QR-code opent
+  **Verbruik boeken**. Gebruik voor het afdrukken het Spoelboek-adres dat
+  ook op de telefoon bereikbaar is. [Netwerkinstellingen](../install.md#optionele-configuratie)
+
+### Verbruik boeken
+
+Kies **Verbruik boeken** bij een rol, voer het aantal grammen in en selecteer
+eventueel een opdracht. Bij een bekend restgewicht trekt Spoelboek de grammen
+af. Bij nul gaat de rol op **Op**. Voor een rol zonder bekend restgewicht wordt
+de boeking wel bewaard. Bestelde rollen kunnen worden gebruikt zodra ze op
+**Binnen** staan.
+
+Als de aankoopprijs en het oorspronkelijke nettogewicht van de rol bekend
+zijn, legt Spoelboek de materiaalkosten van de boeking vast. Die kosten
+gebruiken de betaalde prijs per rol op dat moment, vóór bestelkorting en
+verzending.
+
+## Leveranciers en inkopen
+
+1. Voeg een leverancier toe onder **Inkoop → Leveranciers** of in het
+   aankoopformulier.
+2. Kies **Aankoop toevoegen**. Vul de datum en eventuele bestelgegevens in.
+3. Voeg per filament een regel toe met aantal rollen, nettogewicht,
+   prijs per rol en ontvangststatus.
+4. Gebruik **Besteld** als de rollen onderweg zijn. Op de kleurkaart zie je het
+   openstaande aantal. Zet de regel bij ontvangst op **Binnen**, zodat de
+   rollen meetellen als voorraad.
+5. Kies eventueel een vast kortingsbedrag of een percentage. Het percentage
+   geldt over het filamentbedrag vóór verzendkosten.
+
+Klap in **Aankopen** een bestelling open om de regels te bekijken. Daar kun je
+de aankoop ook bewerken of dupliceren. Dupliceren opent een nieuw formulier met
+de datum van vandaag en de overgenomen regels. Het bestelnummer en de factuurlink
+staan leeg. Controleer vóór het opslaan ook de ontvangststatus.
+
+![Een uitgeklapte aankoop met filamentregels en verschillende ontvangststatussen](screenshots/aankopen.webp)
+
+## Klanten, printers en opdrachten
+
+- Onder **Verkoop → Klanten** beheer je contactgegevens, het verzendadres en het
+  factuuradres. Met **Factuuradres is gelijk aan verzendadres** worden de
+  factuurvelden verborgen. Bestaande aparte factuurgegevens verschijnen weer
+  wanneer je de optie uitzet.
+- Bij een Nederlandse postcode en huisnummer kan Spoelboek via PDOK straat en
+  woonplaats aanvullen. Alle velden blijven handmatig bewerkbaar.
+- Via **Verzendlabel** print je vanuit de klant of een gekoppelde opdracht een
+  adreslabel van 100 mm breed. Voor frankering gebruik je het label van je
+  vervoerder.
+- Onder **Beheer → Printers** voer je per printer de naam, het type, de valuta
+  en het uurtarief in. Een opdracht neemt het tarief over als de valuta
+  overeenkomt. Een wijziging aan de printer achteraf laat het opgeslagen
+  opdrachttarief intact.
+
+### Een opdracht van offerte tot levering
+
+1. Open **Verkoop → Orderboek** en kies **Opdracht toevoegen**.
+2. Kies eventueel een klant en printer. Geef de opdracht een status en stel zo
+   nodig een leverdatum in.
+3. Selecteer een gepland filament en vul de geraamde grammen in. Spoelboek
+   neemt de meest recente bekende aankoopprijs per kilo over in de valuta
+   van de opdracht, mits het rolgewicht van die aankoop bekend is.
+4. Kies **Filamentkleur toevoegen** voor een meerkleurige print. Vul per extra
+   kleur de grammen en zo nodig de aankoopprijs in.
+5. Vul printuren, overige kosten, eventuele opslag en afgesproken verkoopprijs
+   in. De opdracht toont geraamde kostprijs, adviesprijs en marge.
+6. Boek verbruik van de gebruikte rollen bij de opdracht. Gekoppelde
+   materiaalinkopen kun je afzonderlijk registreren op de opdrachtpagina.
+7. Zet de opdracht op **Geleverd** om de verkoopwaarde als geleverde omzet terug
+   te zien in Financiën.
+
+De kostprijs telt verbruikt materiaal, machinekosten en overige kosten.
+De aankoop van een hele rol staat apart. Onbekende materiaalprijzen en
+afwijkende valuta kunnen een geboekte kostprijs onvolledig maken.
+
+## 3MF-projecten en STL-ramingen
+
+### Creality Print-project bewaren
+
+1. Open **Verkoop → 3MF-projecten** en kies een 3MF-bestand van maximaal 25 MB.
+2. Vul een herkenbare naam in en wijs eventueel categorieën toe.
+3. Kies **Importeren en bewaren**. Spoelboek bewaart het origineel en toont
+   een ingebouwde preview als die leesbaar is.
+4. Open het project. Kies per filamentslot een variant uit je collectie.
+   Spoelboek vult het gramgewicht in als Creality dat heeft opgeslagen. Vul
+   ontbrekende waarden aan vanuit de slicerpreview.
+5. Kies **Berekenen en opslaan** om het rolvoorstel, de bekende materiaalkosten en
+   eventuele tekorten vast te leggen. De berekening kan naar een nieuwe
+   opdracht worden overgenomen. Het originele 3MF-bestand blijft te downloaden.
+
+Deze planning legt de voorraad op dat moment vast en reserveert geen rollen.
+Bij een opdracht controleert Spoelboek de voorraad opnieuw.
+
+### Meerdere categorieën en projecten terugvinden
+
+Vink onder **Bestaande categorieën** alle relevante categorieën aan. Typ bij
+**Nieuwe categorieën** eventueel meerdere namen gescheiden door komma’s,
+bijvoorbeeld `Werkplaats, Prototype`. Bij bestaande projecten doe je dat via
+**Categorieën wijzigen**. Verwijder een toewijzing door het vinkje uit te zetten
+en op te slaan. Je kunt in het overzicht op één categorie filteren of de
+categorie op een project aanklikken. Bestaande categorieën uit eerdere
+Spoelboek-versies worden bij de migratie overgenomen.
+
+Via **Naam wijzigen** pas je de weergavenaam aan. De naam van het
+downloadbare bronbestand blijft hetzelfde. De STL-totaalraming en de berekening
+per kleur kun je afzonderlijk wissen zonder de originele bestanden te wissen.
+
+![3MF-project met preview, twee categorieën en filamentslots](screenshots/3mf-project.webp)
+
+### STL gebruiken
+
+- Via **STL toevoegen** op een 3MF-project voeg je één STL van het hele
+  model toe. Spoelboek bewaart het origineel en berekent één totaalraming
+  voor de hele opdracht. De kleurplanning blijft apart.
+- Met de losse **STL-calculator** kun je een gesloten STL van maximaal 5 MB
+  ramen of per onderdeel een bestand aan een filament koppelen. Bij deze
+  losse calculator worden de STL-bestanden zelf niet opgeslagen.
+- Spoelboek rekent met millimeters, materiaaldichtheid, effectief gevuld
+  volume en het aantal exemplaren. Gebruik voor printtijd en voor
+  materiaalverbruik inclusief support en purge de berekening uit je slicer.
+
+## Financiën
+
+- **Filamentinkoop** toont de bekende uitgaven per valuta, met grafieken per
+  maand en leverancier. Combineer filters op jaar, leverancier, materiaal,
+  kleur en variant. Bij een deel van een bestelling verdeelt Spoelboek
+  verzending en korting naar rato van het filamentbedrag, mits de prijzen
+  bekend zijn. Bij een totaal filamentbedrag van nul wordt het aantal rollen
+  gebruikt.
+- **Opdrachten en verkoop** toont geleverde omzet, open verkoopwaarde, kosten
+  en marge per valuta. Filter op jaar, klant, printer of status. Geannuleerde
+  opdrachten blijven in de lijst zichtbaar en tellen niet mee in de totalen.
+  De kostprijs is gebaseerd op geboekt materiaal als dat compleet is, anders
+  op de raming als die beschikbaar is.
+- Ontbrekende prijzen krijgen een aparte melding. Valuta worden afzonderlijk
+  getoond.
+
+![Financieel inkoopoverzicht met filters, totalen en uitgavengrafieken](screenshots/financien.webp)
+
+## Logboek en verwijderen
+
+Open **Beheer → Logboek** om te zien wie records heeft aangemaakt, gewijzigd
+of verwijderd. Klap een regel uit om de beschikbare oude en nieuwe waarden te
+bekijken. De registratie begint bij v0.0.9.
+
+Spoelboek vraagt bevestiging voordat een record wordt verwijderd. Bij het
+wissen van een aankoop blijven ontvangen rollen als losse rollen beschikbaar.
+Openstaande rollen vervallen. Het verwijderen van een opdracht behoudt de
+gekoppelde inkopen en verbruiksboekingen. Een kleur of leverancier met
+beschermde koppelingen kun je verwijderen nadat die koppelingen zijn
+opgeruimd.

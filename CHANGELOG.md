@@ -1,5 +1,10 @@
 # Versielogboek van Spoelboek
 
+## v0.0.23
+
+- Ken meerdere categorieën toe aan een 3MF-project en filter het overzicht per categorie. Bestaande categorieën worden overgenomen.
+- Projectintroductie en screenshots in de README, met aparte installatie- en gebruikershandleidingen.
+
 ## v0.0.22
 
 - De naam van een opgeslagen 3MF-project kan worden gewijzigd. De oorspronkelijke bestandsnaam blijft behouden.

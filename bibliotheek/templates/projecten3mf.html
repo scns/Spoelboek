@@ -4,13 +4,12 @@
 <h1>3MF-projecten</h1>
 <form method="post" enctype="multipart/form-data" class="panel stack narrow">
 {% csrf_token %}{{ form.as_div }}
-{% include "categorie_suggesties.html" %}
 <button>Importeren en bewaren</button>
 </form>
 <form class="panel row filters" method="get">
 <label>Categorie<select name="categorie">
 <option value="">Alle categorieën</option>
-{% for optie in categorieen %}<option value="{{ optie }}" {% if optie == categorie %}selected{% endif %}>{{ optie }}</option>{% endfor %}
+{% for optie in categorieen %}<option value="{{ optie.naam }}" {% if optie.naam == categorie %}selected{% endif %}>{{ optie.naam }}</option>{% endfor %}
 </select></label>
 <button>Filteren</button>
 <a href="?filter=zonder" {% if zonder_categorie %}aria-current="true"{% endif %}>Zonder categorie</a>
@@ -20,7 +19,7 @@
 <article class="tile">
 {% if project.heeft_preview %}<img class="project-preview" src="{% url 'project3mf_preview' project.pk %}" alt="Voorbeeld van {{ project.naam }}" loading="lazy">{% endif %}
 <h2><a href="{% url 'project3mf' project.pk %}">{{ project.naam }}</a></h2>
-<p class="muted">{{ project.categorie|default:"Zonder categorie" }}</p>
+{% include "project_categorieen.html" %}
 <p>{% if project.berekening %}{{ project.berekening.gram|floatformat:"-2" }} g per kleur opgeteld{% elif not project.stl_raming %}Berekening nog niet opgeslagen{% endif %}{% if project.stl_raming %}{% if project.berekening %}<br>{% endif %}{{ project.stl_raming.gram }} g STL-totaal{% endif %}</p>
 <a href="{% url 'project3mf_download' project.pk %}">Origineel downloaden</a>
 </article>

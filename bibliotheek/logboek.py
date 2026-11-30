@@ -33,6 +33,8 @@ def momentopname(record):
                 f"· {gewicht} · {ontvangst} · Rollen: {rollen or 'geen'}"
             )
 
+    if isinstance(record, Berekening3MF):
+        waarden["Categorieën"] = ", ".join(categorie.naam for categorie in record.categorieen.all())
     if isinstance(record, Opdracht):
         for regel in record.extra_filamenten.select_related("filament"):
             gram = f"{regel.gram} g" if regel.gram is not None else "gewicht onbekend"
