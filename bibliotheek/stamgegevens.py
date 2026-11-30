@@ -1,0 +1,52 @@
+from django import forms
+from django.contrib.auth.decorators import login_required
+from django.db import transaction
+from django.db.models import Count
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_http_methods
+
+from .logboek import momentopname, registreer
+from .models import Klant, Printer
+
+
+class KlantForm(forms.ModelForm):
+    class Meta:
+        model = Klant
+        fields = ["naam", "contactpersoon", "email", "telefoon", "notities"]
+
+
+class PrinterForm(forms.ModelForm):
+    class Meta:
+        model = Printer
+        fields = ["naam", "type_printer", "kostprijs_per_uur", "valuta", "notities"]
+
+
+STAMGEGEVENS = {
+    "klant": (Klant, KlantForm, "klanten", "Klanten"),
+    "printer": (Printer, PrinterForm, "printers", "Printers"),
+}
+
+
+@login_required
+def overzicht(request, soort):
+    model, _, _, titel = STAMGEGEVENS[soort]
+    records = model.objects.annotate(aantal=Count("opdrachten"))
+    return render(request, "stamgegevens.html", {"records": records, "soort": soort, "titel": titel})
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def bewerken(request, soort, pk=None):
+    model, form_class, overzicht_url, _ = STAMGEGEVENS[soort]
+    record = get_object_or_404(model.objects.select_for_update(), pk=pk) if pk else None
+    data = request.POST if request.method == "POST" else None
+    voor = momentopname(record) if record is not None and data is not None else None
+    form = form_class(data, instance=record)
+    if form.is_valid():
+        opgeslagen = form.save()
+        registreer(request, opgeslagen, "Bewerkt" if record else "Toegevoegd", voor)
+        return redirect(overzicht_url)
+    return render(request, "formulier.html", {
+        "form": form, "title": f"{soort.capitalize()} {'bewerken' if pk else 'toevoegen'}",
+    })

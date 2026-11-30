@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from .models import Aankoop, Berekening3MF, Filament, Logboekregel, Opdracht, Proefprint, Rol, Verbruik
+from .models import Aankoop, Berekening3MF, Filament, Klant, Logboekregel, Opdracht, Printer, Proefprint, Rol, Verbruik
 
 
 def momentopname(record):
@@ -11,7 +11,7 @@ def momentopname(record):
         waarde = getattr(record, veld.attname)
         if veld.name == "foto":
             waarde = "Aanwezig" if waarde else "Geen foto"
-        elif veld.name in {"filament", "leverancier"} and waarde is not None:
+        elif veld.is_relation and veld.name in {"filament", "leverancier", "klant", "printer"} and waarde is not None:
             waarde = f"#{waarde} · {getattr(record, veld.name)}"
         elif isinstance(waarde, Decimal):
             waarde = f"{waarde:.{veld.decimal_places}f}"
@@ -27,9 +27,10 @@ def momentopname(record):
             rollen = ", ".join(str(rol.pk) for rol in sorted(regel.rol_set.all(), key=lambda rol: rol.pk))
             prijs = f"{regel.prijs_per_rol} {record.valuta}" if regel.prijs_per_rol is not None else "onbekend"
             gewicht = f"{regel.gewicht_gram} g per rol" if regel.gewicht_gram is not None else "gewicht onbekend"
+            ontvangst = "Binnen" if regel.binnen else "Besteld"
             waarden[f"Aankoopregel #{regel.pk}"] = (
                 f"#{regel.filament_id} · {regel.filament} · {regel.aantal} × {prijs} "
-                f"· {gewicht} · Rollen: {rollen or 'geen'}"
+                f"· {gewicht} · {ontvangst} · Rollen: {rollen or 'geen'}"
             )
 
     return waarden
@@ -52,6 +53,8 @@ def registreer(request, record, actie, voor=None):
         naam = f"Rol #{record.pk} · {record.filament}"
     elif isinstance(record, Berekening3MF):
         naam = f"3MF-project #{record.pk} · {record.naam}"
+    elif isinstance(record, (Klant, Printer)):
+        naam = f"{record._meta.verbose_name.capitalize()} #{record.pk} · {record}"
     elif isinstance(record, Opdracht):
         naam = f"Opdracht #{record.pk} · {record.naam}"
     elif isinstance(record, Verbruik):

@@ -1,6 +1,6 @@
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
-from . import opdrachten, projectbestanden, views
+from . import opdrachten, projectbestanden, stamgegevens, views
 
 urlpatterns = [
     path("", views.collectie, name="collectie"),
@@ -11,6 +11,12 @@ urlpatterns = [
     path("kleur/<int:pk>/bewerken/", views.filament_form, name="filament_bewerken"),
     path("kleur/<int:pk>/proefprint/", views.proefprint, name="proefprint"),
     path("kleur/<int:pk>/rol/", views.rol, name="rol_nieuw"),
+    path("klanten/", stamgegevens.overzicht, {"soort": "klant"}, name="klanten"),
+    path("klanten/nieuw/", stamgegevens.bewerken, {"soort": "klant"}, name="klant_nieuw"),
+    path("klanten/<int:pk>/bewerken/", stamgegevens.bewerken, {"soort": "klant"}, name="klant_bewerken"),
+    path("printers/", stamgegevens.overzicht, {"soort": "printer"}, name="printers"),
+    path("printers/nieuw/", stamgegevens.bewerken, {"soort": "printer"}, name="printer_nieuw"),
+    path("printers/<int:pk>/bewerken/", stamgegevens.bewerken, {"soort": "printer"}, name="printer_bewerken"),
     path("orderboek/", opdrachten.orderboek, name="orderboek"),
     path("orderboek/nieuw/", opdrachten.opdracht_form, name="opdracht_nieuw"),
     path("orderboek/<int:pk>/", opdrachten.opdracht_detail, name="opdracht_detail"),
@@ -32,6 +38,7 @@ urlpatterns = [
     path("foto/<int:pk>/", views.foto, name="foto"),
     path("import/", views.catalogus, name="catalogus"),
     path("logboek/", views.logboek, name="logboek"),
+    path("financien/opdrachten/", views.financien_opdrachten, name="financien_opdrachten"),
     path("financien/", views.financien, name="financien"),
     path("aankopen/", views.aankopen, name="aankopen"),
     path("aankopen/nieuw/", views.aankoop_form, name="aankoop_nieuw"),

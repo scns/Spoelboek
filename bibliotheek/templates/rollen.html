@@ -7,6 +7,7 @@
 <label>Voorraadstatus<select name="status">
 <option value="">Alle rollen</option>
 <option value="voorraad" {% if status == 'voorraad' %}selected{% endif %}>Op voorraad</option>
+<option value="besteld" {% if status == 'besteld' %}selected{% endif %}>Besteld</option>
 <option value="op" {% if status == 'op' %}selected{% endif %}>Op</option>
 </select></label>
 <button>Filteren</button>
@@ -32,7 +33,7 @@
 <td><input type="checkbox" name="rollen" value="{{ rolnummer }}" aria-label="Selecteer rol {{ rolnummer }}" {% if rolnummer in geselecteerd %}checked{% endif %}></td>
 <td><a href="{% url 'rol_bewerken' rol.pk %}">Rol {{ rolnummer }}</a></td>
 <td><a href="{% url 'detail' rol.filament_id %}">{{ rol.filament }}</a></td>
-<td>{% if rol.op %}Op{% else %}Op voorraad{% endif %}</td>
+<td>{% if rol.besteld %}Besteld{% elif rol.op %}Op{% else %}Op voorraad{% endif %}</td>
 <td>{% if rol.restgewicht_gram != None %}{{ rol.restgewicht_gram }} g{% else %}—{% endif %}</td>
 <td>{{ rol.batch|default:"—" }}</td>
 <td><a href="{% url 'verbruik_boeken' rol.pk %}{% if opdracht %}?opdracht={{ opdracht }}{% endif %}">Verbruik boeken</a><br><a href="{% url 'rol_label' rol.pk %}" aria-label="Label printen voor rol {{ rolnummer }}">Printen</a></td>

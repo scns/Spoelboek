@@ -2,7 +2,8 @@
 {% block inhoud %}
 <section class="narrow">
 <h1>{% if opdracht %}Opdracht bewerken{% else %}Opdracht toevoegen{% endif %}</h1>
-<p><a href="{{ calculator }}">Gramgewicht ramen op basis van een STL</a></p>
+<div class="actions"><a href="{{ calculator }}">Gramgewicht ramen op basis van een STL</a>
+<a href="{% url 'klanten' %}">Klanten beheren</a><a href="{% url 'printers' %}">Printers beheren</a></div>
 {% if planfout %}<p role="alert">De STL-raming is niet meer beschikbaar. Bereken de raming opnieuw.</p>{% endif %}
 {% if nieuw_plan %}<p>Bij opslaan wordt de STL-kleurplanning overgenomen.</p>{% endif %}
 <form method="post" class="panel stack">
@@ -12,4 +13,31 @@
 {% if opdracht %}<a href="{% url 'opdracht_detail' opdracht.pk %}">Annuleren</a>{% else %}<a href="{% url 'orderboek' %}">Annuleren</a>{% endif %}</div>
 </form>
 </section>
+{{ printertarieven|json_script:"printertarieven" }}
+<script>
+{
+    const profielen = JSON.parse(document.getElementById('printertarieven').textContent);
+    const printer = document.getElementById('id_printer');
+    const valuta = document.getElementById('id_valuta');
+    const tarief = document.getElementById('id_machine_uurtarief');
+    let automatisch = false;
+    let handmatig = false;
+
+    function vulUurtariefIn(printerGewijzigd = false) {
+        const profiel = profielen[printer.value];
+        if (profiel && profiel.valuta === valuta.value.trim().toUpperCase() && (!tarief.value || automatisch || (printerGewijzigd && !handmatig))) {
+            tarief.value = profiel.tarief;
+            automatisch = true;
+        } else if (automatisch) {
+            tarief.value = '';
+            automatisch = false;
+        }
+    }
+
+    printer.addEventListener('change', () => vulUurtariefIn(true));
+    valuta.addEventListener('input', () => vulUurtariefIn());
+    tarief.addEventListener('input', () => { automatisch = false; handmatig = true; });
+    vulUurtariefIn();
+}
+</script>
 {% endblock %}

@@ -18,7 +18,7 @@ def voorraadplan(kleurplan):
     ids = [regel["filament"] for regel in kleurplan]
     varianten = Filament.objects.in_bulk(ids)
     per_variant = defaultdict(list)
-    voorraad = Rol.objects.filter(filament_id__in=ids, op=False).select_related(
+    voorraad = Rol.objects.op_voorraad().filter(filament_id__in=ids).select_related(
         "aankoopregel__aankoop",
     ).order_by("restgewicht_gram", "pk")
     for rol in voorraad:

@@ -1,0 +1,4 @@
+<nav class="actions" aria-label="Financieel overzicht">
+<a class="button{% if actief != 'inkoop' %} secondary{% endif %}" {% if actief == 'inkoop' %}aria-current="page"{% endif %} href="{% url 'financien' %}">Filamentinkoop</a>
+<a class="button{% if actief != 'opdrachten' %} secondary{% endif %}" {% if actief == 'opdrachten' %}aria-current="page"{% endif %} href="{% url 'financien_opdrachten' %}">Opdrachten en verkoop</a>
+</nav>

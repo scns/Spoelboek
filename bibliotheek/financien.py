@@ -74,3 +74,38 @@ def overzicht(aankopen, variant=None, materiaal="", kleur=""):
             totaal["leveranciers"].items(), key=lambda item: (-item[1], item[0].casefold()),
         )))
     return sorted(bedragen.items()), onvolledig
+
+
+
+def verkoopoverzicht(opdrachten):
+    bedragen = {}
+    regels = []
+    for opdracht in opdrachten:
+        werkelijk = opdracht.geboekte_materiaalkosten
+        kosten = werkelijk + opdracht.bijkomende_kosten if werkelijk is not None else opdracht.geraamde_kostprijs
+        bron = "Geboekt" if werkelijk is not None else "Geraamd" if kosten is not None else ""
+        prijs = opdracht.verkoopprijs
+        marge = prijs - kosten if prijs is not None and kosten is not None else None
+        regels.append({"opdracht": opdracht, "kosten": kosten, "bron": bron, "marge": marge})
+
+        if opdracht.status == opdracht.Status.GEANNULEERD:
+            continue
+        totaal = bedragen.setdefault(opdracht.valuta, {
+            "omzet": 0, "open": 0, "kosten": 0, "marge": 0,
+            "zonder_verkoopprijs": 0, "zonder_marge": 0, "met_marge": 0, "geraamd": 0,
+        })
+        if opdracht.status != opdracht.Status.GELEVERD:
+            totaal["open"] += prijs or 0
+            continue
+        if prijs is None:
+            totaal["zonder_verkoopprijs"] += 1
+        else:
+            totaal["omzet"] += prijs
+        if marge is None:
+            totaal["zonder_marge"] += 1
+        else:
+            totaal["met_marge"] += 1
+            totaal["kosten"] += kosten
+            totaal["marge"] += marge
+            totaal["geraamd"] += bron == "Geraamd"
+    return sorted(bedragen.items()), regels

@@ -1,6 +1,6 @@
 {% extends "basis.html" %}{% block inhoud %}
 <h1>{% if bewerken %}Aankoop bewerken{% elif origineel %}Aankoop dupliceren{% else %}Aankoop toevoegen{% endif %}</h1>
-{% if bewerken %}<p>Bij een lager aantal of een verwijderde aankoopregel blijven overtollige rollen als losse rollen in je collectie.</p>{% endif %}
+{% if bewerken %}<p>Bij een lager aantal of een verwijderde regel blijven ontvangen rollen als losse rollen in je collectie. Openstaande rollen vervallen.</p>{% endif %}
 {% if origineel %}<p>Controleer de overgenomen gegevens. De datum staat op vandaag. Vul eventueel een nieuw bestelnummer en een nieuwe factuurlink in.</p>{% endif %}
 <p><a href="{% url 'filament_nieuw' %}">Nieuwe kleur toevoegen</a></p>
 <form method="post" class="panel">

@@ -154,10 +154,24 @@ class AankoopForm(forms.ModelForm):
 
 class AankoopregelForm(forms.ModelForm):
     aantal = forms.IntegerField(min_value=1, max_value=200)
+    binnen = forms.TypedChoiceField(
+        label="Ontvangststatus", choices=[("True", "Binnen"), ("False", "Besteld")],
+        coerce=lambda waarde: waarde == "True", empty_value=None, required=False,
+    )
+
+    def clean_binnen(self):
+        binnen = self.cleaned_data["binnen"]
+        if binnen is None:
+            return self.instance.binnen
+        if not binnen and self.instance.pk and self.instance.binnen and Rol.objects.filter(
+            aankoopregel=self.instance, verbruik__isnull=False,
+        ).exists():
+            raise forms.ValidationError("Op minstens één rol uit deze regel is al verbruik geboekt.")
+        return binnen
 
     class Meta:
         model = Aankoopregel
-        fields = ["filament", "aantal", "gewicht_gram", "prijs_per_rol"]
+        fields = ["filament", "aantal", "gewicht_gram", "prijs_per_rol", "binnen"]
 
 
 class AankoopregelsFormSet(BaseInlineFormSet):

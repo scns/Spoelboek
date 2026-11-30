@@ -2,7 +2,7 @@
 {% block inhoud %}
 <p><a href="{% url 'orderboek' %}">Orderboek</a></p>
 <div class="row between"><h1>{{ opdracht.naam }}</h1><a class="button" href="{% url 'opdracht_bewerken' opdracht.pk %}">Opdracht bewerken</a></div>
-<p>{{ opdracht.get_status_display }} · {{ opdracht.datum }}{% if opdracht.klant %} · {{ opdracht.klant }}{% endif %}{% if opdracht.leverdatum %} · Leveren op {{ opdracht.leverdatum }}{% endif %}</p>
+<p>{{ opdracht.get_status_display }} · {{ opdracht.datum }}{% if opdracht.klant %} · {{ opdracht.klant }}{% endif %}{% if opdracht.printer %} · {{ opdracht.printer }}{% endif %}{% if opdracht.leverdatum %} · Leveren op {{ opdracht.leverdatum }}{% endif %}</p>
 {% if opdracht.notities %}{{ opdracht.notities|linebreaks }}{% endif %}
 <div class="split">
 <section class="panel"><h2>Raming en verkoop</h2>

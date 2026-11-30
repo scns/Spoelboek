@@ -14,14 +14,28 @@ from django.views.decorators.http import require_http_methods
 
 from .kleurplanning import rolkosten, voorraadplan
 from .logboek import momentopname, registreer
-from .models import Filament, Opdracht, Rol, Verbruik
+from .models import Filament, Opdracht, Printer, Rol, Verbruik
 from .stl import materiaalraming
 
 
 class OpdrachtForm(forms.ModelForm):
+    machine_uurtarief = forms.DecimalField(
+        label="Machine-uurtarief", min_value=0, decimal_places=2, max_digits=9, required=False,
+        help_text="Laat leeg om het tarief van de gekozen printer te gebruiken.",
+    )
     plan_token = forms.CharField(required=False, widget=forms.HiddenInput, max_length=4096)
     kleurplan_wissen = forms.BooleanField(required=False, label="Opgeslagen STL-kleurplanning wissen")
     datum = forms.DateField(initial=localdate, widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}))
+
+    def clean(self):
+        gegevens = super().clean()
+        printer = gegevens.get("printer")
+        if "machine_uurtarief" in gegevens and gegevens["machine_uurtarief"] is None:
+            if printer and printer.valuta != gegevens.get("valuta"):
+                self.add_error("machine_uurtarief", "Vul een uurtarief in de valuta van de opdracht in.")
+            else:
+                gegevens["machine_uurtarief"] = printer.kostprijs_per_uur if printer else Decimal("0")
+        return gegevens
 
     class Meta:
         model = Opdracht
@@ -73,19 +87,22 @@ PLAN_SALT = "spoelboek.stl-kleurplan"
 @login_required
 def orderboek(request):
     status = request.GET.get("status", "")
-    opdrachten = Opdracht.objects.all()
+    klant = request.GET.get("klant", "")
+    opdrachten = Opdracht.objects.select_related("klant", "printer")
+    if klant.isascii() and klant.isdecimal() and len(klant) <= 18:
+        opdrachten = opdrachten.filter(klant_id=int(klant))
     if status in Opdracht.Status.values:
         opdrachten = opdrachten.filter(status=status)
-    return render(request, "orderboek.html", {"opdrachten": opdrachten, "status": status, "statussen": Opdracht.Status.choices})
+    return render(request, "orderboek.html", {"opdrachten": opdrachten, "status": status, "statussen": Opdracht.Status.choices, "klant": klant})
 
 
 @login_required
 def opdracht_detail(request, pk):
-    opdracht = get_object_or_404(Opdracht.objects.select_related("filament"), pk=pk)
+    opdracht = get_object_or_404(Opdracht.objects.select_related("filament", "klant", "printer").prefetch_related("verbruik"), pk=pk)
     voorraad = None
     tekort = None
     if opdracht.filament_id:
-        voorraad = opdracht.filament.rollen.filter(op=False).aggregate(
+        voorraad = opdracht.filament.rollen.op_voorraad().aggregate(
             gram=Sum("restgewicht_gram", default=0),
             onbekend=Count("pk", filter=Q(restgewicht_gram__isnull=True)),
         )
@@ -93,8 +110,7 @@ def opdracht_detail(request, pk):
             tekort = max(0, opdracht.materiaal_gram - voorraad["gram"])
     aankopen = opdracht.aankopen.select_related("leverancier").prefetch_related("regels")
     verbruik = list(opdracht.verbruik.all())
-    volledig = bool(verbruik) and all(boeking.kosten is not None and boeking.valuta == opdracht.valuta for boeking in verbruik)
-    materiaal = sum(boeking.kosten for boeking in verbruik) if volledig else None
+    materiaal = opdracht.geboekte_materiaalkosten
     geboekte_kostprijs = materiaal + opdracht.bijkomende_kosten if materiaal is not None else None
     marge = None
     if opdracht.verkoopprijs is not None and opdracht.geraamde_kostprijs is not None:
@@ -117,7 +133,9 @@ def opdracht_form(request, pk=None):
     opdracht = get_object_or_404(Opdracht.objects.select_for_update(), pk=pk) if pk else None
     data = request.POST if request.method == "POST" else None
     voor = momentopname(opdracht) if opdracht and data is not None else None
-    initial = {}
+    initial = {} if opdracht else {
+        "klant": request.GET.get("klant"), "printer": request.GET.get("printer"), "machine_uurtarief": None,
+    }
     gram = request.GET.get("gram", "")
     if gram.isascii() and gram.isdecimal() and len(gram) <= 10 and int(gram) <= 2147483647:
         initial["materiaal_gram"] = int(gram)
@@ -162,6 +180,8 @@ def opdracht_form(request, pk=None):
     return render(request, "opdracht_form.html", {
         "form": form, "opdracht": opdracht, "calculator": calculator,
         "nieuw_plan": nieuw_plan, "planfout": planfout,
+        "printertarieven": {str(printer.pk): {"tarief": str(printer.kostprijs_per_uur), "valuta": printer.valuta}
+                           for printer in Printer.objects.all()},
     })
 
 
@@ -182,7 +202,9 @@ def verbruik_boeken(request, pk):
             return redirect("verbruik_boeken", pk=rol.pk)
         gram = invoer["gram"]
         rest = rol.restgewicht_gram
-        if rol.op:
+        if rol.besteld:
+            form.add_error("gram", "Deze rol is nog niet binnen. Registreer eerst de ontvangst bij de aankoopregel.")
+        elif rol.op:
             form.add_error("gram", "Deze rol staat op Op. Corrigeer eerst de rolstatus als er nog filament op zit.")
         elif rest is not None and gram > rest:
             form.add_error("gram", "Het verbruik is hoger dan het geregistreerde restgewicht.")

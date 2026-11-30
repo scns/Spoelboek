@@ -1,0 +1,34 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<div class="row between">
+<h1>{{ titel }}</h1>
+{% if soort == "printer" %}
+<a class="button" href="{% url 'printer_nieuw' %}">Printer toevoegen</a>
+{% else %}
+<a class="button" href="{% url 'klant_nieuw' %}">Klant toevoegen</a>
+{% endif %}
+</div>
+{% if records %}
+<div class="panel table-wrap"><table>
+<thead><tr><th scope="col">Naam</th>
+{% if soort == "printer" %}<th scope="col">Type printer</th><th scope="col">Kostprijs per uur</th>
+{% else %}<th scope="col">Contactpersoon</th><th scope="col">Contactgegevens</th>{% endif %}
+<th scope="col">Opdrachten</th><th scope="col">Acties</th></tr></thead>
+<tbody>{% for record in records %}
+<tr>
+<th scope="row">{{ record.naam }}</th>
+{% if soort == "printer" %}
+<td>{{ record.type_printer|default:"—" }}</td><td>{% include "bedrag.html" with bedrag=record.kostprijs_per_uur valuta=record.valuta %}</td>
+<td>{{ record.aantal }}</td>
+<td><a href="{% url 'printer_bewerken' record.pk %}">Bewerken</a> · <a href="{% url 'opdracht_nieuw' %}?printer={{ record.pk }}">Nieuwe opdracht</a></td>
+{% else %}
+<td>{{ record.contactpersoon|default:"—" }}</td>
+<td>{{ record.email }}{% if record.telefoon %}<br>{{ record.telefoon }}{% endif %}</td>
+<td><a href="{% url 'orderboek' %}?klant={{ record.pk }}">{{ record.aantal }} bekijken</a></td>
+<td><a href="{% url 'klant_bewerken' record.pk %}">Bewerken</a> · <a href="{% url 'opdracht_nieuw' %}?klant={{ record.pk }}">Nieuwe opdracht</a></td>
+{% endif %}
+</tr>
+{% endfor %}</tbody>
+</table></div>
+{% else %}<p>{% if soort == "printer" %}Geen printers geregistreerd.{% else %}Geen klanten geregistreerd.{% endif %}</p>{% endif %}
+{% endblock %}

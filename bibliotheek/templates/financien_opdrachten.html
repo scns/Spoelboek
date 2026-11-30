@@ -1,0 +1,59 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<h1>Financiën</h1>
+{% include "financien_tabs.html" with actief="opdrachten" %}
+<form class="panel row filters">
+<label>Opdrachtjaar<select name="jaar"><option value="">Alle jaren</option>
+{% for datum in jaren %}{% with optie=datum.year|stringformat:"s" %}
+<option value="{{ optie }}" {% if optie == jaar %}selected{% endif %}>{{ optie }}</option>
+{% endwith %}{% endfor %}
+</select></label>
+<label>Klant<select name="klant"><option value="">Alle klanten</option>
+{% for item in klanten %}<option value="{{ item.pk }}" {% if klant == item.pk|stringformat:"s" %}selected{% endif %}>{{ item }}</option>{% endfor %}
+</select></label>
+<label>Printer<select name="printer"><option value="">Alle printers</option>
+{% for item in printers %}<option value="{{ item.pk }}" {% if printer == item.pk|stringformat:"s" %}selected{% endif %}>{{ item }}</option>{% endfor %}
+</select></label>
+<label>Status<select name="status"><option value="">Alle statussen</option>
+{% for code, label in statussen %}<option value="{{ code }}" {% if status == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+</select></label>
+<button>Toepassen</button><a href="{% url 'financien_opdrachten' %}">Filters wissen</a>
+</form>
+{% if bedragen %}
+<p>Omzet telt mee zodra een opdracht op Geleverd staat. Offertes en andere lopende opdrachten staan bij Open verkoopwaarde.</p>
+<div class="split">
+{% for valuta, totaal in bedragen %}
+<section class="panel">
+<h2>{{ valuta }}</h2>
+<dl>
+<dt>Omzet geleverd</dt><dd>{% include "bedrag.html" with bedrag=totaal.omzet %}</dd>
+<dt>Open verkoopwaarde</dt><dd>{% include "bedrag.html" with bedrag=totaal.open %}</dd>
+{% if totaal.met_marge %}
+<dt>Kosten van leveringen met marge</dt><dd>{% include "bedrag.html" with bedrag=totaal.kosten %}</dd>
+<dt>Bekende marge op leveringen</dt><dd><strong>{% include "bedrag.html" with bedrag=totaal.marge %}</strong></dd>
+{% endif %}
+</dl>
+{% if totaal.geraamd %}<p>{{ totaal.geraamd }} op basis van een kostenraming.</p>{% endif %}
+{% if totaal.zonder_verkoopprijs %}<p>{{ totaal.zonder_verkoopprijs }} geleverde opdrachten zonder verkoopprijs.</p>{% endif %}
+{% if totaal.zonder_marge %}<p>{{ totaal.zonder_marge }} geleverde opdrachten zonder berekenbare marge.</p>{% endif %}
+</section>
+{% endfor %}
+</div>
+{% endif %}
+{% if regels %}
+<div class="panel table-wrap">
+<table>
+<thead><tr><th scope="col">Opdracht</th><th scope="col">Klant</th><th scope="col">Status</th><th scope="col">Verkoopprijs</th><th scope="col">Kostprijs</th><th scope="col">Marge</th></tr></thead>
+<tbody>{% for rij in regels %}{% with opdracht=rij.opdracht %}
+<tr>
+<th scope="row"><a href="{% url 'opdracht_detail' opdracht.pk %}">{{ opdracht.naam }}</a></th>
+<td>{{ opdracht.klant|default:"—" }}</td><td>{{ opdracht.get_status_display }}</td>
+<td>{% include "bedrag.html" with bedrag=opdracht.verkoopprijs valuta=opdracht.valuta %}</td>
+<td>{% include "bedrag.html" with bedrag=rij.kosten valuta=opdracht.valuta %}{% if rij.bron %}<br><small>{{ rij.bron }}</small>{% endif %}</td>
+<td>{% include "bedrag.html" with bedrag=rij.marge valuta=opdracht.valuta %}</td>
+</tr>
+{% endwith %}{% endfor %}</tbody>
+</table>
+</div>
+{% else %}<p>Geen opdrachten gevonden voor deze selectie.</p>{% endif %}
+{% endblock %}

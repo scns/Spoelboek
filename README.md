@@ -163,6 +163,23 @@ eventueel tekort worden apart getoond. De planning reserveert geen rollen.
 Bij opslaan in een opdracht wordt de beschikbaarheid daarna opnieuw berekend
 op basis van de actuele voorraad.
 
+### Printers, klanten en ontvangst
+
+Voeg via **Printers** je machines, type en uurtarief toe. Kies bij een opdracht
+een printer om het tarief in dezelfde valuta over te nemen. Je kunt het tarief
+per opdracht aanpassen. Wijzigingen aan de printer wijzigen opgeslagen opdrachten niet.
+
+Maak klanten aan via **Klanten** en kies dezelfde klant in meerdere opdrachten.
+Bij het bijwerken worden bestaande klantnamen omgezet naar klantrecords.
+
+Kies per aankoopregel **Besteld** of **Binnen**. Bestelde rollen staan op de
+kleurkaart, maar tellen pas bij **Binnen** mee als voorraad. Bestaande
+aankoopregels worden als binnen behandeld, zoals vóór deze uitbreiding.
+
+Onder **Financiën → Opdrachten en verkoop** zie je omzet uit geleverde
+opdrachten, open verkoopwaarde en marge per valuta. Bij de kostprijs staat
+of die gebaseerd is op geboekt materiaal of op een raming.
+
 ### 3MF-projecten en berekeningen bewaren
 
 Open **Orderboek → 3MF-projecten** en kies **Importeren en bewaren** om het

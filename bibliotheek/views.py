@@ -14,9 +14,9 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 from . import catalogus as bron
 from .forms import AankoopForm, FilamentForm, FinancieelfilterForm, LeverancierForm, ProefprintForm, Regels, RolForm, RollenBewerkenForm
-from .financien import overzicht
+from .financien import overzicht, verkoopoverzicht
 from .logboek import momentopname, registreer
-from .models import Aankoop, Aankoopregel, Filament, Leverancier, Logboekregel, Opdracht, Proefprint, Rol
+from .models import Aankoop, Aankoopregel, Filament, Klant, Leverancier, Logboekregel, Opdracht, Printer, Proefprint, Rol
 from .prijsgrafiek import prijsgrafieken
 
 
@@ -40,20 +40,25 @@ def _tintvolgorde(filament):
 
 
 def _met_restgewicht(kleuren):
-    actieve_rollen = Rol.objects.filter(filament_id=OuterRef("pk"), op=False).order_by().values("filament_id")
+    actieve_rollen = Rol.objects.op_voorraad().filter(filament_id=OuterRef("pk")).order_by().values("filament_id")
+    wachtende_regels = Aankoopregel.objects.filter(filament_id=OuterRef("pk"), binnen=False).order_by().values("filament_id")
+    besteld = wachtende_regels.annotate(totaal=Sum("aantal")).values("totaal")
+    binnen = Q(rollen__aankoopregel__binnen=True) | Q(rollen__aankoopregel__isnull=True)
     gewicht = actieve_rollen.annotate(totaal=Sum("restgewicht_gram")).values("totaal")
     return kleuren.annotate(
         bekende_voorraad=Subquery(gewicht),
-        onbekend_gewicht=Count("rollen", filter=Q(rollen__op=False, rollen__restgewicht_gram__isnull=True), distinct=True),
+        onbekend_gewicht=Count("rollen", filter=binnen & Q(rollen__op=False, rollen__restgewicht_gram__isnull=True), distinct=True),
+        besteld=Subquery(besteld),
     )
 
 
 @login_required
 def collectie(request):
-    kleuren = Filament.objects.annotate(
-        voorraad=Count("rollen", filter=Q(rollen__op=False), distinct=True),
-        totaal_rollen=Count("rollen", distinct=True),
-    )
+    binnen = Q(rollen__aankoopregel__binnen=True) | Q(rollen__aankoopregel__isnull=True)
+    kleuren = _met_restgewicht(Filament.objects.annotate(
+        voorraad=Count("rollen", filter=binnen & Q(rollen__op=False), distinct=True),
+        totaal_rollen=Count("rollen", filter=binnen, distinct=True),
+    ))
     weergave = request.GET.get("weergave")
     if weergave in {"kaarten", "compact"}:
         request.session["kleuren_weergave"] = weergave
@@ -78,7 +83,9 @@ def collectie(request):
         kleuren = kleuren.filter(voorraad=0, totaal_rollen__gt=0)
     elif status == "proefprint":
         kleuren = kleuren.filter(proefprints__isnull=True)
-    kleuren = _met_restgewicht(kleuren).prefetch_related(Prefetch("proefprints", queryset=_proefprints()))
+    elif status == "besteld":
+        kleuren = kleuren.filter(besteld__gt=0)
+    kleuren = kleuren.prefetch_related(Prefetch("proefprints", queryset=_proefprints()))
     if sortering == "tint":
         kleuren = sorted(kleuren, key=_tintvolgorde)
     return render(request, "collectie.html", {
@@ -94,6 +101,7 @@ def detail(request, pk):
     regels = kleur.aankoopregels.select_related("aankoop__leverancier").order_by("-aankoop__datum", "-pk")
     return render(request, "detail.html", {
         "kleur": kleur, "regels": regels, "grafieken": prijsgrafieken(regels),
+        "rollen": kleur.rollen.select_related("aankoopregel"),
         "proeven": _proefprints().filter(filament=kleur),
     })
 
@@ -197,9 +205,11 @@ def rol_bewerken(request, pk):
 def rollen(request):
     q = request.GET.get("q", "").strip()
     status = request.GET.get("status", "")
-    lijst = Rol.objects.select_related("filament").order_by("-pk")
+    lijst = Rol.objects.select_related("filament", "aankoopregel").order_by("-pk")
     if status in {"voorraad", "op"}:
-        lijst = lijst.filter(op=status == "op")
+        lijst = lijst.binnen().filter(op=status == "op")
+    elif status == "besteld":
+        lijst = lijst.filter(aankoopregel__binnen=False)
     else:
         status = ""
     if q:
@@ -330,19 +340,52 @@ def financien(request):
     })
 
 
-def _bewaar_aankoopregels(regels, vorige_aantallen):
+@login_required
+def financien_opdrachten(request):
+    opdrachten = Opdracht.objects.select_related("klant", "printer").prefetch_related("verbruik")
+    jaren = list(Opdracht.objects.dates("datum", "year", order="DESC"))
+    jaar = request.GET.get("jaar", "")
+    status = request.GET.get("status", "")
+    klant = request.GET.get("klant", "")
+    printer = request.GET.get("printer", "")
+    if jaar in {str(datum.year) for datum in jaren}:
+        opdrachten = opdrachten.filter(datum__year=int(jaar))
+    if status in Opdracht.Status.values:
+        opdrachten = opdrachten.filter(status=status)
+    if re.fullmatch(r"[0-9]{1,18}", klant):
+        opdrachten = opdrachten.filter(klant_id=int(klant))
+    if re.fullmatch(r"[0-9]{1,18}", printer):
+        opdrachten = opdrachten.filter(printer_id=int(printer))
+    bedragen, regels = verkoopoverzicht(opdrachten)
+    return render(request, "financien_opdrachten.html", {
+        "bedragen": bedragen, "regels": regels, "jaren": jaren, "jaar": jaar,
+        "statussen": Opdracht.Status.choices, "status": status, "klanten": Klant.objects.all(),
+        "klant": klant, "printers": Printer.objects.all(), "printer": printer,
+    })
+
+
+def _ontkoppel_aankooprollen(rollen):
+    rollen.filter(aankoopregel__binnen=False).delete()
+    rollen.binnen().update(aankoopregel=None)
+
+
+def _bewaar_aankoopregels(regels, vorige_regels):
     gewijzigde_regels = regels.save(commit=False)
     for regel in regels.deleted_objects:
-        Rol.objects.filter(aankoopregel=regel).update(aankoopregel=None)
+        _ontkoppel_aankooprollen(Rol.objects.filter(aankoopregel=regel))
         regel.delete()
 
     for regel in gewijzigde_regels:
-        vorig_aantal = vorige_aantallen.get(regel.pk, 0)
+        vorig_aantal, was_binnen = vorige_regels.get(regel.pk, (0, False))
         regel.save()
         rollen = Rol.objects.filter(aankoopregel=regel)
         if regel.aantal < vorig_aantal:
             behouden = rollen.order_by("pk").values_list("pk", flat=True)[:regel.aantal]
-            rollen.exclude(pk__in=list(behouden)).update(aankoopregel=None)
+            overtollig = rollen.exclude(pk__in=list(behouden))
+            if was_binnen:
+                overtollig.update(aankoopregel=None)
+            else:
+                overtollig.delete()
         rollen.exclude(filament=regel.filament).update(filament=regel.filament)
         Rol.objects.bulk_create([
             Rol(filament=regel.filament, aankoopregel=regel)
@@ -372,6 +415,8 @@ def aankoop_form(request, pk=None, bron_pk=None):
         beginregels = list(origineel.regels.order_by("pk").values(
             "filament", "aantal", "gewicht_gram", "prijs_per_rol",
         ))
+        for regel in beginregels:
+            regel["binnen"] = False
     elif aankoop is None and origineel is None:
         beginwaarden = {"leverancier": request.GET.get("leverancier"), "opdracht": request.GET.get("opdracht")}
         beginregels = [{"filament": request.GET.get("kleur")}]
@@ -380,7 +425,9 @@ def aankoop_form(request, pk=None, bron_pk=None):
     regels = Regels(data, instance=form.instance, initial=beginregels)
     if origineel and beginregels:
         regels.extra = max(0, len(beginregels) - regels.min_num)
-    vorige_aantallen = dict(aankoop.regels.values_list("pk", "aantal")) if aankoop and data is not None else {}
+    vorige_regels = {
+        regel_pk: (aantal, binnen) for regel_pk, aantal, binnen in aankoop.regels.values_list("pk", "aantal", "binnen")
+    } if aankoop and data is not None else {}
     if form.is_valid() and regels.is_valid():
         aankoop = form.save(commit=False)
         naam = form.cleaned_data["nieuwe_leverancier"]
@@ -391,7 +438,7 @@ def aankoop_form(request, pk=None, bron_pk=None):
             if nieuw:
                 registreer(request, aankoop.leverancier, "Toegevoegd")
         aankoop.save()
-        _bewaar_aankoopregels(regels, vorige_aantallen)
+        _bewaar_aankoopregels(regels, vorige_regels)
         registreer(request, aankoop, "Bewerkt" if pk else "Toegevoegd", voor)
         return redirect(f"{reverse('aankopen')}#aankoop-{aankoop.pk}")
     return render(request, "aankoop_form.html", {
@@ -448,14 +495,17 @@ def record_verwijderen(request, soort, pk):
             naam = f"{record.leverancier} · {record.datum:%d-%m-%Y}"
             if record.bestelnummer:
                 naam += f" · {record.bestelnummer}"
-            uitleg = "De aankoop en aankoopregels worden verwijderd. Gekoppelde rollen blijven als losse rollen in je collectie."
+            uitleg = "De aankoop en aankoopregels worden verwijderd. Ontvangen rollen blijven als losse rollen in je collectie. Openstaande rollen worden verwijderd."
             annuleren = f"{terug}#aankoop-{record.pk}"
         elif model is Proefprint:
             naam = record.code
             uitleg = "De foto en vastgelegde printinstellingen van deze proefprint worden ook verwijderd."
         else:
             naam = f"Rol {record.pk} · {record.filament}"
-            if record.aankoopregel_id:
+            if record.besteld:
+                geblokkeerd = True
+                blokkade = "Pas de aankoopregel aan om een bestelde rol te verwijderen."
+            elif record.aankoopregel_id:
                 uitleg = "De rol verdwijnt uit je collectie. Het oorspronkelijk gekochte aantal blijft in de aankoophistorie staan."
 
     if request.method == "POST" and not geblokkeerd:
@@ -463,7 +513,7 @@ def record_verwijderen(request, soort, pk):
             with transaction.atomic():
                 registreer(request, record, "Verwijderd", momentopname(record))
                 if model is Aankoop:
-                    Rol.objects.filter(aankoopregel__aankoop=record).update(aankoopregel=None)
+                    _ontkoppel_aankooprollen(Rol.objects.filter(aankoopregel__aankoop=record))
                     record.regels.all().delete()
                 record.delete()
         except ProtectedError:

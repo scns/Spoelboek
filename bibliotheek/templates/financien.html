@@ -1,6 +1,7 @@
 {% extends "basis.html" %}
 {% block inhoud %}
 <h1>Financiën</h1>
+{% include "financien_tabs.html" with actief="inkoop" %}
 <form class="panel row filters">
 {% for veld in form %}
 <div>{{ veld.errors }}{{ veld.label_tag }}{{ veld }}</div>

@@ -90,6 +90,7 @@ class Aankoop(models.Model):
 
 
 class Aankoopregel(models.Model):
+    binnen = models.BooleanField(default=True, verbose_name="ontvangststatus")
     aankoop = models.ForeignKey(Aankoop, on_delete=models.PROTECT, related_name="regels")
     filament = models.ForeignKey(Filament, on_delete=models.PROTECT, related_name="aankoopregels")
     aantal = models.PositiveIntegerField(validators=[MinValueValidator(1)])
@@ -103,12 +104,26 @@ class Aankoopregel(models.Model):
         return None
 
 
+class RollenQuerySet(models.QuerySet):
+    def binnen(self):
+        return self.exclude(aankoopregel__binnen=False)
+
+    def op_voorraad(self):
+        return self.binnen().filter(op=False)
+
+
 class Rol(models.Model):
+    objects = RollenQuerySet.as_manager()
+
     filament = models.ForeignKey(Filament, on_delete=models.PROTECT, related_name="rollen")
     aankoopregel = models.ForeignKey(Aankoopregel, on_delete=models.PROTECT, null=True, blank=True)
     op = models.BooleanField(default=False)
     batch = models.CharField(max_length=80, blank=True)
     restgewicht_gram = models.PositiveIntegerField(null=True, blank=True)
+
+    @property
+    def besteld(self):
+        return bool(self.aankoopregel_id and not self.aankoopregel.binnen)
 
 
 class Proefprint(models.Model):
@@ -136,6 +151,36 @@ class Logboekregel(models.Model):
         ordering = ["-tijdstip", "-pk"]
 
 
+class Printer(models.Model):
+    naam = models.CharField(max_length=100, unique=True)
+    type_printer = models.CharField("type printer", max_length=120, blank=True)
+    kostprijs_per_uur = models.DecimalField(max_digits=9, decimal_places=2, validators=[MinValueValidator(0)])
+    valuta = models.CharField(max_length=3, default="EUR", validators=[RegexValidator(r"^[A-Z]{3}$")])
+    notities = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["naam"]
+        verbose_name_plural = "printers"
+
+    def __str__(self):
+        return self.naam
+
+
+class Klant(models.Model):
+    naam = models.CharField(max_length=160)
+    contactpersoon = models.CharField(max_length=120, blank=True)
+    email = models.EmailField("e-mailadres", blank=True)
+    telefoon = models.CharField(max_length=40, blank=True)
+    notities = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["naam", "pk"]
+        verbose_name_plural = "klanten"
+
+    def __str__(self):
+        return self.naam
+
+
 class Opdracht(models.Model):
     class Status(models.TextChoices):
         OFFERTE = "offerte", "Offerte"
@@ -146,7 +191,8 @@ class Opdracht(models.Model):
         GEANNULEERD = "geannuleerd", "Geannuleerd"
 
     naam = models.CharField(max_length=160)
-    klant = models.CharField(max_length=160, blank=True)
+    klant = models.ForeignKey(Klant, on_delete=models.PROTECT, null=True, blank=True, related_name="opdrachten")
+    printer = models.ForeignKey(Printer, on_delete=models.PROTECT, null=True, blank=True, related_name="opdrachten")
     datum = models.DateField()
     leverdatum = models.DateField(null=True, blank=True)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.OFFERTE)
@@ -184,6 +230,13 @@ class Opdracht(models.Model):
         return Decimal(self.printuren * self.machine_uurtarief + self.overige_kosten).quantize(
             Decimal("0.01"), rounding=ROUND_HALF_UP,
         )
+
+    @property
+    def geboekte_materiaalkosten(self):
+        boekingen = list(self.verbruik.all())
+        if boekingen and all(boeking.kosten is not None and boeking.valuta == self.valuta for boeking in boekingen):
+            return sum(boeking.kosten for boeking in boekingen)
+        return None
 
     @property
     def geraamde_kostprijs(self):

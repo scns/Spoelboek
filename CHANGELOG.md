@@ -1,5 +1,12 @@
 # Versielogboek van Spoelboek
 
+## v0.0.19
+
+- Beheer printers met type, valuta en kostprijs per uur. Een gekozen printer vult het tarief op een opdracht in.
+- Beheer klanten apart en koppel meerdere opdrachten aan dezelfde klant.
+- Geef per aankoopregel aan of het filament besteld of binnen is. Op kleurkaarten staat hoeveel rollen onderweg zijn.
+- Bekijk omzet, open verkoopwaarde en marge van opdrachten in Financiën.
+
 ## v0.0.18
 
 - Deel 3MF-projecten in categorieën in en filter het overzicht per categorie.
