@@ -111,6 +111,7 @@ class AankoopForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["leverancier"].required = False
+        self.fields["leverancier"].empty_label = "Nieuwe leverancier invoeren"
 
     def clean(self):
         gegevens = super().clean()

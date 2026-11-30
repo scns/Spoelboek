@@ -1,5 +1,9 @@
 # Versielogboek van Spoelboek
 
+## v0.0.11
+
+- Het aankoopformulier verbergt de velden voor een nieuwe leverancier zodra een bestaande leverancier is gekozen.
+
 ## v0.0.10
 
 - Overzicht van alle rollen, met zoeken op rolnummer, filament of batch en filteren op voorraadstatus.

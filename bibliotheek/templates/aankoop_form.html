@@ -3,12 +3,41 @@
 {% if bewerken %}<p>Bij een lager aantal of een verwijderde aankoopregel blijven overtollige rollen als losse rollen in je collectie.</p>{% endif %}
 <p><a href="{% url 'filament_nieuw' %}">Nieuwe kleur toevoegen</a></p>
 <form method="post" class="panel">
-{% csrf_token %}<div class="stack narrow">{{ form.as_div }}</div>
+{% csrf_token %}
+<div class="stack narrow">
+{{ form.non_field_errors }}
+<div>{{ form.leverancier.as_field_group }}</div>
+<fieldset id="nieuwe-leverancier-velden" class="stack">
+<div>{{ form.nieuwe_leverancier.as_field_group }}</div>
+<div>{{ form.webshop.as_field_group }}</div>
+</fieldset>
+{% for veld in form %}
+{% if veld.name != "leverancier" and veld.name != "nieuwe_leverancier" and veld.name != "webshop" %}
+<div>{{ veld.as_field_group }}</div>
+{% endif %}
+{% endfor %}
+</div>
 <fieldset><legend>Gekochte rollen</legend>{{ regels.management_form }}{{ regels.non_form_errors }}
 <div id="regels">{% for regel in regels %}{% include "aankoop_regel.html" %}{% endfor %}</div>
 <template id="lege-regel">{% include "aankoop_regel.html" with regel=regels.empty_form %}</template>
 <button type="button" class="secondary" id="regel-toevoegen">Aankoopregel toevoegen</button>
 </fieldset><p></p><div class="actions"><button>Aankoop opslaan</button><a href="{% url 'aankopen' %}{% if bewerken %}#aankoop-{{ form.instance.pk }}{% endif %}">Annuleren</a></div></form>
+<script>
+{
+  const leverancier = document.getElementById('{{ form.leverancier.id_for_label|escapejs }}');
+  const nieuweLeverancierVelden = document.getElementById('nieuwe-leverancier-velden');
+
+  function werkLeveranciersveldenBij() {
+    const bestaandeLeverancier = leverancier.value !== '';
+    nieuweLeverancierVelden.hidden = bestaandeLeverancier;
+    nieuweLeverancierVelden.disabled = bestaandeLeverancier;
+  }
+
+  leverancier.addEventListener('change', werkLeveranciersveldenBij);
+  window.addEventListener('pageshow', werkLeveranciersveldenBij);
+  werkLeveranciersveldenBij();
+}
+</script>
 <script>
 const lijst = document.getElementById('regels');
 const teller = document.getElementById('id_regels-TOTAL_FORMS');
