@@ -1,7 +1,11 @@
+from io import BytesIO
+
 from django import forms
 from django.contrib.auth.decorators import login_required
+from django.core import signing
 from django.db import IntegrityError, OperationalError, transaction
 from django.db.models import Count, Q
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST
@@ -143,11 +147,57 @@ def locatie_form(request, pk=None):
     })
 
 
+def scanplek(request):
+    token = request.session.get("opslag_scanplek")
+    if token:
+        try:
+            pk = signing.loads(token, salt="opslag-scanplek", max_age=900)
+        except signing.BadSignature:
+            return None
+        return Opslagplek.objects.select_related("locatie").filter(pk=pk, rol__isnull=True).first()
+    return None
+
+
+@login_required
+@require_POST
+def plek_scan(request, pk):
+    plek = get_object_or_404(Opslagplek, pk=pk, rol__isnull=True)
+    request.session["opslag_scanplek"] = signing.dumps(plek.pk, salt="opslag-scanplek")
+    return redirect("opslag_plek", pk=pk)
+
+
+@login_required
+def plek_label(request, pk):
+    plek = get_object_or_404(Opslagplek.objects.select_related("locatie"), pk=pk)
+    return render(request, "opslag_label.html", {"plek": plek})
+
+
+@login_required
+def plek_qr(request, pk):
+    import qrcode
+
+    plek = get_object_or_404(Opslagplek, pk=pk)
+    uitvoer = BytesIO()
+    qrcode.make(request.build_absolute_uri(reverse("opslag_plek", args=[plek.pk])), box_size=5, border=4).save(
+        uitvoer, format="PNG",
+    )
+    return HttpResponse(uitvoer.getvalue(), content_type="image/png", headers={"Cache-Control": "private, no-store"})
+
+
 @login_required
 @require_http_methods(["GET", "POST"])
 def plek_form(request, pk):
     plek = get_object_or_404(Opslagplek.objects.select_related("locatie"), pk=pk)
-    form = PlekForm(request.POST if request.method == "POST" else None, initial={"rol": plek.rol_id, "bezetting": plek.rol_id or 0})
+    gescand = scanplek(request)
+    scan_actief = gescand is not None and gescand.pk == pk
+    eerste_rol = plek.rol_id
+    scan_rol = request.GET.get("rol", "")
+    if scan_actief and scan_rol.isascii() and scan_rol.isdecimal() and len(scan_rol) <= 18:
+        eerste_rol = Rol.objects.filter(pk=int(scan_rol)).values_list("pk", flat=True).first()
+    form = PlekForm(
+        request.POST if request.method == "POST" else None,
+        initial={"rol": eerste_rol, "bezetting": plek.rol_id or 0},
+    )
     if plek.rol_id:
         form.fields["rol"].queryset = form.fields["rol"].queryset.filter(pk=plek.rol_id)
     if form.is_valid():
@@ -171,6 +221,8 @@ def plek_form(request, pk):
                     actueel.save(update_fields=["rol"])
                     gewijzigde_rol = Rol.objects.get(pk=(rol or vorige_rol).pk)
                     registreer(request, gewijzigde_rol, "Bewerkt", voor)
+            if scan_actief:
+                request.session.pop("opslag_scanplek", None)
             return redirect("opslag_detail", plek.locatie_id)
         except forms.ValidationError as fout:
             form.add_error(None, fout)
@@ -180,4 +232,4 @@ def plek_form(request, pk):
             if "locked" not in str(fout).lower():
                 raise
             form.add_error(None, "De voorraad wordt tegelijk bijgewerkt. Probeer het opnieuw.")
-    return render(request, "opslag_plek.html", {"plek": plek, "form": form, "title": str(plek)})
+    return render(request, "opslag_plek.html", {"plek": plek, "form": form, "title": str(plek), "scan_actief": scan_actief})

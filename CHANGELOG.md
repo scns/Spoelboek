@@ -1,5 +1,14 @@
 # Versielogboek van Spoelboek
 
+## v0.0.30
+
+- Reserveer filament voor geplande opdrachten en opdrachten in uitvoering.
+- Open een picklijst met rollen, grammen en opslagplekken per opdracht.
+- Print QR-vaklabels en gebruik bestaande rollabels om rollen te verplaatsen.
+- Bekijk tekorten, onderweg filament en inkoopvoorstellen per kleur.
+- Vergelijk de raming met werkelijk verbruik, printuren en marge.
+- Kies je eigen kastcode, toon tweecijferige rij- en plaatsnummers en voeg een offerte-/ordernummer toe aan opdrachten.
+
 ## v0.0.27
 
 - Verwijder lege opslaglocaties en genereer vaknummers opnieuw op basis van de opgeslagen indeling.

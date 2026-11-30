@@ -1,0 +1,11 @@
+<div class="table-wrap">
+<table>
+<thead><tr><th>Rol</th><th>Filament</th><th>Gram</th><th>Opslagplek</th></tr></thead>
+<tbody>
+{% for rol, gram in picklijst %}
+<tr><td><a href="{% url 'verbruik_boeken' rol.pk %}?opdracht={{ opdracht.pk }}">Rol {{ rol.pk }}</a></td>
+<td>{{ rol.filament }}</td><td>{{ gram }}</td><td>{% include "rol_opslagplek.html" %}</td></tr>
+{% empty %}<tr><td colspan="4">Geen rollen gereserveerd.</td></tr>{% endfor %}
+</tbody>
+</table>
+</div>

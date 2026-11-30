@@ -16,7 +16,9 @@ from django.views.decorators.http import require_http_methods
 from .kleurplanning import rolkosten, voorraadplan
 from .logboek import momentopname, registreer
 from .models import Aankoopregel, AlgemeneInstellingen, Filament, Opdracht, OpdrachtFilament, Printer, Rol, Verbruik
+from .opslag import scanplek
 from .stl import materiaalraming
+from .voorraadplanning import ACTIEVE_STATUSSEN, voorraadplanning
 
 
 def _laatste_prijsregels():
@@ -140,6 +142,7 @@ ExtraFilamenten = forms.inlineformset_factory(
 class VerbruikForm(forms.Form):
     gram = forms.IntegerField(min_value=1, max_value=2147483647, label="Gebruikt filament (g)")
     opdracht = forms.ModelChoiceField(queryset=Opdracht.objects.all(), required=False, empty_label="Geen opdracht")
+    mislukte_print = forms.BooleanField(required=False, label="Mislukte print")
     projectnaam = forms.CharField(max_length=160, required=False, label="Projectnotitie")
     boekingscode = forms.UUIDField(initial=uuid4, widget=forms.HiddenInput)
 
@@ -206,16 +209,29 @@ def opdracht_detail(request, pk):
     aankopen = opdracht.aankopen.select_related("leverancier").prefetch_related("regels")
     verbruik = list(opdracht.verbruik.all())
     materiaal = opdracht.geboekte_materiaalkosten
-    geboekte_kostprijs = materiaal + opdracht.bijkomende_kosten if materiaal is not None else None
+    werkelijke_kostprijs = None
+    if materiaal is not None and opdracht.werkelijke_printuren is not None:
+        overige = opdracht.werkelijke_overige_kosten
+        if overige is None:
+            overige = opdracht.overige_kosten
+        werkelijke_kostprijs = (materiaal + opdracht.werkelijke_printuren * opdracht.machine_uurtarief + overige).quantize(
+            Decimal("0.01"), rounding=ROUND_HALF_UP,
+        )
+    _, reserveringen, picklijsten = voorraadplanning() if opdracht.status in ACTIEVE_STATUSSEN else ({}, {}, {})
     marge = None
     if opdracht.verkoopprijs is not None and opdracht.geraamde_kostprijs is not None:
         marge = opdracht.verkoopprijs - opdracht.geraamde_kostprijs
     geboekte_marge = None
-    if opdracht.verkoopprijs is not None and geboekte_kostprijs is not None:
-        geboekte_marge = opdracht.verkoopprijs - geboekte_kostprijs
+    if opdracht.verkoopprijs is not None and werkelijke_kostprijs is not None:
+        geboekte_marge = opdracht.verkoopprijs - werkelijke_kostprijs
     return render(request, "opdracht.html", {
         "opdracht": opdracht, "verbruik": verbruik, "gram": sum(boeking.gram for boeking in verbruik),
-        "materiaal": materiaal, "geboekte_kostprijs": geboekte_kostprijs,
+        "materiaal": materiaal, "geboekte_kostprijs": werkelijke_kostprijs,
+        "mislukt_gram": sum(boeking.gram for boeking in verbruik if boeking.mislukte_print),
+        "reserveringen": reserveringen.get(pk, []), "picklijst": picklijsten.get(pk, []),
+        "reserveert": opdracht.status in ACTIEVE_STATUSSEN,
+        "verschil_kostprijs": werkelijke_kostprijs - opdracht.geraamde_kostprijs
+        if werkelijke_kostprijs is not None and opdracht.geraamde_kostprijs is not None else None,
         "marge": marge, "geboekte_marge": geboekte_marge, "voorraad": voorraad, "tekort": tekort,
         "aankopen": aankopen, "planning": voorraadplan(opdracht.kleurplan),
     })
@@ -324,7 +340,8 @@ def verbruik_boeken(request, pk):
             kosten, valuta = rolkosten(rol, gram)
 
             boeking = Verbruik.objects.create(
-                rol=rol, rolnummer=rol.pk, filamentnaam=str(rol.filament), opdracht=invoer["opdracht"],
+                rol=rol, rolnummer=rol.pk, filament=rol.filament, filamentnaam=str(rol.filament), opdracht=invoer["opdracht"],
+                mislukte_print=invoer["mislukte_print"],
                 projectnaam=invoer["projectnaam"], gram=gram, restgewicht_voor=rest,
                 restgewicht_na=None if rest is None else rest - gram,
                 kosten=kosten, valuta=valuta, boekingscode=invoer["boekingscode"],
@@ -338,6 +355,7 @@ def verbruik_boeken(request, pk):
 
     return render(request, "verbruik.html", {
         "form": form, "rol": rol, "boekingen": rol.verbruik.select_related("opdracht")[:25],
+        "scanplek": scanplek(request),
     })
 
 

@@ -4,5 +4,5 @@
 {% block boven_formulier %}{% endblock %}
 <form method="post" enctype="multipart/form-data" class="panel stack">{% csrf_token %}{{ form.as_div }}
 {% block formulier_suggesties %}{% endblock %}
-<button>{{ label|default:"Opslaan" }}</button></form></section>
+<button>{{ label|default:"Opslaan" }}</button></form>{% block na_formulier %}{% endblock %}</section>
 {% endblock %}

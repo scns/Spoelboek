@@ -5,10 +5,11 @@
 <p><a href="{% url 'detail' rol.filament_id %}">{{ rol.filament }}</a> · Rol {{ rol.pk }}</p>
 <p>{% if rol.restgewicht_gram != None %}Restgewicht {{ rol.restgewicht_gram }} g{% else %}Restgewicht onbekend. De boeking wordt opgeslagen zonder een restgewicht te schatten.{% endif %}</p>
 <p><a href="{% url 'rol_bewerken' rol.pk %}">Gemeten restgewicht of rolstatus aanpassen</a></p>
+{% if scanplek %}<p><a class="button" href="{% url 'opslag_plek' scanplek.pk %}?rol={{ rol.pk }}">Plaatsen in {{ scanplek.vaknummer }}</a></p>{% endif %}
 <form method="post" class="panel stack">{% csrf_token %}{{ form.as_div }}<button>Verbruik opslaan</button></form>
 <h2>Recente boekingen</h2>
 <ul>{% for boeking in boekingen %}
-<li>{{ boeking.tijdstip|date:"d-m-Y H:i" }} · {{ boeking.gram }} g{% if boeking.opdracht_id %} · <a href="{% url 'opdracht_detail' boeking.opdracht_id %}">{{ boeking.opdracht }}</a>{% endif %}{% if boeking.projectnaam %} · {{ boeking.projectnaam }}{% endif %}</li>
+<li>{{ boeking.tijdstip|date:"d-m-Y H:i" }} · {{ boeking.gram }} g{% if boeking.mislukte_print %} · Mislukte print{% endif %}{% if boeking.opdracht_id %} · <a href="{% url 'opdracht_detail' boeking.opdracht_id %}">{{ boeking.opdracht }}</a>{% endif %}{% if boeking.projectnaam %} · {{ boeking.projectnaam }}{% endif %}</li>
 {% empty %}<li>Er is nog geen verbruik geboekt.</li>{% endfor %}</ul>
 </section>
 {% endblock %}
