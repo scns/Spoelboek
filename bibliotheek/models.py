@@ -171,11 +171,14 @@ class Klant(models.Model):
     contactpersoon = models.CharField(max_length=120, blank=True)
     email = models.EmailField("e-mailadres", blank=True)
     telefoon = models.CharField(max_length=40, blank=True)
-    verzendadres = models.TextField(blank=True, help_text="Straat, huisnummer en eventuele tweede adresregel.")
+    verzendadres = models.TextField("verzendstraat en extra adresregel", blank=True)
+    verzendhuisnummer = models.CharField("verzendhuisnummer", max_length=20, blank=True)
     verzendpostcode = models.CharField(max_length=20, blank=True)
     verzendplaats = models.CharField(max_length=100, blank=True)
     verzendland = models.CharField(max_length=100, blank=True)
-    factuuradres = models.TextField(blank=True, help_text="Laat het factuuradres leeg om het verzendadres te gebruiken.")
+    factuur_gelijk = models.BooleanField("Factuuradres is gelijk aan verzendadres", default=True)
+    factuuradres = models.TextField("factuurstraat en extra adresregel", blank=True)
+    factuurhuisnummer = models.CharField("factuurhuisnummer", max_length=20, blank=True)
     factuurpostcode = models.CharField(max_length=20, blank=True)
     factuurplaats = models.CharField(max_length=100, blank=True)
     factuurland = models.CharField(max_length=100, blank=True)
@@ -189,22 +192,28 @@ class Klant(models.Model):
         return self.naam
 
 
-    @property
-    def verzendregels(self):
+    def _adresregels(self, soort):
+        straat, _, extra = getattr(self, f"{soort}adres").partition("\n")
+        huisnummer = getattr(self, f"{soort}huisnummer")
+        postcode = getattr(self, f"{soort}postcode")
+        plaats = getattr(self, f"{soort}plaats")
+        land = getattr(self, f"{soort}land")
         return [regel for regel in (
-            *self.verzendadres.splitlines(),
-            " ".join(filter(None, (self.verzendpostcode, self.verzendplaats))),
-            self.verzendland,
+            " ".join(filter(None, (straat.strip(), huisnummer))),
+            *extra.splitlines(),
+            " ".join(filter(None, (postcode, plaats))),
+            land,
         ) if regel]
 
     @property
+    def verzendregels(self):
+        return self._adresregels("verzend")
+
+    @property
     def factuurregels(self):
-        regels = [regel for regel in (
-            *self.factuuradres.splitlines(),
-            " ".join(filter(None, (self.factuurpostcode, self.factuurplaats))),
-            self.factuurland,
-        ) if regel]
-        return regels or self.verzendregels
+        if self.factuur_gelijk:
+            return self.verzendregels
+        return self._adresregels("factuur")
 
 
 class Opdracht(models.Model):

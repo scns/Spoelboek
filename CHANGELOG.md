@@ -1,5 +1,12 @@
 # Versielogboek van Spoelboek
 
+## v0.0.21
+
+- Nieuwe vormgeving voor de hele app met een Spoelboek-logo, vaste navigatie en opnieuw vormgegeven tabellen, kaarten en formulieren.
+- Vernieuwd inlogscherm met een filamentfoto en een opmaak die ook op kleine schermen past.
+- Factuurvelden verbergen als verzend- en factuuradres gelijk zijn.
+- Straat en plaats aanvullen via PDOK na invoer van Nederlandse postcode en huisnummer.
+
 ## v0.0.20
 
 - Neem bij een opdracht de inkoopprijs per kilo over uit de meest recente aankoopprijs voor het gekozen filament en de opdrachtvaluta.

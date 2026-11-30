@@ -1,0 +1,27 @@
+<nav id="hoofdnavigatie" class="hoofdnavigatie" aria-label="Hoofdnavigatie">
+{% with route=request.resolver_match.url_name %}
+<div class="menu-groep">
+<p class="menu-label">Voorraad</p>
+<a href="{% url 'collectie' %}" {% if route == "collectie" or route == "detail" or route == "catalogus" or route == "filament_nieuw" or route == "filament_bewerken" %}aria-current="page"{% endif %}>Mijn kleuren</a>
+<a href="{% url 'rollen' %}" {% if route == "rollen" or route == "rol_bewerken" or route == "verbruik_boeken" %}aria-current="page"{% endif %}>Rollen</a>
+</div>
+<div class="menu-groep">
+<p class="menu-label">Inkoop</p>
+<a href="{% url 'aankopen' %}" {% if route == "aankopen" or route == "aankoop_nieuw" or route == "aankoop_bewerken" or route == "aankoop_dupliceren" %}aria-current="page"{% endif %}>Aankopen</a>
+<a href="{% url 'leveranciers' %}" {% if route == "leveranciers" or route == "leverancier_nieuw" %}aria-current="page"{% endif %}>Leveranciers</a>
+</div>
+<div class="menu-groep">
+<p class="menu-label">Verkoop</p>
+<a href="{% url 'orderboek' %}" {% if route == "orderboek" or route == "opdracht_nieuw" or route == "opdracht_bewerken" or route == "opdracht_detail" %}aria-current="page"{% endif %}>Orderboek</a>
+<a href="{% url 'klanten' %}" {% if route == "klanten" or route == "klant_nieuw" or route == "klant_bewerken" %}aria-current="page"{% endif %}>Klanten</a>
+<a href="{% url 'projecten3mf' %}" {% if route == "projecten3mf" or route == "project3mf" or route == "stl_calculator" %}aria-current="page"{% endif %}>3MF-projecten</a>
+</div>
+<div class="menu-groep">
+<p class="menu-label">Beheer</p>
+<a href="{% url 'financien' %}" {% if route == "financien" or route == "financien_opdrachten" %}aria-current="page"{% endif %}>Financiën</a>
+<a href="{% url 'printers' %}" {% if route == "printers" or route == "printer_nieuw" or route == "printer_bewerken" %}aria-current="page"{% endif %}>Printers</a>
+<a href="{% url 'logboek' %}" {% if route == "logboek" %}aria-current="page"{% endif %}>Logboek</a>
+</div>
+{% endwith %}
+<form class="afmelden" method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Uitloggen</button></form>
+</nav>

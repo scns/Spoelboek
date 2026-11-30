@@ -2,20 +2,31 @@ from django import forms
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import Count
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods
 
+from .adreszoeker import zoek_nederlands_adres
 from .logboek import momentopname, registreer
 from .models import Klant, Printer
 
 
 class KlantForm(forms.ModelForm):
+    def clean(self):
+        gegevens = super().clean()
+        if gegevens.get("factuur_gelijk"):
+            for veld in self.fields:
+                if veld.startswith("factuur") and veld != "factuur_gelijk":
+                    gegevens[veld] = getattr(self.instance, veld)
+        return gegevens
+
     class Meta:
         model = Klant
         fields = [
             "naam", "contactpersoon", "email", "telefoon",
-            "verzendadres", "verzendpostcode", "verzendplaats", "verzendland",
-            "factuuradres", "factuurpostcode", "factuurplaats", "factuurland", "notities",
+            "verzendpostcode", "verzendhuisnummer", "verzendadres", "verzendplaats", "verzendland",
+            "factuur_gelijk", "factuurpostcode", "factuurhuisnummer", "factuuradres",
+            "factuurplaats", "factuurland", "notities",
         ]
         widgets = {veld: forms.Textarea(attrs={"rows": 2}) for veld in ("verzendadres", "factuuradres")}
 
@@ -52,7 +63,7 @@ def bewerken(request, soort, pk=None):
         opgeslagen = form.save()
         registreer(request, opgeslagen, "Bewerkt" if record else "Toegevoegd", voor)
         return redirect(overzicht_url)
-    return render(request, "formulier.html", {
+    return render(request, "klant_form.html" if soort == "klant" else "formulier.html", {
         "form": form, "title": f"{soort.capitalize()} {'bewerken' if pk else 'toevoegen'}",
     })
 
@@ -61,3 +72,15 @@ def bewerken(request, soort, pk=None):
 def verzendlabel(request, pk):
     klant = get_object_or_404(Klant, pk=pk)
     return render(request, "verzendlabel.html", {"klant": klant})
+
+
+@login_required
+@require_GET
+def adres_zoeken(request):
+    try:
+        adres = zoek_nederlands_adres(request.GET.get("postcode", ""), request.GET.get("huisnummer", ""))
+    except OSError:
+        return JsonResponse({"adres": None}, status=503)
+    antwoord = JsonResponse({"adres": adres})
+    antwoord["Cache-Control"] = "private, no-store"
+    return antwoord

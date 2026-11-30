@@ -1,0 +1,32 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<h1>{{ title }}</h1>
+<form method="post" class="panel stack">
+{% csrf_token %}
+{{ form.non_field_errors }}
+<section class="narrow">
+<h2>Contactgegevens</h2>
+<div>{{ form.naam.as_field_group }}</div>
+<div>{{ form.contactpersoon.as_field_group }}</div>
+<div>{{ form.email.as_field_group }}</div>
+<div>{{ form.telefoon.as_field_group }}</div>
+</section>
+<p class="muted">Voor Nederlandse adressen gebruikt Spoelboek postcode en huisnummer om straat en plaats op te zoeken bij PDOK. Je kunt de gegevens daarna aanpassen.</p>
+<div class="split">
+<fieldset class="panel adresgroep" data-adres="verzend">
+<legend>Verzendadres</legend>
+{% include "klant_adres.html" with postcode=form.verzendpostcode huisnummer=form.verzendhuisnummer straat=form.verzendadres plaats=form.verzendplaats land=form.verzendland only %}
+</fieldset>
+<div>
+<div class="factuur-keuze"><label>{{ form.factuur_gelijk }} {{ form.factuur_gelijk.label }}</label>{{ form.factuur_gelijk.errors }}</div>
+<fieldset class="panel adresgroep" data-adres="factuur" id="factuur-velden">
+<legend>Factuuradres</legend>
+{% include "klant_adres.html" with postcode=form.factuurpostcode huisnummer=form.factuurhuisnummer straat=form.factuuradres plaats=form.factuurplaats land=form.factuurland only %}
+</fieldset>
+</div>
+</div>
+<div>{{ form.notities.as_field_group }}</div>
+<div class="actions"><button>Opslaan</button><a href="{% url 'klanten' %}">Annuleren</a></div>
+</form>
+<script src="{% url 'vormgeving' 'klant.js' %}?v={{ spoelboek_versie }}" defer></script>
+{% endblock %}

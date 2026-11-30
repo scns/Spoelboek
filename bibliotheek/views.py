@@ -104,7 +104,7 @@ def collectie(request):
     elif status == "besteld":
         kleuren = kleuren.filter(besteld__gt=0)
     kleuren = kleuren.prefetch_related(Prefetch("proefprints", queryset=_proefprints()))
-    kleuren = list(kleuren)
+    kleuren = list(kleuren.order_by("kleur", "merk", "pk"))
     if sortering == "tint":
         kleuren.sort(key=_tintvolgorde)
     _opdrachten_bij_kleuren(kleuren)

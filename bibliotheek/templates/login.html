@@ -1,5 +1,22 @@
-{% extends "basis.html" %}{% block inhoud %}
-<section class="narrow"><h1>Inloggen</h1>
-<form class="panel stack" method="post">{% csrf_token %}{{ form.as_div }}
-<input type="hidden" name="next" value="{{ next }}"><button>Inloggen</button></form></section>
+{% extends "basis.html" %}
+{% block titel %}Inloggen · Spoelboek{% endblock %}
+{% block bodyclass %}login-pagina{% endblock %}
+{% block zijbalk %}{% endblock %}
+{% block inhoud %}
+<div class="login-layout">
+<section class="login-inhoud">
+{% include "beeldmerk.html" %}
+<div class="login-aanmelding">
+<h1>Inloggen</h1>
+<p class="muted">Log in met je Spoelboek-account.</p>
+<form class="stack" method="post">
+{% csrf_token %}
+{{ form.as_div }}
+<input type="hidden" name="next" value="{{ next }}">
+<button>Inloggen</button>
+</form>
+</div>
+</section>
+<div class="login-beeld" aria-hidden="true"></div>
+</div>
 {% endblock %}

@@ -179,8 +179,11 @@ een printer om het tarief in dezelfde valuta over te nemen. Je kunt het tarief
 per opdracht aanpassen. Wijzigingen aan de printer wijzigen opgeslagen opdrachten niet.
 
 Maak klanten aan via **Verkoop → Klanten** en kies dezelfde klant in meerdere
-opdrachten. Vul een verzendadres en eventueel een apart factuuradres in. Laat
-het factuuradres leeg om hetzelfde adres te gebruiken. Via **Verzendlabel**
+opdrachten. Vink **Factuuradres is gelijk aan verzendadres** aan als beide
+adressen gelijk zijn. Spoelboek verbergt dan de factuurvelden, met behoud
+van eerder ingevulde aparte gegevens. Voor Nederlandse adressen vult Spoelboek
+straat en plaats aan via PDOK wanneer je postcode en huisnummer invoert.
+Je kunt alle opgehaalde waarden wijzigen of het adres helemaal handmatig invullen. Via **Verzendlabel**
 print je het adres vanuit de klantenlijst of de opdracht.
 Bij het bijwerken worden bestaande klantnamen omgezet naar klantrecords.
 
