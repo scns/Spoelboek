@@ -94,6 +94,21 @@ Bij import neemt Spoelboek de beschikbare kleuren over uit SpoolmanDB.
 - Kies **Aankoop bewerken** in het aankoopoverzicht om de bestelgegevens of aankoopregels te corrigeren. Bij een lager aantal of verwijderde regel blijven de overtollige rollen beschikbaar als losse rollen.
 - Open een rol op de kleurpagina om de batch, het restgewicht of de status bij te werken.
 
+Een bestelling kan een vast kortingsbedrag of een kortingspercentage hebben.
+Een percentage geldt voor het filamentbedrag vóór verzending. Voorbeeld:
+10% korting op €20 filament levert €2 korting op, ook als er verzendkosten zijn.
+
+### Rollabels en financiën
+
+Kies **Label printen** bij een rol op de kleurpagina. Het label is 60 mm breed
+en kan via het afdrukvenster op papier of als pdf worden opgeslagen. Zoek in
+**Mijn kleuren** op de code op het label, bijvoorbeeld `Rol 42`, om de kleur
+bij die rol terug te vinden.
+
+In **Financiën** zie je de vastgelegde bedragen per valuta, inclusief
+verzendkosten en korting. Je kunt filteren op jaar. Aankopen waarvan een
+regelprijs ontbreekt, staan onder het overzicht met een link om ze aan te vullen.
+
 ### Records verwijderen
 
 Via de kleurpagina kun je kleuren, rollen en proefprints verwijderen. Op

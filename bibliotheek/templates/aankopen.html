@@ -11,7 +11,10 @@
 <div class="table-wrap"><table><thead><tr><th>Kleur</th><th>Rollen</th><th>Prijs per rol</th><th>Prijs per kg</th></tr></thead>
 <tbody>{% for regel in aankoop.regels.all %}<tr><td><a href="{% url 'detail' regel.filament_id %}">{{ regel.filament }}</a>{% if regel.gewicht_gram %}<br><small>{{ regel.gewicht_gram }} g per rol</small>{% endif %}</td><td>{{ regel.aantal }}</td><td>{% include "bedrag.html" with bedrag=regel.prijs_per_rol valuta=aankoop.valuta %}</td><td>{% include "bedrag.html" with bedrag=regel.prijs_per_kilo valuta=aankoop.valuta %}</td></tr>{% endfor %}</tbody></table></div>
 <dl>{% if aankoop.verzending != None %}<dt>Verzending</dt><dd>{% include "bedrag.html" with bedrag=aankoop.verzending valuta=aankoop.valuta %}</dd>{% endif %}
-{% if aankoop.korting != None %}<dt>Bestelkorting</dt><dd>{% include "bedrag.html" with bedrag=aankoop.korting valuta=aankoop.valuta %}</dd>{% endif %}
+{% if aankoop.korting != None or aankoop.kortingspercentage != None %}
+<dt>Bestelkorting{% if aankoop.kortingspercentage != None %} ({{ aankoop.kortingspercentage|floatformat:"-2" }}%) {% endif %}</dt>
+<dd>{% include "bedrag.html" with bedrag=aankoop.kortingsbedrag valuta=aankoop.valuta %}</dd>
+{% endif %}
 <dt>Totaal</dt><dd>{% include "bedrag.html" with bedrag=aankoop.totaal valuta=aankoop.valuta %}</dd></dl>
 <div class="actions"><a href="{% url 'aankoop_bewerken' aankoop.pk %}">Aankoop bewerken</a><a href="{% url 'aankoop_verwijderen' aankoop.pk %}">Aankoop verwijderen</a>{% if aankoop.factuurlink %}<a href="{{ aankoop.factuurlink }}">Factuur bekijken</a>{% endif %}</div>
 </article>{% empty %}<p>Geen aankopen gevonden.</p>{% endfor %}

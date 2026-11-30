@@ -1,5 +1,6 @@
+from decimal import Decimal, ROUND_HALF_UP
 from django.db import models
-from django.core.validators import MinValueValidator, RegexValidator
+from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 
 
 class Filament(models.Model):
@@ -49,17 +50,42 @@ class Aankoop(models.Model):
     valuta = models.CharField(max_length=3, default="EUR", validators=[RegexValidator(r"^[A-Z]{3}$")])
     verzending = models.DecimalField(max_digits=9, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)])
     korting = models.DecimalField(max_digits=9, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)])
+    kortingspercentage = models.DecimalField(
+        "korting (%)", max_digits=5, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+    )
     factuurlink = models.URLField(blank=True)
 
     class Meta:
         ordering = ["-datum", "-pk"]
 
     @property
-    def totaal(self):
+    def filamentbedrag(self):
+        return sum(
+            regel.aantal * regel.prijs_per_rol for regel in self.regels.all()
+            if regel.prijs_per_rol is not None
+        )
+
+    @property
+    def prijzen_ontbreken(self):
         regels = list(self.regels.all())
-        if any(regel.prijs_per_rol is None for regel in regels):
+        return not regels or any(regel.prijs_per_rol is None for regel in regels)
+
+    @property
+    def kortingsbedrag(self):
+        if self.kortingspercentage is None:
+            return self.korting
+        if self.prijzen_ontbreken:
             return None
-        return sum(regel.aantal * regel.prijs_per_rol for regel in regels) + (self.verzending or 0) - (self.korting or 0)
+        return (self.filamentbedrag * self.kortingspercentage / 100).quantize(
+            Decimal("0.01"), rounding=ROUND_HALF_UP,
+        )
+
+    @property
+    def totaal(self):
+        if self.prijzen_ontbreken:
+            return None
+        return self.filamentbedrag + (self.verzending or 0) - (self.kortingsbedrag or 0)
 
 
 class Aankoopregel(models.Model):

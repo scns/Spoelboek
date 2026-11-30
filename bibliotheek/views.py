@@ -1,10 +1,11 @@
 from colorsys import rgb_to_hls
+import re
 from io import BytesIO
 from PIL import Image, ImageOps
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models.deletion import ProtectedError
-from django.db.models import Count, Q, Prefetch, Case, When, Value, BooleanField
+from django.db.models import Count, Q, Prefetch, Case, When, Value, BooleanField, Exists, OuterRef
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -44,8 +45,12 @@ def collectie(request):
     materiaal = request.GET.get("materiaal", "")
     sortering = "tint" if request.GET.get("sortering") == "tint" else "naam"
     if q:
-        kleuren = kleuren.filter(Q(kleur__icontains=q) | Q(merk__icontains=q) |
-                                 Q(productlijn__icontains=q) | Q(proefprints__code__icontains=q)).distinct()
+        zoektermen = (Q(kleur__icontains=q) | Q(merk__icontains=q) |
+                      Q(productlijn__icontains=q) | Q(proefprints__code__icontains=q))
+        rolnummer = re.fullmatch(r"rol[ -]+([0-9]{1,19})", q, flags=re.IGNORECASE)
+        if rolnummer:
+            zoektermen |= Q(Exists(Rol.objects.filter(pk=int(rolnummer[1]), filament_id=OuterRef("pk"))))
+        kleuren = kleuren.filter(zoektermen).distinct()
     if materiaal:
         kleuren = kleuren.filter(materiaal=materiaal)
     if status == "voorraad":
@@ -155,6 +160,12 @@ def rol_bewerken(request, pk):
 
 
 @login_required
+def rol_label(request, pk):
+    rol = get_object_or_404(Rol.objects.select_related("filament"), pk=pk)
+    return render(request, "rol_label.html", {"rol": rol, "kleur": rol.filament})
+
+
+@login_required
 def catalogus(request):
     q = request.GET.get("q", "").strip()
     merk = request.GET.get("merk", "").strip()
@@ -206,6 +217,38 @@ def aankopen(request):
         lijst = lijst.filter(datum__year=int(periode))
     return render(request, "aankopen.html", {"aankopen": lijst, "leveranciers": Leverancier.objects.all(),
                   "kleuren": Filament.objects.all(), "leverancier": leverancier, "kleur_id": kleur, "jaar": periode})
+
+
+@login_required
+def financien(request):
+    jaren = list(Aankoop.objects.dates("datum", "year", order="DESC"))
+    jaar = request.GET.get("jaar", "")
+    aankopen = Aankoop.objects.select_related("leverancier").prefetch_related("regels")
+    if jaar in {str(datum.year) for datum in jaren}:
+        aankopen = aankopen.filter(datum__year=int(jaar))
+    else:
+        jaar = ""
+
+    bedragen = {}
+    onvolledig = []
+    for aankoop in aankopen:
+        totaal = bedragen.setdefault(aankoop.valuta, {
+            "filament": 0, "verzending": 0, "korting": 0, "totaal": 0,
+            "aantal": 0, "ontbrekend": 0,
+        })
+        totaal["aantal"] += 1
+        totaal["filament"] += aankoop.filamentbedrag
+        totaal["verzending"] += aankoop.verzending or 0
+        totaal["korting"] += aankoop.kortingsbedrag or 0
+        if aankoop.prijzen_ontbreken:
+            totaal["ontbrekend"] += 1
+            onvolledig.append(aankoop)
+    for totaal in bedragen.values():
+        totaal["totaal"] = totaal["filament"] + totaal["verzending"] - totaal["korting"]
+
+    return render(request, "financien.html", {
+        "bedragen": sorted(bedragen.items()), "onvolledig": onvolledig, "jaren": jaren, "jaar": jaar,
+    })
 
 
 def _bewaar_aankoopregels(regels, vorige_aantallen):

@@ -3,7 +3,7 @@
 <a class="button secondary" href="{% url 'catalogus' %}">Importeren</a><a class="button" href="{% url 'filament_nieuw' %}">Filament toevoegen</a>
 </div></div>
 <form class="panel row filters">
-<label class="search">Zoeken<input type="search" name="q" value="{{ q }}" placeholder="Kleur, merk of proefprintcode"></label>
+<label class="search">Zoeken<input type="search" name="q" value="{{ q }}" placeholder="Kleur, merk, rolnummer of proefprintcode"></label>
 <label>Materiaal<select name="materiaal"><option value="">Alle materialen</option>{% for item in materialen %}<option {% if item == materiaal %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
 <label>Status<select name="status"><option value="">Alle kleuren</option><option value="voorraad" {% if status == 'voorraad' %}selected{% endif %}>Op voorraad</option><option value="op" {% if status == 'op' %}selected{% endif %}>Op</option><option value="proefprint" {% if status == 'proefprint' %}selected{% endif %}>Zonder proefprint</option></select></label>
 <label>Sorteren op<select name="sortering"><option value="naam" {% if sortering == 'naam' %}selected{% endif %}>Kleurnaam (A–Z)</option><option value="tint" {% if sortering == 'tint' %}selected{% endif %}>Kleurtint</option></select></label>

@@ -87,12 +87,19 @@ class AankoopForm(forms.ModelForm):
             self.add_error("leverancier", "Kies een leverancier of vul de naam van een nieuwe leverancier in.")
         if gegevens.get("webshop") and not nieuw:
             self.add_error("webshop", "Vul ook de naam van de nieuwe leverancier in.")
+        if gegevens.get("korting") is not None and gegevens.get("kortingspercentage") is not None:
+            self.add_error("kortingspercentage", "Vul een vast kortingsbedrag of een percentage in.")
         return gegevens
 
     class Meta:
         model = Aankoop
         fields = ["leverancier", "nieuwe_leverancier", "webshop", "datum",
-                  "bestelnummer", "valuta", "verzending", "korting", "factuurlink"]
+                  "bestelnummer", "valuta", "verzending", "korting", "kortingspercentage", "factuurlink"]
+        labels = {"korting": "Vast kortingsbedrag"}
+        help_texts = {
+            "korting": "In de valuta van de aankoop. Laat leeg als je een percentage gebruikt.",
+            "kortingspercentage": "Berekend over het filamentbedrag vóór verzending.",
+        }
 
 
 class AankoopregelForm(forms.ModelForm):
