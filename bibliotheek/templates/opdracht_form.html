@@ -1,0 +1,13 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<section class="narrow">
+<h1>{% if opdracht %}Opdracht bewerken{% else %}Opdracht toevoegen{% endif %}</h1>
+<p><a href="{{ calculator }}">Gramgewicht ramen op basis van een STL</a></p>
+<form method="post" class="panel stack">
+{% csrf_token %}
+{{ form.as_div }}
+<div class="actions"><button>Opdracht opslaan</button>
+{% if opdracht %}<a href="{% url 'opdracht_detail' opdracht.pk %}">Annuleren</a>{% else %}<a href="{% url 'orderboek' %}">Annuleren</a>{% endif %}</div>
+</form>
+</section>
+{% endblock %}

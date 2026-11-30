@@ -144,7 +144,7 @@ class AankoopForm(forms.ModelForm):
     class Meta:
         model = Aankoop
         fields = ["leverancier", "nieuwe_leverancier", "webshop", "datum",
-                  "bestelnummer", "valuta", "verzending", "korting", "kortingspercentage", "factuurlink"]
+                  "bestelnummer", "valuta", "verzending", "korting", "kortingspercentage", "factuurlink", "opdracht"]
         labels = {"korting": "Vast kortingsbedrag"}
         help_texts = {
             "korting": "In de valuta van de aankoop. Laat leeg als je een percentage gebruikt.",

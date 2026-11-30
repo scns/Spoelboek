@@ -21,6 +21,18 @@ python manage.py runserver 127.0.0.1:8000
 Gebruik `%%i` op beide plekken als je de `for`-regel in een batchbestand zet.
 Als `py` ontbreekt maar `python` werkt, gebruik dan `python -m venv .venv`.
 
+### Startscript op Windows
+
+Na het installeren van de afhankelijkheden kun je Spoelboek starten met
+`start-spoelboek.bat`. Als er nog een databasemigratie openstaat geeft het
+script dat aan. Maak een back-up van je datamap en voer dan
+`start-spoelboek.bat migrate` uit. Start daarna opnieuw met
+`start-spoelboek.bat`.
+
+Het script gebruikt `FILAMENT_SECRET_KEY` uit je omgeving als die al is ingesteld.
+Anders bewaart het een nieuw aangemaakte sleutel in de datamap. Bij de eerste
+overstap naar die sleutel kunnen bestaande sessies verlopen.
+
 ### Windows PowerShell
 
 ```powershell
@@ -113,12 +125,48 @@ aan en vul de voorraadstatus, het restgewicht of de batch in. Je kunt maximaal
 50 rollen per keer bijwerken. Lege velden worden overgeslagen. Vul `0` in
 om het restgewicht op nul gram te zetten.
 
+### Verbruik en opdrachten
+
+Open **Rollen** of een kleurpagina en kies **Verbruik boeken**. Vul de gebruikte
+grammen in en kies eventueel een opdracht. Spoelboek trekt het verbruik af van een
+bekend restgewicht en markeert een rol bij nul gram als op. Bij een onbekend
+restgewicht bewaart Spoelboek de boeking. Via **Rol bewerken** kun je een gemeten
+restgewicht invoeren. Op kleurkaarten en in de compacte lijst zie je het totaal van
+de bekende restgewichten van actieve rollen en hoeveel rollen geen gewicht hebben.
+
+Maak in **Orderboek** een opdracht aan en volg de status van offerte tot levering.
+Voer voor de raming het filamentgewicht, de inkoopprijs per kilo, printuren,
+machinetarief en eventuele overige kosten in. Met een opslag berekent Spoelboek
+een adviesprijs. Met een afgesproken verkoopprijs berekent Spoelboek ook de marge.
+Je kunt meerdere rollen aan dezelfde opdracht koppelen door verbruik per rol te
+boeken. De geboekte materiaalkosten gebruiken de prijs per rol en het nettogewicht op
+het moment van boeken, vóór eventuele bestelkorting en verzending. Verbruik met een
+onbekende prijs of met een andere valuta blijft zichtbaar, met een onvolledige kostprijs.
+
+Bij een gepland filament laat de opdracht zien hoeveel bekende voorraad beschikbaar is.
+Via **Filamentinkoop registreren** maak je een gekoppelde aankoop aan. De inkoop van
+hele rollen staat apart van het verbruik. Het orderboek is bedoeld voor interne
+calculatie en opvolging van opdrachten.
+
+Gebruik de **STL-calculator** om het gewicht van een gesloten ASCII- of binaire
+STL van maximaal 5 MB te ramen. Spoelboek gaat uit van millimeters en rekent met
+de opgegeven dichtheid, het effectieve gevulde volume inclusief wanden en het
+aantal exemplaren. Het bestand wordt na de berekening niet opgeslagen. Gebruik
+voor nauwkeuriger gewicht inclusief support en voor printtijd de waarden uit je
+slicer. Neem de raming desgewenst over in een nieuwe of bestaande opdracht.
+
 ### Rollabels en financiën
 
 Kies **Label printen** bij een rol op de kleurpagina. Het label is 60 mm breed
 en kan via het afdrukvenster op papier of als pdf worden opgeslagen. Zoek in
 **Mijn kleuren** op de code op het label, bijvoorbeeld `Rol 42`, om de kleur
-bij die rol terug te vinden.
+bij die rol terug te vinden. Het QR-label opent **Verbruik boeken**. Print via
+hetzelfde adres waarop je telefoon Spoelboek kan bereiken. Een QR-code met
+`127.0.0.1` werkt alleen op de computer waarop Spoelboek draait. Voor lokaal
+netwerkgebruik kun je op Windows bijvoorbeeld `FILAMENT_HOSTS` instellen op
+`localhost,127.0.0.1,192.168.1.20` en de ontwikkelserver starten met
+`python manage.py runserver 0.0.0.0:8000`. Vervang het voorbeeld-IP door dat van
+je pc en open dat adres op beide apparaten via je eigen lokale netwerk.
 
 In **Financiën** zie je de vastgelegde bedragen per valuta, inclusief
 verzendkosten en korting. Filter op jaar, leverancier, materiaal, kleur en

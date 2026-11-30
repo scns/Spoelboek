@@ -1,2 +1,5 @@
 Django>=5.2,<5.3
 Pillow>=11,<14
+qrcode>=8,<9
+trimesh>=4,<5
+numpy>=1.26,<3

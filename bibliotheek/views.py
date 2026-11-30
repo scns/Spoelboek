@@ -7,7 +7,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models.deletion import ProtectedError
-from django.db.models import Count, Q, Prefetch, Case, When, Value, BooleanField, Exists, OuterRef
+from django.db.models import Count, Q, Prefetch, Case, When, Value, BooleanField, Exists, OuterRef, Sum, Subquery
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -16,7 +16,7 @@ from . import catalogus as bron
 from .forms import AankoopForm, FilamentForm, FinancieelfilterForm, LeverancierForm, ProefprintForm, Regels, RolForm, RollenBewerkenForm
 from .financien import overzicht
 from .logboek import momentopname, registreer
-from .models import Aankoop, Aankoopregel, Filament, Leverancier, Logboekregel, Proefprint, Rol
+from .models import Aankoop, Aankoopregel, Filament, Leverancier, Logboekregel, Opdracht, Proefprint, Rol
 from .prijsgrafiek import prijsgrafieken
 
 
@@ -37,6 +37,15 @@ def _tintvolgorde(filament):
     if verzadiging == 0:
         return (1, 0, lichtheid)
     return (0, (tint + 1 / 24) % 1, lichtheid)
+
+
+def _met_restgewicht(kleuren):
+    actieve_rollen = Rol.objects.filter(filament_id=OuterRef("pk"), op=False).order_by().values("filament_id")
+    gewicht = actieve_rollen.annotate(totaal=Sum("restgewicht_gram")).values("totaal")
+    return kleuren.annotate(
+        bekende_voorraad=Subquery(gewicht),
+        onbekend_gewicht=Count("rollen", filter=Q(rollen__op=False, rollen__restgewicht_gram__isnull=True), distinct=True),
+    )
 
 
 @login_required
@@ -69,7 +78,7 @@ def collectie(request):
         kleuren = kleuren.filter(voorraad=0, totaal_rollen__gt=0)
     elif status == "proefprint":
         kleuren = kleuren.filter(proefprints__isnull=True)
-    kleuren = kleuren.prefetch_related(Prefetch("proefprints", queryset=_proefprints()))
+    kleuren = _met_restgewicht(kleuren).prefetch_related(Prefetch("proefprints", queryset=_proefprints()))
     if sortering == "tint":
         kleuren = sorted(kleuren, key=_tintvolgorde)
     return render(request, "collectie.html", {
@@ -81,7 +90,7 @@ def collectie(request):
 
 @login_required
 def detail(request, pk):
-    kleur = get_object_or_404(Filament, pk=pk)
+    kleur = get_object_or_404(_met_restgewicht(Filament.objects.all()), pk=pk)
     regels = kleur.aankoopregels.select_related("aankoop__leverancier").order_by("-aankoop__datum", "-pk")
     return render(request, "detail.html", {
         "kleur": kleur, "regels": regels, "grafieken": prijsgrafieken(regels),
@@ -201,7 +210,10 @@ def rollen(request):
             zoektermen |= Q(pk=int(rolnummer[1]))
         lijst = lijst.filter(zoektermen)
 
-    filters = {"q": q, "status": status}
+    opdracht = request.GET.get("opdracht", "")
+    if not re.fullmatch(r"[0-9]{1,18}", opdracht):
+        opdracht = ""
+    filters = {"q": q, "status": status, "opdracht": opdracht}
     pagina = Paginator(lijst, 50).get_page(request.GET.get("pagina"))
     form = RollenBewerkenForm(request.POST if request.method == "POST" else None)
     if form.is_valid():
@@ -231,6 +243,17 @@ def rollen(request):
 def rol_label(request, pk):
     rol = get_object_or_404(Rol.objects.select_related("filament"), pk=pk)
     return render(request, "rol_label.html", {"rol": rol, "kleur": rol.filament})
+
+
+@login_required
+def rol_qr(request, pk):
+    import qrcode
+
+    rol = get_object_or_404(Rol, pk=pk)
+    url = request.build_absolute_uri(reverse("verbruik_boeken", args=[rol.pk]))
+    uitvoer = BytesIO()
+    qrcode.make(url, box_size=5, border=4).save(uitvoer, format="PNG")
+    return HttpResponse(uitvoer.getvalue(), content_type="image/png", headers={"Cache-Control": "private, no-store"})
 
 
 @login_required
@@ -276,7 +299,7 @@ def aankopen(request):
     leverancier = request.GET.get("leverancier", "")
     kleur = request.GET.get("kleur", "")
     periode = request.GET.get("jaar", "")
-    lijst = Aankoop.objects.select_related("leverancier").prefetch_related("regels__filament")
+    lijst = Aankoop.objects.select_related("leverancier", "opdracht").prefetch_related("regels__filament")
     if leverancier.isdecimal():
         lijst = lijst.filter(leverancier_id=int(leverancier))
     if kleur.isdecimal():
@@ -350,7 +373,7 @@ def aankoop_form(request, pk=None, bron_pk=None):
             "filament", "aantal", "gewicht_gram", "prijs_per_rol",
         ))
     elif aankoop is None and origineel is None:
-        beginwaarden = {"leverancier": request.GET.get("leverancier")}
+        beginwaarden = {"leverancier": request.GET.get("leverancier"), "opdracht": request.GET.get("opdracht")}
         beginregels = [{"filament": request.GET.get("kleur")}]
 
     form = AankoopForm(data, instance=aankoop, initial=beginwaarden)

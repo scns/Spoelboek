@@ -1,0 +1,16 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<section class="narrow">
+<h1>STL-calculator</h1>
+<p>Raam het filamentgewicht van een gesloten STL in millimeters. Een STL bevat geen printinstellingen. Gebruik je slicer voor het verbruik inclusief support en voor de printtijd.</p>
+<form method="post" enctype="multipart/form-data" class="panel stack">
+{% csrf_token %}{{ form.as_div }}<button>Materiaal ramen</button>
+</form>
+{% if resultaat %}
+<section class="panel"><h2>Materiaalraming</h2>
+<p>{{ resultaat.volume|floatformat:2 }} cm³ massief volume per exemplaar. Geschat filament voor alle exemplaren samen <strong>{{ resultaat.gram }} g</strong>.</p>
+<a class="button secondary" href="{{ resultaat.url }}">Gramgewicht gebruiken in opdracht</a>
+</section>
+{% endif %}
+</section>
+{% endblock %}

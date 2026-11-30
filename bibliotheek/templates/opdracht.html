@@ -1,0 +1,57 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<p><a href="{% url 'orderboek' %}">Orderboek</a></p>
+<div class="row between"><h1>{{ opdracht.naam }}</h1><a class="button" href="{% url 'opdracht_bewerken' opdracht.pk %}">Opdracht bewerken</a></div>
+<p>{{ opdracht.get_status_display }} · {{ opdracht.datum }}{% if opdracht.klant %} · {{ opdracht.klant }}{% endif %}{% if opdracht.leverdatum %} · Leveren op {{ opdracht.leverdatum }}{% endif %}</p>
+{% if opdracht.notities %}{{ opdracht.notities|linebreaks }}{% endif %}
+<div class="split">
+<section class="panel"><h2>Raming en verkoop</h2>
+<dl>
+<dt>Geraamd filament</dt><dd>{% if opdracht.materiaal_gram != None %}{{ opdracht.materiaal_gram }} g{% else %}Onbekend{% endif %}</dd>
+<dt>Inkoopmateriaal</dt><dd>{% include "bedrag.html" with bedrag=opdracht.geraamde_materiaalkosten valuta=opdracht.valuta %}</dd>
+<dt>Machine en overige kosten</dt><dd>{% include "bedrag.html" with bedrag=opdracht.bijkomende_kosten valuta=opdracht.valuta %}</dd>
+<dt>Geraamde kostprijs</dt><dd>{% include "bedrag.html" with bedrag=opdracht.geraamde_kostprijs valuta=opdracht.valuta %}</dd>
+<dt>Adviesprijs ({{ opdracht.opslag|floatformat:"-2" }}% opslag)</dt><dd>{% include "bedrag.html" with bedrag=opdracht.adviesprijs valuta=opdracht.valuta %}</dd>
+<dt>Afgesproken verkoopprijs</dt><dd>{% include "bedrag.html" with bedrag=opdracht.verkoopprijs valuta=opdracht.valuta %}</dd>
+<dt>Geraamde marge</dt><dd>{% include "bedrag.html" with bedrag=marge valuta=opdracht.valuta %}</dd>
+</dl>
+</section>
+<section class="panel"><h2>Geboekt verbruik</h2>
+<dl>
+<dt>Filament</dt><dd>{{ gram }} g</dd>
+<dt>Materiaalkosten</dt><dd>{% include "bedrag.html" with bedrag=materiaal valuta=opdracht.valuta %}</dd>
+<dt>Kostprijs met geboekt materiaal</dt><dd>{% include "bedrag.html" with bedrag=geboekte_kostprijs valuta=opdracht.valuta %}</dd>
+<dt>Marge met geboekt materiaal</dt><dd>{% include "bedrag.html" with bedrag=geboekte_marge valuta=opdracht.valuta %}</dd>
+</dl>
+{% if verbruik and materiaal == None %}<p>De kosten zijn pas compleet als alle boekingen een aankoopprijs en rolgewicht hebben in de valuta van de opdracht.</p>{% endif %}
+<p><a href="{% url 'rollen' %}?opdracht={{ opdracht.pk }}">Verbruik boeken vanaf een rol</a></p>
+
+</section>
+</div>
+<section class="panel">
+<h2>Inkoop voor deze opdracht</h2>
+{% if voorraad %}
+<p>{{ opdracht.filament }} · {{ voorraad.gram }} g bekende voorraad{% if voorraad.onbekend %} · {{ voorraad.onbekend }} met onbekend gewicht{% endif %}</p>
+{% if tekort %}<p>Op basis van het bekende restgewicht kom je {{ tekort }} g tekort voor de volledige raming.</p>{% endif %}
+{% endif %}
+<p><a href="{% url 'aankoop_nieuw' %}?opdracht={{ opdracht.pk }}{% if opdracht.filament_id %}&amp;kleur={{ opdracht.filament_id }}{% endif %}">Filamentinkoop registreren</a></p>
+<ul>{% for aankoop in aankopen %}
+<li><a href="{% url 'aankopen' %}#aankoop-{{ aankoop.pk }}">{{ aankoop.datum }} · {{ aankoop.leverancier }}</a>
+· {% include "bedrag.html" with bedrag=aankoop.totaal valuta=aankoop.valuta %}</li>
+{% empty %}<li>Geen gekoppelde inkopen.</li>{% endfor %}</ul>
+<p class="muted">De kostprijs gebruikt het verbruikte materiaal. De aankoop van een hele rol staat hier apart.</p>
+</section>
+{% if verbruik %}
+<div class="panel table-wrap">
+<table>
+<thead><tr><th>Datum</th><th>Rol en filament</th><th>Verbruik</th><th>Materiaalkosten</th></tr></thead>
+<tbody>{% for boeking in verbruik %}
+<tr><td>{{ boeking.tijdstip|date:"d-m-Y H:i" }}</td>
+<td>{% if boeking.rol_id %}<a href="{% url 'verbruik_boeken' boeking.rol_id %}">Rol {{ boeking.rolnummer }}</a>{% else %}Rol {{ boeking.rolnummer }}{% endif %} · {{ boeking.filamentnaam }}</td>
+<td>{{ boeking.gram }} g</td>
+<td>{% include "bedrag.html" with bedrag=boeking.kosten valuta=boeking.valuta %}</td></tr>
+{% endfor %}</tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

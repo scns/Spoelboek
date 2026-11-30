@@ -2,6 +2,7 @@
 {% block inhoud %}
 <h1>Rollen</h1>
 <form class="panel row filters" method="get">
+{% if opdracht %}<input type="hidden" name="opdracht" value="{{ opdracht }}">{% endif %}
 <label class="search">Zoeken<input name="q" type="search" value="{{ q }}" placeholder="Rolnummer, kleur, merk, materiaal of batch"></label>
 <label>Voorraadstatus<select name="status">
 <option value="">Alle rollen</option>
@@ -22,7 +23,7 @@
 <thead><tr>
 <th scope="col"><label><input id="selecteer-pagina" type="checkbox" hidden><span id="selecteer-label" hidden>Alles op pagina</span></label><noscript>Selectie</noscript></th>
 <th scope="col">Rol</th><th scope="col">Filament</th><th scope="col">Status</th>
-<th scope="col">Restgewicht</th><th scope="col">Batch</th><th scope="col">Label</th>
+<th scope="col">Restgewicht</th><th scope="col">Batch</th><th scope="col">Acties</th>
 </tr></thead>
 <tbody>
 {% for rol in pagina %}
@@ -34,7 +35,7 @@
 <td>{% if rol.op %}Op{% else %}Op voorraad{% endif %}</td>
 <td>{% if rol.restgewicht_gram != None %}{{ rol.restgewicht_gram }} g{% else %}—{% endif %}</td>
 <td>{{ rol.batch|default:"—" }}</td>
-<td><a href="{% url 'rol_label' rol.pk %}" aria-label="Label printen voor rol {{ rolnummer }}">Printen</a></td>
+<td><a href="{% url 'verbruik_boeken' rol.pk %}{% if opdracht %}?opdracht={{ opdracht }}{% endif %}">Verbruik boeken</a><br><a href="{% url 'rol_label' rol.pk %}" aria-label="Label printen voor rol {{ rolnummer }}">Printen</a></td>
 </tr>
 {% endwith %}
 {% endfor %}

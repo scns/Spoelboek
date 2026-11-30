@@ -25,6 +25,7 @@
 <h3>{{ item.kleur }}</h3>
 {% if kleuren %}<div class="row kleurstalen">{% for hex in kleuren %}{% include "kleurvlak.html" with hexkleur=hex only %}{% endfor %}</div>{% endif %}<p class="muted">{{ item.merk }} · {{ item.materiaal }}</p>
 <p><span class="pill">{% if item.voorraad %}{{ item.voorraad }} op voorraad{% elif item.totaal_rollen %}Op{% else %}Geen rollen{% endif %}</span></p>
+<p><small>{% include "restvoorraad.html" %}</small></p>
 <small>{% if proef %}Proefprint {{ proef.code }}{% else %}Zonder proefprint{% endif %}</small></a>
 {% endwith %}{% endfor %}
 </div>{% endif %}{% endblock %}

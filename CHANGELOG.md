@@ -1,5 +1,13 @@
 # Versielogboek van Spoelboek
 
+## v0.0.14
+
+- Verbruik per rol boeken, restgewicht bijwerken en bekende voorraad per kleur tonen.
+- QR-code op rollabels om direct verbruik te boeken.
+- Orderboek met opdrachtstatus, verbruik van meerdere rollen, inkoopregistratie, kostenraming en verkoopmarge.
+- STL-calculator voor een materiaalraming op basis van volume.
+- Windows-startscript met controle op openstaande databasemigraties.
+
 ## v0.0.13
 
 - Dupliceer een aankoop om de leverancier, aankoopregels, prijzen, verzending en korting over te nemen in een nieuw formulier.

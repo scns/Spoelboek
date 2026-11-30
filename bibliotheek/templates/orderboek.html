@@ -1,0 +1,27 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<div class="row between"><h1>Orderboek</h1><div class="actions">
+<a class="button secondary" href="{% url 'stl_calculator' %}">STL-calculator</a>
+<a class="button" href="{% url 'opdracht_nieuw' %}">Opdracht toevoegen</a>
+</div></div>
+<form class="panel row filters">
+<label>Status<select name="status"><option value="">Alle statussen</option>
+{% for code, label in statussen %}<option value="{{ code }}" {% if code == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+</select></label><button>Toepassen</button>
+</form>
+{% if opdrachten %}
+<div class="panel table-wrap">
+<table>
+<thead><tr><th>Opdracht</th><th>Klant</th><th>Status</th><th>Leverdatum</th><th>Verkoopprijs</th></tr></thead>
+<tbody>{% for opdracht in opdrachten %}
+<tr>
+<td><a href="{% url 'opdracht_detail' opdracht.pk %}">{{ opdracht.naam }}</a></td>
+<td>{{ opdracht.klant|default:"—" }}</td><td>{{ opdracht.get_status_display }}</td>
+<td>{{ opdracht.leverdatum|date:"d-m-Y"|default:"—" }}</td>
+<td>{% include "bedrag.html" with bedrag=opdracht.verkoopprijs valuta=opdracht.valuta %}</td>
+</tr>
+{% endfor %}</tbody>
+</table>
+</div>
+{% else %}<p>Geen opdrachten gevonden.</p>{% endif %}
+{% endblock %}

@@ -44,6 +44,7 @@ class Leverancier(models.Model):
 
 
 class Aankoop(models.Model):
+    opdracht = models.ForeignKey("Opdracht", on_delete=models.SET_NULL, null=True, blank=True, related_name="aankopen")
     leverancier = models.ForeignKey(Leverancier, on_delete=models.PROTECT)
     datum = models.DateField()
     bestelnummer = models.CharField(max_length=100, blank=True)
@@ -133,3 +134,85 @@ class Logboekregel(models.Model):
 
     class Meta:
         ordering = ["-tijdstip", "-pk"]
+
+
+class Opdracht(models.Model):
+    class Status(models.TextChoices):
+        OFFERTE = "offerte", "Offerte"
+        GEPLAND = "gepland", "Gepland"
+        BEZIG = "bezig", "In uitvoering"
+        GEREED = "gereed", "Gereed"
+        GELEVERD = "geleverd", "Geleverd"
+        GEANNULEERD = "geannuleerd", "Geannuleerd"
+
+    naam = models.CharField(max_length=160)
+    klant = models.CharField(max_length=160, blank=True)
+    datum = models.DateField()
+    leverdatum = models.DateField(null=True, blank=True)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.OFFERTE)
+    valuta = models.CharField(max_length=3, default="EUR", validators=[RegexValidator(r"^[A-Z]{3}$")])
+    filament = models.ForeignKey(Filament, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="gepland filament")
+    materiaal_gram = models.PositiveIntegerField("geraamd filament (g)", null=True, blank=True)
+    prijs_per_kg = models.DecimalField("inkoopprijs per kg", max_digits=9, decimal_places=2,
+                                     null=True, blank=True, validators=[MinValueValidator(0)])
+    printuren = models.DecimalField(max_digits=7, decimal_places=2, default=0, validators=[MinValueValidator(0)])
+    machine_uurtarief = models.DecimalField(max_digits=9, decimal_places=2, default=0, validators=[MinValueValidator(0)])
+    overige_kosten = models.DecimalField(max_digits=9, decimal_places=2, default=0, validators=[MinValueValidator(0)])
+    opslag = models.DecimalField("opslag op kostprijs (%)", max_digits=7, decimal_places=2,
+                                 default=0, validators=[MinValueValidator(0)])
+    verkoopprijs = models.DecimalField(max_digits=9, decimal_places=2, null=True, blank=True,
+                                      validators=[MinValueValidator(0)])
+    notities = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-datum", "-pk"]
+
+    def __str__(self):
+        return self.naam
+
+    @property
+    def geraamde_materiaalkosten(self):
+        if self.materiaal_gram == 0:
+            return Decimal("0.00")
+        if self.materiaal_gram is None or self.prijs_per_kg is None:
+            return None
+        return (self.materiaal_gram * self.prijs_per_kg / 1000).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+    @property
+    def bijkomende_kosten(self):
+        return Decimal(self.printuren * self.machine_uurtarief + self.overige_kosten).quantize(
+            Decimal("0.01"), rounding=ROUND_HALF_UP,
+        )
+
+    @property
+    def geraamde_kostprijs(self):
+        materiaal = self.geraamde_materiaalkosten
+        return materiaal + self.bijkomende_kosten if materiaal is not None else None
+
+    @property
+    def adviesprijs(self):
+        kosten = self.geraamde_kostprijs
+        if kosten is not None:
+            return (kosten * (1 + self.opslag / 100)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        return None
+
+
+class Verbruik(models.Model):
+    tijdstip = models.DateTimeField(auto_now_add=True)
+    rol = models.ForeignKey(Rol, on_delete=models.SET_NULL, null=True, related_name="verbruik")
+    rolnummer = models.PositiveBigIntegerField()
+    filamentnaam = models.CharField(max_length=260)
+    opdracht = models.ForeignKey(Opdracht, on_delete=models.PROTECT, null=True, blank=True, related_name="verbruik")
+    projectnaam = models.CharField(max_length=160, blank=True)
+    gram = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+    restgewicht_voor = models.PositiveIntegerField(null=True)
+    restgewicht_na = models.PositiveIntegerField(null=True)
+    kosten = models.DecimalField(max_digits=20, decimal_places=2, null=True)
+    valuta = models.CharField(max_length=3, blank=True)
+    boekingscode = models.UUIDField(unique=True, editable=False)
+
+    class Meta:
+        ordering = ["-tijdstip", "-pk"]
+
+    def __str__(self):
+        return f"{self.gram} g · Rol {self.rolnummer}"
