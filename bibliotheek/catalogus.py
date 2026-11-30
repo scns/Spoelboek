@@ -6,8 +6,10 @@ from django.conf import settings
 URL = "https://donkie.github.io/SpoolmanDB/filaments.json"
 
 
-def laden(ververs=False):
+def laden(ververs=False, alleen_cache=False):
     cache = settings.DATA / "catalogus.json"
+    if alleen_cache:
+        return json.loads(cache.read_bytes())
     if not cache.exists() or ververs:
         with urlopen(URL, timeout=8) as response:
             inhoud = response.read(20_000_001)

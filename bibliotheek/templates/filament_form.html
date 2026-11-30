@@ -1,0 +1,16 @@
+{% extends "formulier.html" %}
+{% block boven_formulier %}
+{% if not kleur %}
+<p><a class="button secondary" href="{% url 'catalogus' %}">Zoeken in SpoolmanDB</a></p>
+{% endif %}
+{% if importfout %}<p role="status">{{ importfout }}</p>{% endif %}
+{% if importeren %}<p>Controleer de gegevens uit SpoolmanDB en vul ze waar nodig aan.</p>{% endif %}
+{% if form.suggesties %}<p class="muted">Kies uit eerdere invoer of typ een nieuwe waarde.</p>{% endif %}
+{% endblock %}
+{% block formulier_suggesties %}
+{% for lijst_id, opties in form.suggesties.items %}
+<datalist id="{{ lijst_id }}">
+{% for optie in opties %}<option value="{{ optie }}"></option>{% endfor %}
+</datalist>
+{% endfor %}
+{% endblock %}

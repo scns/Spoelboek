@@ -54,12 +54,15 @@ def detail(request, pk):
 def filament_form(request, pk=None):
     kleur = get_object_or_404(Filament, pk=pk) if pk else None
     initial = {}
-    if request.GET.get("import") and not pk and request.method == "GET":
+    import_id = request.GET.get("import") if pk is None else None
+    importfout = ""
+    if import_id and request.method == "GET":
         try:
-            record = next(r for r in bron.laden() if r.get("id") == request.GET["import"])
+            record = next(r for r in bron.laden() if r.get("id") == import_id)
         except (ValueError, OSError, StopIteration):
-            raise Http404("Catalogusitem niet beschikbaar.")
-        initial = bron.velden(record)
+            importfout = "Dit catalogusitem is niet beschikbaar. Zoek opnieuw of vul de velden handmatig in."
+        else:
+            initial = bron.velden(record)
     form = FilamentForm(request.POST or None, instance=kleur, initial=initial)
     if form.is_valid():
         gegevens = form.cleaned_data
@@ -69,8 +72,11 @@ def filament_form(request, pk=None):
             if bestaand:
                 return redirect("detail", bestaand.pk)
         return redirect("detail", form.save().pk)
-    return render(request, "formulier.html", {"form": form, "title": "Kleur bewerken" if pk else "Filament toevoegen",
-                                              "label": "Kleur opslaan", "importeren": bool(initial)})
+    return render(request, "filament_form.html", {
+        "form": form, "title": "Kleur bewerken" if pk else "Filament toevoegen",
+        "label": "Kleur opslaan", "kleur": kleur, "importfout": importfout,
+        "importeren": bool(import_id and not importfout),
+    })
 
 
 @login_required
@@ -131,24 +137,38 @@ def rol_bewerken(request, pk):
 @login_required
 def catalogus(request):
     q = request.GET.get("q", "").strip()
+    merk = request.GET.get("merk", "").strip()
+    materiaal = request.GET.get("materiaal", "").strip()
+    gezocht = bool(q or merk or materiaal)
     records, fout = [], ""
-    if q or request.method == "POST":
-        try:
-            records = bron.laden(ververs=request.method == "POST")
-        except (OSError, ValueError):
-            fout = "De catalogus kon niet worden opgehaald."
+    try:
+        records = bron.laden(ververs=request.method == "POST")
+    except (OSError, ValueError):
+        fout = "De catalogus kon niet worden opgehaald."
+        if request.method == "POST":
             try:
-                records = bron.laden() if (bron.settings.DATA / "catalogus.json").exists() else []
+                records = bron.laden(alleen_cache=True)
             except (OSError, ValueError):
                 pass
+            else:
+                fout = "Verversen is mislukt. Je zoekt in de eerder opgeslagen catalogus."
+
+    merken = sorted({item["manufacturer"] for item in records if item.get("manufacturer")}, key=str.casefold)
+    materialen = sorted({item["material"] for item in records if item.get("material")}, key=str.casefold)
     termen = q.casefold().split()
     resultaten = []
-    for record in records if q else []:
+    for record in records if gezocht else []:
+        if merk and record.get("manufacturer") != merk:
+            continue
+        if materiaal and record.get("material") != materiaal:
+            continue
         tekst = " ".join(str(record.get(v) or "") for v in ("manufacturer", "name", "material", "id")).casefold()
-        if all(term in tekst for term in termen):
+        if record.get("id") and all(term in tekst for term in termen):
             resultaten.append(record)
-    return render(request, "catalogus.html", {"q": q, "resultaten": resultaten[:60],
-                                               "aantal": len(resultaten), "fout": fout})
+    return render(request, "catalogus.html", {
+        "q": q, "merk": merk, "materiaal": materiaal, "merken": merken, "materialen": materialen,
+        "gezocht": gezocht, "resultaten": resultaten[:60], "aantal": len(resultaten), "fout": fout,
+    })
 
 
 @login_required

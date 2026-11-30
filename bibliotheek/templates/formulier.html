@@ -1,7 +1,8 @@
 {% extends "basis.html" %}{% block inhoud %}
 <section class="narrow"><h1>{{ title }}</h1>
 {% if kleur %}<p><a href="{% url 'detail' kleur.pk %}">{{ kleur }}</a></p>{% endif %}
-{% if importeren %}<p>Controleer de gegevens uit SpoolmanDB en vul ze waar nodig aan.</p>{% endif %}
+{% block boven_formulier %}{% endblock %}
 <form method="post" enctype="multipart/form-data" class="panel stack">{% csrf_token %}{{ form.as_div }}
+{% block formulier_suggesties %}{% endblock %}
 <button>{{ label|default:"Opslaan" }}</button></form></section>
 {% endblock %}

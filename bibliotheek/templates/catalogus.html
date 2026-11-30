@@ -1,9 +1,17 @@
 {% extends "basis.html" %}{% block inhoud %}
 <div class="row between"><div><h1>Filament importeren</h1><p>Zoek op merk, materiaal of kleurnaam in SpoolmanDB.</p></div><a class="button secondary" href="{% url 'filament_nieuw' %}">Handmatig toevoegen</a></div>
-<form class="panel row filters"><label class="search">Catalogus doorzoeken<input name="q" type="search" value="{{ q }}" required></label><button>Zoeken</button></form>
+<form class="panel row filters">
+<label class="search">Catalogus doorzoeken<input name="q" type="search" value="{{ q }}" placeholder="Bijvoorbeeld mosgroen"></label>
+<label>Merk<select name="merk"><option value="">Alle merken</option>
+{% for optie in merken %}<option {% if optie == merk %}selected{% endif %}>{{ optie }}</option>{% endfor %}
+</select></label>
+<label>Materiaal<select name="materiaal"><option value="">Alle materialen</option>
+{% for optie in materialen %}<option {% if optie == materiaal %}selected{% endif %}>{{ optie }}</option>{% endfor %}
+</select></label>
+<button>Zoeken</button></form>
 <form method="post">{% csrf_token %}<button class="secondary">Catalogus verversen</button></form>
-{% if fout %}<p role="status">{{ fout }} Je kunt ook handmatig een kleur toevoegen.</p>{% endif %}
-{% if q %}
+{% if fout %}<p role="status">{{ fout }}</p>{% endif %}
+{% if gezocht %}
 <p>{{ aantal }} gevonden{% if aantal > 60 %} · De eerste 60 worden getoond{% endif %}</p>
 {% for item in resultaten %}<article class="panel row between"><div><h3>{{ item.name }}</h3>{{ item.manufacturer }} · {{ item.material }} · {{ item.diameter }} mm{% if item.weight %} · {{ item.weight }} g{% endif %}</div><a class="button secondary" href="{% url 'filament_nieuw' %}?import={{ item.id|urlencode }}">Gegevens overnemen</a></article>{% endfor %}
 {% endif %}{% endblock %}

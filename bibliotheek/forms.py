@@ -5,6 +5,25 @@ from .models import Aankoop, Aankoopregel, Filament, Leverancier, Proefprint, Ro
 
 
 class FilamentForm(forms.ModelForm):
+    suggestievelden = ("merk", "materiaal", "productlijn", "kleur", "diameter")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        keuzes = {veld: {} for veld in self.suggestievelden}
+        waarden = Filament.objects.order_by().values_list(*self.suggestievelden).distinct()
+        for rij in waarden:
+            for veld, waarde in zip(self.suggestievelden, rij):
+                tekst = str(waarde).strip()
+                if tekst:
+                    keuzes[veld].setdefault(tekst.casefold(), tekst)
+
+        self.suggesties = {}
+        for veld, opties in keuzes.items():
+            if opties:
+                lijst_id = f"suggesties-{veld}"
+                self.fields[veld].widget.attrs["list"] = lijst_id
+                self.suggesties[lijst_id] = sorted(opties.values(), key=str.casefold)
+
     class Meta:
         model = Filament
         fields = "__all__"

@@ -48,9 +48,33 @@ Open http://127.0.0.1:8000 en log in met het account dat je hebt aangemaakt.
 Bewaar voor later gebruik dezelfde geheime sleutel in je privé-omgevingsconfiguratie.
 Met een andere sleutel verlopen bestaande sessies.
 
+## Bijwerken
+
+Stop Spoelboek met **Ctrl+C** en maak een kopie van je datamap
+(standaard `data`). Daarin staan de database en de proefprintfoto’s.
+
+- **Geïnstalleerd via Download ZIP:** [download de nieuwste ZIP](https://github.com/scns/Spoelboek/archive/refs/heads/main.zip)
+  en pak die uit in een tijdelijke map. Kopieer de **inhoud** van de uitgepakte
+  map `Spoelboek-main` naar je bestaande Spoelboek-map, waar `manage.py` staat.
+  Laat Windows de bestaande bronbestanden vervangen. Bewaar je datamap,
+  `.venv` en eventuele eigen configuratie.
+- **Geïnstalleerd met Git:** voer `git pull --ff-only` uit in je bestaande projectmap.
+
+Ga daarna in Windows Opdrachtprompt naar dezelfde projectmap en voer uit.
+
+```bat
+.venv\Scripts\activate.bat
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver 127.0.0.1:8000
+```
+
+Stel in een nieuw venster eerst `FILAMENT_SECRET_KEY` in zoals hierboven.
+Je bestaande gebruikersaccount blijft in de database staan.
+
 ## Gebruik
 
-- Voeg een leverancier en een kleur toe. Je kunt de kleur ook zoeken in de SpoolmanDB-catalogus.
+- Voeg een leverancier en een kleur toe. Bij **Filament toevoegen** kun je eerdere waarden kiezen of nieuwe invoeren. Via **Zoeken in SpoolmanDB** kun je filteren op merk en materiaal, een variant kiezen en de specificaties controleren voordat je opslaat.
 - Leg een aankoop vast met één of meer regels. De app maakt per gekochte rol een voorraadrecord aan.
 - Voeg op de kleurpagina een proefprint toe. Schrijf dezelfde code op de fysieke print om die via het zoekveld terug te vinden.
 - Open een rol op de kleurpagina om de batch, het restgewicht of de status bij te werken.
