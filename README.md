@@ -4,7 +4,35 @@ Privé-webapp voor filamentkleuren, rollen, proefprints, aankopen en leverancier
 
 ## Lokaal starten
 
-Gebruik Python 3.11 of nieuwer. Voer vanuit deze map uit in Bash of Zsh.
+Gebruik Python 3.11 of nieuwer. Voer de commando’s uit vanuit de map met `manage.py`.
+
+### Windows Opdrachtprompt (cmd.exe)
+
+```bat
+py -m venv .venv
+.venv\Scripts\activate.bat
+python -m pip install -r requirements.txt
+for /f %i in ('python -c "import secrets; print(secrets.token_urlsafe(48))"') do set "FILAMENT_SECRET_KEY=%i"
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver 127.0.0.1:8000
+```
+
+Gebruik `%%i` op beide plekken als je de `for`-regel in een batchbestand zet.
+Als `py` ontbreekt maar `python` werkt, gebruik dan `python -m venv .venv`.
+
+### Windows PowerShell
+
+```powershell
+py -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+$env:FILAMENT_SECRET_KEY = (.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(48))")
+.venv\Scripts\python.exe manage.py migrate
+.venv\Scripts\python.exe manage.py createsuperuser
+.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
+```
+
+### macOS en Linux (Bash of Zsh)
 
 ```sh
 python3 -m venv .venv
