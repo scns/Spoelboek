@@ -1,0 +1,79 @@
+from datetime import date
+from django import forms
+from django.forms import inlineformset_factory
+from .models import Aankoop, Aankoopregel, Filament, Leverancier, Proefprint, Rol
+
+
+class FilamentForm(forms.ModelForm):
+    class Meta:
+        model = Filament
+        fields = "__all__"
+
+
+class LeverancierForm(forms.ModelForm):
+    class Meta:
+        model = Leverancier
+        fields = "__all__"
+
+
+class RolForm(forms.ModelForm):
+    class Meta:
+        model = Rol
+        fields = ["op", "batch", "restgewicht_gram"]
+
+
+class ProefprintForm(forms.ModelForm):
+    afbeelding = forms.ImageField(required=False, help_text="JPEG, PNG of WebP, maximaal 10 MB.")
+
+    def clean_code(self):
+        return self.cleaned_data["code"].upper()
+
+    def clean_afbeelding(self):
+        upload = self.cleaned_data["afbeelding"]
+        if upload and (upload.size > 10_000_000 or upload.image.format not in {"JPEG", "PNG", "WEBP"}):
+            raise forms.ValidationError("Kies een JPEG-, PNG- of WebP-bestand van maximaal 10 MB.")
+        return upload
+
+    class Meta:
+        model = Proefprint
+        fields = ["code", "bewaarplek", "datum", "printer", "instellingen", "notities"]
+        widgets = {"datum": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
+
+
+class AankoopForm(forms.ModelForm):
+    nieuwe_leverancier = forms.CharField(max_length=120, required=False)
+    webshop = forms.URLField(required=False, label="Webshop nieuwe leverancier")
+    datum = forms.DateField(initial=date.today, widget=forms.DateInput(attrs={"type": "date"}))
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["leverancier"].required = False
+
+    def clean(self):
+        gegevens = super().clean()
+        leverancier = gegevens.get("leverancier")
+        nieuw = gegevens.get("nieuwe_leverancier")
+        if bool(leverancier) == bool(nieuw):
+            self.add_error("leverancier", "Kies een leverancier of vul de naam van een nieuwe leverancier in.")
+        if gegevens.get("webshop") and not nieuw:
+            self.add_error("webshop", "Vul ook de naam van de nieuwe leverancier in.")
+        return gegevens
+
+    class Meta:
+        model = Aankoop
+        fields = ["leverancier", "nieuwe_leverancier", "webshop", "datum",
+                  "bestelnummer", "valuta", "verzending", "korting", "factuurlink"]
+
+
+class AankoopregelForm(forms.ModelForm):
+    aantal = forms.IntegerField(min_value=1, max_value=200)
+
+    class Meta:
+        model = Aankoopregel
+        fields = ["filament", "aantal", "gewicht_gram", "prijs_per_rol"]
+
+
+Regels = inlineformset_factory(
+    Aankoop, Aankoopregel, form=AankoopregelForm, extra=0, min_num=1,
+    validate_min=True, max_num=25, validate_max=True, can_delete=True,
+)

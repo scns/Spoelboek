@@ -1,0 +1,24 @@
+{% extends "basis.html" %}{% block inhoud %}
+<h1>Aankoop toevoegen</h1>
+<p><a href="{% url 'filament_nieuw' %}">Nieuwe kleur toevoegen</a></p>
+<form method="post" class="panel">
+{% csrf_token %}<div class="stack narrow">{{ form.as_div }}</div>
+<fieldset><legend>Gekochte rollen</legend>{{ regels.management_form }}{{ regels.non_form_errors }}
+<div id="regels">{% for regel in regels %}{% include "aankoop_regel.html" %}{% endfor %}</div>
+<template id="lege-regel">{% include "aankoop_regel.html" with regel=regels.empty_form %}</template>
+<button type="button" class="secondary" id="regel-toevoegen">Aankoopregel toevoegen</button>
+</fieldset><p></p><button>Aankoop opslaan</button></form>
+<script>
+const lijst = document.getElementById('regels');
+const teller = document.getElementById('id_regels-TOTAL_FORMS');
+const leeg = document.getElementById('lege-regel');
+const toevoegen = document.getElementById('regel-toevoegen');
+toevoegen.addEventListener('click', () => {
+  if (Number(teller.value) >= 25) return;
+  lijst.insertAdjacentHTML('beforeend', leeg.innerHTML.replaceAll('__prefix__', teller.value));
+  teller.value = Number(teller.value) + 1;
+  toevoegen.disabled = Number(teller.value) >= 25;
+  lijst.lastElementChild.querySelector('select').focus();
+});
+</script>
+{% endblock %}

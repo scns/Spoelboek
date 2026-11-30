@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titel %}Spoelboek{% endblock %}</title>
+<style>
+:root{color-scheme:light;--ink:#192e28;--muted:#566760;--line:#d7e1d9;--paper:#f3f7f3;--accent:#184a39}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}a{color:var(--accent);text-underline-offset:3px}header{background:#142e25;color:#fff}header a{color:#fff;text-decoration:none}header a:hover{text-decoration:underline}.bar,main{max-width:1120px;margin:auto;padding:1.15rem clamp(1rem,4vw,2rem)}.bar,nav,.row,.actions{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}.bar,.between{justify-content:space-between}.brand{font-size:1.2rem;font-weight:750}nav{gap:1rem}main{padding-block:2rem 4rem}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(2rem,5vw,3.4rem);letter-spacing:-.055em;line-height:1.06;margin-bottom:.8rem}h2{font-size:1.35rem;margin-bottom:.65rem}h3{font-size:1.08rem;margin-bottom:.4rem}.muted,small,.helptext{color:var(--muted)}small,.helptext{font-size:.88rem}.panel,.tile,.order{background:#fff;border:1px solid var(--line);border-radius:13px;padding:1.15rem}.panel,.order{margin-block:1rem}.narrow{max-width:650px}.button,button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:.52rem .9rem;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:#fff;font:inherit;font-weight:650;text-decoration:none;cursor:pointer}.secondary{background:#fff;color:var(--accent)}header button{border-color:#b6c8bf;background:transparent}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,225px),1fr));gap:1rem}.tile{display:block;text-decoration:none;color:inherit;padding:.75rem}.tile:hover{border-color:var(--accent)}.tile p{margin:.25rem 0}.swatch{background:#dde7df;border-radius:8px;height:115px;margin-bottom:.7rem;width:100%;object-fit:cover;display:block}.pill{display:inline-block;background:#e7f1e9;border-radius:20px;padding:.12rem .55rem;font-size:.85rem}.filters{margin-block:1rem}.filters label{min-width:9rem}.filters .search{flex:1}.stack label,.filters label{display:block;font-weight:600}
+input:not([type=checkbox]),select,textarea{border:1px solid #a7bbb0;border-radius:7px;padding:.55rem .64rem;background:#fff;color:var(--ink);display:block;width:100%;min-height:41px;font:inherit}textarea{min-height:80px;resize:vertical}.stack>div{margin-bottom:.9rem}.errorlist{color:#a01c14}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}td,th{border-bottom:1px solid var(--line);padding:.55rem .65rem;vertical-align:top}.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1rem}.preview{max-width:100%;max-height:230px;border-radius:8px}.line{padding:.8rem;border:1px solid var(--line);border-radius:8px;margin-bottom:.8rem}.line .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:.6rem}.line label{display:block}dl{display:grid;grid-template-columns:max-content 1fr;gap:.4rem 1rem}dt{font-weight:650}dd{margin:0}fieldset{min-inline-size:0;border:0;padding:0}legend{font-weight:700;margin-bottom:.5rem}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="bar"><a class="brand" href="{% url 'collectie' %}">Spoelboek</a>
+{% if user.is_authenticated %}
+<nav aria-label="Hoofdnavigatie">
+<a href="{% url 'collectie' %}">Mijn kleuren</a><a href="{% url 'aankopen' %}">Aankopen</a><a href="{% url 'leveranciers' %}">Leveranciers</a>
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Uitloggen</button></form>
+</nav>
+{% endif %}</div></header>
+<main>{% block inhoud %}{% endblock %}</main>
+</body></html>

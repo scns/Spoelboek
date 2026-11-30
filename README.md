@@ -1,0 +1,47 @@
+# Spoelboek
+
+Privé-webapp voor filamentkleuren, rollen, proefprints, aankopen en leveranciers.
+
+## Lokaal starten
+
+Gebruik Python 3.11 of nieuwer. Voer vanuit deze map uit in Bash of Zsh.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+export FILAMENT_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver 127.0.0.1:8000
+```
+
+Open http://127.0.0.1:8000 en log in met het account dat je hebt aangemaakt.
+Bewaar voor later gebruik dezelfde geheime sleutel in je privé-omgevingsconfiguratie.
+Met een andere sleutel verlopen bestaande sessies.
+
+## Gebruik
+
+- Voeg een leverancier en een kleur toe. Je kunt de kleur ook zoeken in de SpoolmanDB-catalogus.
+- Leg een aankoop vast met één of meer regels. De app maakt per gekochte rol een voorraadrecord aan.
+- Voeg op de kleurpagina een proefprint toe. Schrijf dezelfde code op de fysieke print om die via het zoekveld terug te vinden.
+- Open een rol op de kleurpagina om de batch, het restgewicht of de status bij te werken.
+
+## Opslag en back-up
+
+De SQLite-database bevat de gegevens én de proefprintfoto’s. Maak een consistente
+kopie met de back-upfunctie van SQLite, of stop de app voordat je
+`data/filament.sqlite3` kopieert. Herstel door de database terug te plaatsen
+terwijl de app uit staat. Met `FILAMENT_DATA` kun je een andere datamap instellen.
+De cataloguscache wordt apart bewaard en is opnieuw op te halen.
+
+Gebruik voor hosting een WSGI-server met `bibliotheek.wsgi:application`, een
+persistente datamap, een vaste geheime sleutel en HTTPS. Stel `FILAMENT_HOSTS`
+in op de toegestane hostnamen, gescheiden door komma’s, en zet
+`FILAMENT_HTTPS=1` voor beveiligde sessie- en CSRF-cookies.
+De Django-ontwikkelserver is bedoeld voor lokaal gebruik.
+
+## Licentie
+
+Spoelboek is beschikbaar onder de [MIT-licentie](LICENSE).
+De import gebruikt de openbare [SpoolmanDB-catalogus](https://github.com/Donkie/SpoolmanDB).

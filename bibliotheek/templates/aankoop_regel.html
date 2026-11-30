@@ -1,0 +1,6 @@
+<div class="line">
+{% for verborgen in regel.hidden_fields %}{{ verborgen }}{{ verborgen.errors }}{% endfor %}
+{{ regel.non_field_errors }}
+<div class="fields">{% for veld in regel.visible_fields %}{% if veld.name != "DELETE" %}<div>{{ veld.errors }}{{ veld.label_tag }}{{ veld }}</div>{% endif %}{% endfor %}</div>
+<label>{{ regel.DELETE }} Regel overslaan</label>
+</div>

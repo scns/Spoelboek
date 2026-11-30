@@ -1,0 +1,18 @@
+{% extends "basis.html" %}{% block inhoud %}
+<div class="row between"><h1>Mijn kleuren</h1><div class="actions">
+<a class="button secondary" href="{% url 'catalogus' %}">Importeren</a><a class="button" href="{% url 'filament_nieuw' %}">Filament toevoegen</a>
+</div></div>
+<form class="panel row filters">
+<label class="search">Zoeken<input type="search" name="q" value="{{ q }}" placeholder="Kleur, merk of proefprintcode"></label>
+<label>Materiaal<select name="materiaal"><option value="">Alle materialen</option>{% for item in materialen %}<option {% if item == materiaal %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+<label>Status<select name="status"><option value="">Alle kleuren</option><option value="voorraad" {% if status == 'voorraad' %}selected{% endif %}>Op voorraad</option><option value="op" {% if status == 'op' %}selected{% endif %}>Op</option><option value="proefprint" {% if status == 'proefprint' %}selected{% endif %}>Zonder proefprint</option></select></label>
+<button>Filteren</button></form>
+<div class="grid">
+{% for item in kleuren %}{% with proef=item.proefprints.all.0 %}
+<a class="tile" href="{% url 'detail' item.pk %}">
+{% if proef.heeft_foto %}<img class="swatch" src="{% url 'foto' proef.pk %}" alt="" loading="lazy">{% else %}<span class="swatch" style="background-color:{{ item.hexkleur }}"></span>{% endif %}
+<h3>{{ item.kleur }}</h3><p class="muted">{{ item.merk }} · {{ item.materiaal }}</p>
+<p><span class="pill">{% if item.voorraad %}{{ item.voorraad }} op voorraad{% elif item.totaal_rollen %}Op{% else %}Geen rollen{% endif %}</span></p>
+<small>{% if proef %}Proefprint {{ proef.code }}{% else %}Zonder proefprint{% endif %}</small></a>
+{% endwith %}{% empty %}<p>Geen kleuren gevonden. Voeg een filament toe of pas je filters aan.</p>{% endfor %}
+</div>{% endblock %}
