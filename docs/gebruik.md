@@ -1,6 +1,6 @@
 # Spoelboek gebruiken
 
-Deze handleiding beschrijft Spoelboek v0.0.26. De screenshots zijn gemaakt in
+Deze handleiding beschrijft Spoelboek v0.0.27. De screenshots zijn gemaakt in
 v0.0.23 met fictieve gegevens. Zie [install.md](../install.md) voor installatie, bijwerken en back-ups.
 
 - [Beginnen](#beginnen)
@@ -81,6 +81,11 @@ kan meerdere varianten en meerdere rollen per variant bevatten. Een
 In **Rollen** en op de kleurkaart staat waar elke rol ligt. Klik in het overzicht bij de kast op **Bewerken** om de naam, het aantal rijen
 of het aantal plaatsen per rij aan te passen. Maak plekken die vervallen
 eerst leeg.
+
+Open een locatie en kies **Vaknummers opnieuw genereren** om ontbrekende vakken
+aan te maken volgens de opgeslagen indeling. Rollen in geldige vakken behouden
+hun plek. Kies **Locatie verwijderen** om een lege kast of een leeg rek te
+verwijderen.
 
 ### Verbruik boeken
 

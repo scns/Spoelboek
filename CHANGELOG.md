@@ -1,5 +1,9 @@
 # Versielogboek van Spoelboek
 
+## v0.0.27
+
+- Verwijder lege opslaglocaties en genereer vaknummers opnieuw op basis van de opgeslagen indeling.
+
 ## v0.0.26
 
 - Bewerk de naam en indeling van een kast of rek rechtstreeks vanuit het opslagoverzicht.

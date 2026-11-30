@@ -6,6 +6,17 @@
     <h1>{{ locatie }}</h1>
     <a class="button" href="{% url 'opslag_bewerken' locatie.pk %}">Locatie bewerken</a>
 </div>
+<div class="actions">
+    <form method="post" action="{% url 'opslag_hergenereren' locatie.pk %}">
+        {% csrf_token %}
+        <button class="secondary">Vaknummers opnieuw genereren</button>
+    </form>
+    <a href="{% url 'opslag_verwijderen' locatie.pk %}">Locatie verwijderen</a>
+</div>
+{% if request.GET.vakken == "hersteld" %}<p role="status">De vaknummers zijn opnieuw gegenereerd.</p>
+{% elif request.GET.vakken == "actueel" %}<p role="status">Alle vaknummers komen al overeen met de indeling.</p>
+{% elif request.GET.vakken == "bezet" %}<p role="status">Maak de plekken buiten de indeling eerst vrij.</p>
+{% elif request.GET.vakken == "opnieuw" %}<p role="status">De voorraad wordt tegelijk bijgewerkt. Probeer het opnieuw.</p>{% endif %}
 <p class="muted">Rij 1 is bovenaan. Plaatsen tellen van links naar rechts.</p>
 {% regroup plekken by rij as rijen %}
 <div class="panel table-wrap">

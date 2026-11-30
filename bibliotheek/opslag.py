@@ -3,7 +3,8 @@ from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, OperationalError, transaction
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_http_methods
+from django.urls import reverse
+from django.views.decorators.http import require_http_methods, require_POST
 
 from .logboek import momentopname, registreer
 from .models import Opslaglocatie, Opslagplek, Rol
@@ -46,6 +47,62 @@ def detail(request, pk):
     return render(request, "opslag.html", {"locatie": locatie, "plekken": plekken})
 
 
+def herstel_vakken(locatie):
+    buiten = locatie.plekken.filter(
+        Q(rij__lt=1) | Q(plaats__lt=1) | Q(rij__gt=locatie.rijen) | Q(plaats__gt=locatie.plaatsen_per_rij)
+    )
+    if buiten.filter(rol__isnull=False).exists():
+        raise forms.ValidationError("Maak de plekken die komen te vervallen eerst vrij.")
+    verwijderd, _ = buiten.delete()
+    bestaande = set(locatie.plekken.values_list("rij", "plaats"))
+    nieuwe = Opslagplek.objects.bulk_create(
+        Opslagplek(locatie=locatie, rij=rij, plaats=plaats)
+        for rij in range(1, locatie.rijen + 1)
+        for plaats in range(1, locatie.plaatsen_per_rij + 1)
+        if (rij, plaats) not in bestaande
+    )
+    return len(nieuwe), verwijderd
+
+
+@login_required
+@require_POST
+def locatie_hergenereren(request, pk):
+    try:
+        with transaction.atomic():
+            locatie = get_object_or_404(Opslaglocatie.objects.select_for_update(), pk=pk)
+            toegevoegd, verwijderd = herstel_vakken(locatie)
+            if toegevoegd or verwijderd:
+                registreer(request, locatie, "Vakken hersteld", momentopname(locatie))
+        status = "hersteld" if toegevoegd or verwijderd else "actueel"
+    except forms.ValidationError:
+        status = "bezet"
+    except OperationalError as fout:
+        if "locked" not in str(fout).lower():
+            raise
+        status = "opnieuw"
+    return redirect(f"{reverse('opslag_detail', args=[pk])}?vakken={status}")
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def locatie_verwijderen(request, pk):
+    with transaction.atomic():
+        locaties = Opslaglocatie.objects.select_for_update() if request.method == "POST" else Opslaglocatie.objects.all()
+        locatie = get_object_or_404(locaties, pk=pk)
+        bezet = locatie.plekken.filter(rol__isnull=False).exists()
+        if request.method == "POST" and not bezet:
+            registreer(request, locatie, "Verwijderd", momentopname(locatie))
+            locatie.delete()
+            return redirect("opslag")
+    return render(request, "verwijderen.html", {
+        "soort": "opslaglocatie",
+        "naam": locatie.naam,
+        "uitleg": "De locatie en alle lege vakken worden verwijderd.",
+        "blokkade": "Verplaats de rollen of maak de vakken vrij voordat je deze locatie verwijdert." if bezet else "",
+        "annuleren": reverse("opslag_detail", args=[pk]),
+    })
+
+
 @login_required
 @require_http_methods(["GET", "POST"])
 def locatie_form(request, pk=None):
@@ -57,17 +114,7 @@ def locatie_form(request, pk=None):
                 bestaand = get_object_or_404(Opslaglocatie.objects.select_for_update(), pk=pk) if pk is not None else None
                 voor = momentopname(bestaand) if bestaand else None
                 locatie = form.save()
-                buiten = locatie.plekken.filter(Q(rij__gt=locatie.rijen) | Q(plaats__gt=locatie.plaatsen_per_rij))
-                if buiten.filter(rol__isnull=False).exists():
-                    raise forms.ValidationError("Maak de plekken die komen te vervallen eerst vrij.")
-                buiten.delete()
-                bestaand = set(locatie.plekken.values_list("rij", "plaats"))
-                Opslagplek.objects.bulk_create(
-                    Opslagplek(locatie=locatie, rij=rij, plaats=plaats)
-                    for rij in range(1, locatie.rijen + 1)
-                    for plaats in range(1, locatie.plaatsen_per_rij + 1)
-                    if (rij, plaats) not in bestaand
-                )
+                herstel_vakken(locatie)
                 registreer(request, locatie, "Bewerkt" if pk is not None else "Toegevoegd", voor)
             return redirect("opslag_detail", locatie.pk)
         except forms.ValidationError as fout:
