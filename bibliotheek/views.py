@@ -1,3 +1,4 @@
+from colorsys import rgb_to_hls
 from io import BytesIO
 from PIL import Image, ImageOps
 from django.contrib.auth.decorators import login_required
@@ -19,6 +20,19 @@ def _proefprints():
     )
 
 
+def _tintvolgorde(filament):
+    eerste = filament.hexkleur.partition(",")[0].strip()
+    hexkleur = bron.geldige_hexkleur(eerste)
+    if not hexkleur:
+        return (2, 0, 0)
+
+    rood, groen, blauw = (int(hexkleur[index:index + 2], 16) / 255 for index in (1, 3, 5))
+    tint, lichtheid, verzadiging = rgb_to_hls(rood, groen, blauw)
+    if verzadiging == 0:
+        return (1, 0, lichtheid)
+    return (0, (tint + 1 / 24) % 1, lichtheid)
+
+
 @login_required
 def collectie(request):
     kleuren = Filament.objects.annotate(
@@ -28,6 +42,7 @@ def collectie(request):
     q = request.GET.get("q", "").strip()
     status = request.GET.get("status", "")
     materiaal = request.GET.get("materiaal", "")
+    sortering = "tint" if request.GET.get("sortering") == "tint" else "naam"
     if q:
         kleuren = kleuren.filter(Q(kleur__icontains=q) | Q(merk__icontains=q) |
                                  Q(productlijn__icontains=q) | Q(proefprints__code__icontains=q)).distinct()
@@ -40,8 +55,10 @@ def collectie(request):
     elif status == "proefprint":
         kleuren = kleuren.filter(proefprints__isnull=True)
     kleuren = kleuren.prefetch_related(Prefetch("proefprints", queryset=_proefprints()))
+    if sortering == "tint":
+        kleuren = sorted(kleuren, key=_tintvolgorde)
     return render(request, "collectie.html", {
-        "kleuren": kleuren, "q": q, "status": status, "materiaal": materiaal,
+        "kleuren": kleuren, "q": q, "status": status, "materiaal": materiaal, "sortering": sortering,
         "materialen": Filament.objects.order_by("materiaal").values_list("materiaal", flat=True).distinct(),
     })
 
