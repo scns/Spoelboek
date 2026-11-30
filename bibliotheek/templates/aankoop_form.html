@@ -1,5 +1,6 @@
 {% extends "basis.html" %}{% block inhoud %}
-<h1>Aankoop toevoegen</h1>
+<h1>{% if bewerken %}Aankoop bewerken{% else %}Aankoop toevoegen{% endif %}</h1>
+{% if bewerken %}<p>Bij een lager aantal of een verwijderde aankoopregel blijven overtollige rollen als losse rollen in je collectie.</p>{% endif %}
 <p><a href="{% url 'filament_nieuw' %}">Nieuwe kleur toevoegen</a></p>
 <form method="post" class="panel">
 {% csrf_token %}<div class="stack narrow">{{ form.as_div }}</div>
@@ -7,17 +8,23 @@
 <div id="regels">{% for regel in regels %}{% include "aankoop_regel.html" %}{% endfor %}</div>
 <template id="lege-regel">{% include "aankoop_regel.html" with regel=regels.empty_form %}</template>
 <button type="button" class="secondary" id="regel-toevoegen">Aankoopregel toevoegen</button>
-</fieldset><p></p><button>Aankoop opslaan</button></form>
+</fieldset><p></p><div class="actions"><button>Aankoop opslaan</button><a href="{% url 'aankopen' %}{% if bewerken %}#aankoop-{{ form.instance.pk }}{% endif %}">Annuleren</a></div></form>
 <script>
 const lijst = document.getElementById('regels');
 const teller = document.getElementById('id_regels-TOTAL_FORMS');
 const leeg = document.getElementById('lege-regel');
 const toevoegen = document.getElementById('regel-toevoegen');
+const maximum = Number(document.getElementById('id_regels-MAX_NUM_FORMS').value);
+function werkKnopBij() {
+  const overgeslagen = lijst.querySelectorAll('input[name$="-DELETE"]:checked').length;
+  toevoegen.disabled = Number(teller.value) - overgeslagen >= maximum;
+}
+lijst.addEventListener('change', werkKnopBij);
+werkKnopBij();
 toevoegen.addEventListener('click', () => {
-  if (Number(teller.value) >= 25) return;
   lijst.insertAdjacentHTML('beforeend', leeg.innerHTML.replaceAll('__prefix__', teller.value));
   teller.value = Number(teller.value) + 1;
-  toevoegen.disabled = Number(teller.value) >= 25;
+  werkKnopBij();
   lijst.lastElementChild.querySelector('select').focus();
 });
 </script>

@@ -90,6 +90,7 @@ Bij import neemt Spoelboek de beschikbare kleuren over uit SpoolmanDB.
 - Voeg een leverancier en een kleur toe. Bij **Filament toevoegen** kun je eerdere waarden kiezen of nieuwe invoeren. Via **Zoeken in SpoolmanDB** kun je filteren op merk en materiaal, een variant kiezen en de specificaties controleren voordat je opslaat.
 - Leg een aankoop vast met één of meer regels. De app maakt per gekochte rol een voorraadrecord aan.
 - Voeg op de kleurpagina een proefprint toe. Schrijf dezelfde code op de fysieke print om die via het zoekveld terug te vinden.
+- Kies **Aankoop bewerken** in het aankoopoverzicht om de bestelgegevens of aankoopregels te corrigeren. Bij een lager aantal of verwijderde regel blijven de overtollige rollen beschikbaar als losse rollen.
 - Open een rol op de kleurpagina om de batch, het restgewicht of de status bij te werken.
 
 ### Records verwijderen

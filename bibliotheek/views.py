@@ -191,26 +191,52 @@ def aankopen(request):
                   "kleuren": Filament.objects.all(), "leverancier": leverancier, "kleur_id": kleur, "jaar": periode})
 
 
+def _bewaar_aankoopregels(regels, vorige_aantallen):
+    gewijzigde_regels = regels.save(commit=False)
+    for regel in regels.deleted_objects:
+        Rol.objects.filter(aankoopregel=regel).update(aankoopregel=None)
+        regel.delete()
+
+    for regel in gewijzigde_regels:
+        vorig_aantal = vorige_aantallen.get(regel.pk, 0)
+        regel.save()
+        rollen = Rol.objects.filter(aankoopregel=regel)
+        if regel.aantal < vorig_aantal:
+            behouden = rollen.order_by("pk").values_list("pk", flat=True)[:regel.aantal]
+            rollen.exclude(pk__in=list(behouden)).update(aankoopregel=None)
+        rollen.exclude(filament=regel.filament).update(filament=regel.filament)
+        Rol.objects.bulk_create([
+            Rol(filament=regel.filament, aankoopregel=regel)
+            for _ in range(regel.aantal - vorig_aantal)
+        ])
+
+
 @login_required
-def aankoop_nieuw(request):
-    form = AankoopForm(request.POST or None, initial={"leverancier": request.GET.get("leverancier")})
-    regels = Regels(request.POST or None, initial=[{"filament": request.GET.get("kleur")}])
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def aankoop_form(request, pk=None):
+    aankoop = get_object_or_404(Aankoop.objects.select_for_update(), pk=pk) if pk else None
+    data = request.POST if request.method == "POST" else None
+    form = AankoopForm(
+        data, instance=aankoop,
+        initial=None if aankoop else {"leverancier": request.GET.get("leverancier")},
+    )
+    regels = Regels(
+        data, instance=form.instance,
+        initial=None if aankoop else [{"filament": request.GET.get("kleur")}],
+    )
+    vorige_aantallen = dict(aankoop.regels.values_list("pk", "aantal")) if aankoop and data is not None else {}
     if form.is_valid() and regels.is_valid():
-        with transaction.atomic():
-            aankoop = form.save(commit=False)
-            naam = form.cleaned_data["nieuwe_leverancier"]
-            if naam:
-                aankoop.leverancier, _ = Leverancier.objects.get_or_create(
-                    naam=naam, defaults={"webshop": form.cleaned_data["webshop"]},
-                )
-            aankoop.save()
-            regels.instance = aankoop
-            for regel in regels.save():
-                Rol.objects.bulk_create([
-                    Rol(filament=regel.filament, aankoopregel=regel) for _ in range(regel.aantal)
-                ])
-        return redirect("aankopen")
-    return render(request, "aankoop_form.html", {"form": form, "regels": regels})
+        aankoop = form.save(commit=False)
+        naam = form.cleaned_data["nieuwe_leverancier"]
+        if naam:
+            aankoop.leverancier, _ = Leverancier.objects.get_or_create(
+                naam=naam, defaults={"webshop": form.cleaned_data["webshop"]},
+            )
+        aankoop.save()
+        _bewaar_aankoopregels(regels, vorige_aantallen)
+        return redirect(f"{reverse('aankopen')}#aankoop-{aankoop.pk}")
+    return render(request, "aankoop_form.html", {"form": form, "regels": regels, "bewerken": bool(pk)})
 
 
 @login_required

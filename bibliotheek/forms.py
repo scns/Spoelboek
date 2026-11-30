@@ -1,6 +1,6 @@
 from datetime import date
 from django import forms
-from django.forms import inlineformset_factory
+from django.forms import BaseInlineFormSet, inlineformset_factory
 from .models import Aankoop, Aankoopregel, Filament, Leverancier, Proefprint, Rol
 
 
@@ -73,7 +73,7 @@ class ProefprintForm(forms.ModelForm):
 class AankoopForm(forms.ModelForm):
     nieuwe_leverancier = forms.CharField(max_length=120, required=False)
     webshop = forms.URLField(required=False, label="Webshop nieuwe leverancier")
-    datum = forms.DateField(initial=date.today, widget=forms.DateInput(attrs={"type": "date"}))
+    datum = forms.DateField(initial=date.today, widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -103,7 +103,17 @@ class AankoopregelForm(forms.ModelForm):
         fields = ["filament", "aantal", "gewicht_gram", "prijs_per_rol"]
 
 
+class AankoopregelsFormSet(BaseInlineFormSet):
+    def clean(self):
+        super().clean()
+        if self.instance.pk:
+            bestaande_ids = set(self.get_queryset().values_list("pk", flat=True))
+            ingediende_ids = [formulier.instance.pk for formulier in self.initial_forms]
+            if len(ingediende_ids) != len(bestaande_ids) or set(ingediende_ids) != bestaande_ids:
+                raise forms.ValidationError("De aankoopregels zijn gewijzigd. Open het bewerkingsscherm opnieuw.")
+
+
 Regels = inlineformset_factory(
-    Aankoop, Aankoopregel, form=AankoopregelForm, extra=0, min_num=1,
+    Aankoop, Aankoopregel, form=AankoopregelForm, formset=AankoopregelsFormSet, extra=0, min_num=1,
     validate_min=True, max_num=25, validate_max=True, can_delete=True,
 )
