@@ -11,7 +11,8 @@
 {% for item in kleuren %}{% with proef=item.proefprints.all.0 %}
 <a class="tile" href="{% url 'detail' item.pk %}">
 {% if proef.heeft_foto %}<img class="swatch" src="{% url 'foto' proef.pk %}" alt="" loading="lazy">{% else %}<span class="swatch" style="background-color:{{ item.hexkleur }}"></span>{% endif %}
-<h3>{{ item.kleur }}</h3><p class="muted">{{ item.merk }} · {{ item.materiaal }}</p>
+<h3>{{ item.kleur }}</h3>
+{% if item.hexkleur %}{% include "kleurvlak.html" with hexkleur=item.hexkleur only %}{% endif %}<p class="muted">{{ item.merk }} · {{ item.materiaal }}</p>
 <p><span class="pill">{% if item.voorraad %}{{ item.voorraad }} op voorraad{% elif item.totaal_rollen %}Op{% else %}Geen rollen{% endif %}</span></p>
 <small>{% if proef %}Proefprint {{ proef.code }}{% else %}Zonder proefprint{% endif %}</small></a>
 {% endwith %}{% empty %}<p>Geen kleuren gevonden. Voeg een filament toe of pas je filters aan.</p>{% endfor %}

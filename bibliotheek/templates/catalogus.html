@@ -21,7 +21,7 @@
 {% if item.kleurstalen %}
 <div class="row">
 {% for kleur in item.kleurstalen %}
-<span><span class="catalogus-kleurvlak" style="background-color:{{ kleur }}" aria-hidden="true"></span> <small>{{ kleur }}</small></span>
+{% include "kleurvlak.html" with hexkleur=kleur only %}
 {% endfor %}
 </div>
 {% endif %}

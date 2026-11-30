@@ -4,6 +4,10 @@ from django.forms import inlineformset_factory
 from .models import Aankoop, Aankoopregel, Filament, Leverancier, Proefprint, Rol
 
 
+class HexkleurInvoer(forms.TextInput):
+    template_name = "widgets/hexkleur.html"
+
+
 class FilamentForm(forms.ModelForm):
     suggestievelden = ("merk", "materiaal", "productlijn", "kleur", "diameter")
 
@@ -27,6 +31,9 @@ class FilamentForm(forms.ModelForm):
     class Meta:
         model = Filament
         fields = "__all__"
+        labels = {"hexkleur": "HEX-kleur"}
+        widgets = {"hexkleur": HexkleurInvoer(attrs={"placeholder": "#1A6B50", "spellcheck": "false"})}
+        help_texts = {"hexkleur": "Kies een kleur of typ een HEX-code met zes cijfers of letters, bijvoorbeeld #1A6B50."}
 
 
 class LeverancierForm(forms.ModelForm):

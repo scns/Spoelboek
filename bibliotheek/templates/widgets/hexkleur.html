@@ -1,0 +1,27 @@
+<div class="hexkleur-invoer">
+{% include "django/forms/widgets/text.html" %}
+<input type="color" aria-label="HEX-kleur kiezen" value="#1a6b50" hidden>
+<script>
+{
+    const invoer = document.currentScript.parentElement;
+    const hex = invoer.querySelector('input[type="text"]');
+    const kiezer = invoer.querySelector('input[type="color"]');
+
+    function toonHexkleur() {
+        if (/^#[0-9a-f]{6}$/i.test(hex.value)) {
+            kiezer.value = hex.value.toLowerCase();
+        }
+    }
+
+    function gebruikKleur() {
+        hex.value = kiezer.value.toUpperCase();
+    }
+
+    toonHexkleur();
+    hex.addEventListener('input', toonHexkleur);
+    kiezer.addEventListener('input', gebruikKleur);
+    kiezer.addEventListener('change', gebruikKleur);
+    kiezer.hidden = false;
+}
+</script>
+</div>
