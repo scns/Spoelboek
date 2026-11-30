@@ -28,12 +28,16 @@ class FilamentForm(forms.ModelForm):
                 self.fields[veld].widget.attrs["list"] = lijst_id
                 self.suggesties[lijst_id] = sorted(opties.values(), key=str.casefold)
 
+    def clean_hexkleur(self):
+        invoer = self.cleaned_data["hexkleur"]
+        return ", ".join(kleur.strip().upper() for kleur in invoer.split(","))
+
     class Meta:
         model = Filament
         fields = "__all__"
-        labels = {"hexkleur": "HEX-kleur"}
-        widgets = {"hexkleur": HexkleurInvoer(attrs={"placeholder": "#1A6B50", "spellcheck": "false"})}
-        help_texts = {"hexkleur": "Kies een kleur of typ een HEX-code met zes cijfers of letters, bijvoorbeeld #1A6B50."}
+        labels = {"hexkleur": "HEX-kleuren"}
+        widgets = {"hexkleur": HexkleurInvoer(attrs={"placeholder": "#FF6600, #0044CC", "spellcheck": "false"})}
+        help_texts = {"hexkleur": "Kies kleuren of typ HEX-codes met komma’s ertussen, bijvoorbeeld #FF6600, #0044CC."}
 
 
 class LeverancierForm(forms.ModelForm):

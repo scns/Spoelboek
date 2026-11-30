@@ -53,7 +53,7 @@ def velden(record):
         "merk": record.get("manufacturer") or "",
         "kleur": record.get("name") or "",
         "materiaal": record.get("material") or "",
-        "hexkleur": geldige_hexkleur(record.get("color_hex")),
+        "hexkleur": ", ".join(kleurstalen(record)),
         "diameter": record.get("diameter"),
         "dichtheid": record.get("density") or "",
         "nozzle": temperatuur("extruder_temp"),

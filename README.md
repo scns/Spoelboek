@@ -82,6 +82,11 @@ Je bestaande gebruikersaccount blijft in de database staan.
 
 ## Gebruik
 
+Voor meerkleurig filament kun je meerdere HEX-codes bewaren. Typ bijvoorbeeld
+`#FF6600, #0044CC` of voeg kleuren één voor één toe met de kleurkiezer en
+**Kleur toevoegen**. De volgorde in het veld bepaalt de volgorde op de kaart.
+Bij import neemt Spoelboek de beschikbare kleuren over uit SpoolmanDB.
+
 - Voeg een leverancier en een kleur toe. Bij **Filament toevoegen** kun je eerdere waarden kiezen of nieuwe invoeren. Via **Zoeken in SpoolmanDB** kun je filteren op merk en materiaal, een variant kiezen en de specificaties controleren voordat je opslaat.
 - Leg een aankoop vast met één of meer regels. De app maakt per gekochte rol een voorraadrecord aan.
 - Voeg op de kleurpagina een proefprint toe. Schrijf dezelfde code op de fysieke print om die via het zoekveld terug te vinden.

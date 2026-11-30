@@ -1,27 +1,31 @@
 <div class="hexkleur-invoer">
 {% include "django/forms/widgets/text.html" %}
 <input type="color" aria-label="HEX-kleur kiezen" value="#1a6b50" hidden>
+<button type="button" class="secondary" hidden>Kleur toevoegen</button>
 <script>
 {
     const invoer = document.currentScript.parentElement;
     const hex = invoer.querySelector('input[type="text"]');
     const kiezer = invoer.querySelector('input[type="color"]');
+    const toevoegen = invoer.querySelector('button');
 
-    function toonHexkleur() {
-        if (/^#[0-9a-f]{6}$/i.test(hex.value)) {
-            kiezer.value = hex.value.toLowerCase();
+    function toonLaatsteKleur() {
+        const laatste = hex.value.split(',').pop().trim();
+        if (/^#[0-9a-f]{6}$/i.test(laatste)) {
+            kiezer.value = laatste.toLowerCase();
         }
     }
 
-    function gebruikKleur() {
-        hex.value = kiezer.value.toUpperCase();
-    }
+    toevoegen.addEventListener('click', () => {
+        const huidige = hex.value.trim();
+        hex.value = [huidige.replace(/,$/, ''), kiezer.value.toUpperCase()]
+            .filter(Boolean).join(', ');
+    });
 
-    toonHexkleur();
-    hex.addEventListener('input', toonHexkleur);
-    kiezer.addEventListener('input', gebruikKleur);
-    kiezer.addEventListener('change', gebruikKleur);
+    toonLaatsteKleur();
+    hex.addEventListener('input', toonLaatsteKleur);
     kiezer.hidden = false;
+    toevoegen.hidden = false;
 }
 </script>
 </div>

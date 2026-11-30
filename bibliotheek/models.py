@@ -7,7 +7,11 @@ class Filament(models.Model):
     productlijn = models.CharField(max_length=120, blank=True)
     materiaal = models.CharField(max_length=40)
     kleur = models.CharField(max_length=100)
-    hexkleur = models.CharField(max_length=7, blank=True, validators=[RegexValidator(r"^#[0-9a-fA-F]{6}$")])
+    hexkleur = models.TextField(blank=True, validators=[RegexValidator(
+        r"\A#[0-9a-fA-F]{6}(?:, #[0-9a-fA-F]{6})*\Z",
+        "Gebruik HEX-codes zoals #FF6600, #0044CC.",
+    )])
+
     diameter = models.DecimalField(max_digits=4, decimal_places=2, default="1.75", validators=[MinValueValidator(0.01)])
     nozzle = models.CharField(max_length=60, blank=True)
     bed = models.CharField(max_length=60, blank=True)
@@ -17,6 +21,10 @@ class Filament(models.Model):
 
     class Meta:
         ordering = ["kleur", "merk", "pk"]
+
+    @property
+    def hexkleuren(self):
+        return self.hexkleur.split(", ") if self.hexkleur else []
 
     def __str__(self):
         return f"{self.kleur} · {self.merk} · {self.materiaal}"
