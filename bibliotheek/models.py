@@ -417,5 +417,9 @@ class Opslagplek(models.Model):
             models.UniqueConstraint(fields=["locatie", "rij", "plaats"], name="unieke_opslagplek"),
         ]
 
+    @property
+    def vaknummer(self):
+        return f"K{self.locatie_id:02d}-R{self.rij}-P{self.plaats}"
+
     def __str__(self):
-        return f"{self.locatie} · R{self.rij}-P{self.plaats}"
+        return f"{self.locatie} · {self.vaknummer}"

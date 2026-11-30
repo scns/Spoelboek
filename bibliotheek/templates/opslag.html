@@ -28,7 +28,7 @@
     {% for plek in rij.list %}
     <td>
         <a class="opslagvak{% if plek.rol_id %} bezet{% endif %}" href="{% url 'opslag_plek' plek.pk %}">
-            <small>R{{ plek.rij }}-P{{ plek.plaats }}</small>
+            <small>{{ plek.vaknummer }}</small>
             {% if plek.rol_id %}
             <strong>Rol {{ plek.rol_id }}</strong>
             <span>{{ plek.rol.filament }}</span>
