@@ -1,0 +1,43 @@
+# Versielogboek van Spoelboek
+
+## v0.0.9
+
+- Logboek in de app voor toevoegen, wijzigen en verwijderen van records.
+- Overzicht van wijzigingen per release in dit bestand.
+
+## v0.0.8
+
+- Prijsverloop per filamentkleur en per valuta bij de aankoophistorie.
+
+## v0.0.7
+
+- Bestellingen in het aankoopoverzicht zijn standaard ingeklapt.
+
+## v0.0.6
+
+- Printbare labels en zoeken op rolnummer.
+- Financieel overzicht met uitgaven per jaar en per valuta.
+- Procentuele korting als alternatief voor een vast bedrag.
+
+## v0.0.5
+
+- Sorteren op kleurtint in Mijn kleuren.
+
+## v0.0.4
+
+- Bestelgegevens en aankoopregels bewerken.
+
+## v0.0.3
+
+- Meerdere HEX-kleuren per filament bij handmatige invoer, SpoolmanDB-import en op kleurkaarten.
+
+## v0.0.2
+
+- HEX-kleurkiezer in het filamentformulier en kleurvlakken op de kleurkaarten.
+
+## v0.0.1
+
+- Eerste genummerde release met de filamentcollectie, proefprints, rollen, aankopen en leveranciers.
+- SpoolmanDB-import en suggesties uit eerdere invoer.
+- Bevestigde verwijderacties voor records.
+- Kleurvlakken met hexcodes in de zoekresultaten van SpoolmanDB.

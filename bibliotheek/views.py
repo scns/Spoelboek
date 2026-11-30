@@ -3,6 +3,7 @@ import re
 from io import BytesIO
 from PIL import Image, ImageOps
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models.deletion import ProtectedError
 from django.db.models import Count, Q, Prefetch, Case, When, Value, BooleanField, Exists, OuterRef
@@ -12,7 +13,8 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 from . import catalogus as bron
 from .forms import AankoopForm, FilamentForm, LeverancierForm, ProefprintForm, Regels, RolForm
-from .models import Aankoop, Aankoopregel, Filament, Leverancier, Proefprint, Rol
+from .logboek import momentopname, registreer
+from .models import Aankoop, Aankoopregel, Filament, Leverancier, Logboekregel, Proefprint, Rol
 from .prijsgrafiek import prijsgrafieken
 
 
@@ -92,6 +94,7 @@ def filament_form(request, pk=None):
             importfout = "Dit catalogusitem is niet beschikbaar. Zoek opnieuw of vul de velden handmatig in."
         else:
             initial = bron.velden(record)
+    voor = momentopname(kleur) if kleur and request.method == "POST" else None
     form = FilamentForm(request.POST or None, instance=kleur, initial=initial)
     if form.is_valid():
         gegevens = form.cleaned_data
@@ -100,7 +103,10 @@ def filament_form(request, pk=None):
             bestaand = Filament.objects.filter(**sleutel, diameter=gegevens["diameter"]).first()
             if bestaand:
                 return redirect("detail", bestaand.pk)
-        return redirect("detail", form.save().pk)
+        with transaction.atomic():
+            opgeslagen = form.save()
+            registreer(request, opgeslagen, "Bewerkt" if pk else "Toegevoegd", voor)
+        return redirect("detail", opgeslagen.pk)
     return render(request, "filament_form.html", {
         "form": form, "title": "Kleur bewerken" if pk else "Filament toevoegen",
         "label": "Kleur opslaan", "kleur": kleur, "importfout": importfout,
@@ -127,7 +133,9 @@ def proefprint(request, pk):
             except (ValueError, OSError, Image.DecompressionBombError):
                 form.add_error("afbeelding", "Deze afbeelding kon niet worden verwerkt.")
         if not form.errors:
-            proef.save()
+            with transaction.atomic():
+                proef.save()
+                registreer(request, proef, "Toegevoegd")
             return redirect("detail", kleur.pk)
     return render(request, "formulier.html", {"form": form, "title": "Proefprint toevoegen", "kleur": kleur})
 
@@ -141,11 +149,14 @@ def foto(request, pk):
 
 
 def _rol_form(request, kleur, instantie=None):
+    voor = momentopname(instantie) if instantie and request.method == "POST" else None
     form = RolForm(request.POST or None, instance=instantie)
     if form.is_valid():
         rol = form.save(commit=False)
         rol.filament = kleur
-        rol.save()
+        with transaction.atomic():
+            rol.save()
+            registreer(request, rol, "Bewerkt" if instantie else "Toegevoegd", voor)
         return redirect("detail", kleur.pk)
     return render(request, "formulier.html", {
         "form": form, "title": "Rol bewerken" if instantie else "Losse rol toevoegen", "kleur": kleur,
@@ -281,6 +292,7 @@ def _bewaar_aankoopregels(regels, vorige_aantallen):
 def aankoop_form(request, pk=None):
     aankoop = get_object_or_404(Aankoop.objects.select_for_update(), pk=pk) if pk else None
     data = request.POST if request.method == "POST" else None
+    voor = momentopname(aankoop) if aankoop and data is not None else None
     form = AankoopForm(
         data, instance=aankoop,
         initial=None if aankoop else {"leverancier": request.GET.get("leverancier")},
@@ -294,11 +306,14 @@ def aankoop_form(request, pk=None):
         aankoop = form.save(commit=False)
         naam = form.cleaned_data["nieuwe_leverancier"]
         if naam:
-            aankoop.leverancier, _ = Leverancier.objects.get_or_create(
+            aankoop.leverancier, nieuw = Leverancier.objects.get_or_create(
                 naam=naam, defaults={"webshop": form.cleaned_data["webshop"]},
             )
+            if nieuw:
+                registreer(request, aankoop.leverancier, "Toegevoegd")
         aankoop.save()
         _bewaar_aankoopregels(regels, vorige_aantallen)
+        registreer(request, aankoop, "Bewerkt" if pk else "Toegevoegd", voor)
         return redirect(f"{reverse('aankopen')}#aankoop-{aankoop.pk}")
     return render(request, "aankoop_form.html", {"form": form, "regels": regels, "bewerken": bool(pk)})
 
@@ -313,7 +328,8 @@ def leveranciers(request):
 def leverancier_nieuw(request):
     form = LeverancierForm(request.POST or None)
     if form.is_valid():
-        form.save()
+        with transaction.atomic():
+            registreer(request, form.save(), "Toegevoegd")
         return redirect("leveranciers")
     return render(request, "formulier.html", {"form": form, "title": "Leverancier toevoegen"})
 
@@ -364,6 +380,7 @@ def record_verwijderen(request, soort, pk):
     if request.method == "POST" and not geblokkeerd:
         try:
             with transaction.atomic():
+                registreer(request, record, "Verwijderd", momentopname(record))
                 if model is Aankoop:
                     Rol.objects.filter(aankoopregel__aankoop=record).update(aankoopregel=None)
                     record.regels.all().delete()
@@ -378,3 +395,9 @@ def record_verwijderen(request, soort, pk):
         "soort": soort, "naam": naam, "uitleg": uitleg,
         "blokkade": blokkade if geblokkeerd else "", "annuleren": annuleren,
     }, status=409 if geblokkeerd and request.method == "POST" else 200)
+
+
+@login_required
+def logboek(request):
+    pagina = Paginator(Logboekregel.objects.all(), 25).get_page(request.GET.get("pagina"))
+    return render(request, "logboek.html", {"pagina": pagina})

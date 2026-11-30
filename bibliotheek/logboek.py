@@ -1,0 +1,61 @@
+from decimal import Decimal
+
+from .models import Aankoop, Filament, Logboekregel, Proefprint, Rol
+
+
+def momentopname(record):
+    waarden = {}
+    for veld in record._meta.fields:
+        if veld.primary_key:
+            continue
+        waarde = getattr(record, veld.attname)
+        if veld.name == "foto":
+            waarde = "Aanwezig" if waarde else "Geen foto"
+        elif veld.name in {"filament", "leverancier"} and waarde is not None:
+            waarde = f"#{waarde} · {getattr(record, veld.name)}"
+        elif isinstance(waarde, Decimal):
+            waarde = f"{waarde:.{veld.decimal_places}f}"
+        elif isinstance(waarde, bool):
+            waarde = "Ja" if waarde else "Nee"
+        waarden[str(veld.verbose_name).replace("_", " ").capitalize()] = (
+            "" if waarde is None else str(waarde)
+        )
+
+    if isinstance(record, Aankoop):
+        regels = record.regels.select_related("filament").prefetch_related("rol_set").order_by("pk")
+        for regel in regels:
+            rollen = ", ".join(str(rol.pk) for rol in sorted(regel.rol_set.all(), key=lambda rol: rol.pk))
+            prijs = f"{regel.prijs_per_rol} {record.valuta}" if regel.prijs_per_rol is not None else "onbekend"
+            gewicht = f"{regel.gewicht_gram} g per rol" if regel.gewicht_gram is not None else "gewicht onbekend"
+            waarden[f"Aankoopregel #{regel.pk}"] = (
+                f"#{regel.filament_id} · {regel.filament} · {regel.aantal} × {prijs} "
+                f"· {gewicht} · Rollen: {rollen or 'geen'}"
+            )
+
+    return waarden
+
+
+def registreer(request, record, actie, voor=None):
+    voor = voor or {}
+    na = {} if actie == "Verwijderd" else momentopname(record)
+    wijzigingen = [
+        {"veld": sleutel, "voor": voor.get(sleutel, ""), "na": na.get(sleutel, "")}
+        for sleutel in dict.fromkeys([*voor, *na])
+        if voor.get(sleutel, "") != na.get(sleutel, "")
+    ]
+    if actie == "Bewerkt" and not wijzigingen:
+        return
+
+    if isinstance(record, Aankoop):
+        naam = f"Aankoop #{record.pk} · {record.leverancier}"
+    elif isinstance(record, Rol):
+        naam = f"Rol #{record.pk} · {record.filament}"
+    elif isinstance(record, Proefprint):
+        naam = f"Proefprint #{record.pk} · {record.code}"
+    else:
+        soort = "Kleur" if isinstance(record, Filament) else "Leverancier"
+        naam = f"{soort} #{record.pk} · {record}"
+
+    Logboekregel.objects.create(
+        gebruiker=request.user.get_username(), actie=actie, record=naam, wijzigingen=wijzigingen,
+    )

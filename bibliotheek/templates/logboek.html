@@ -1,0 +1,34 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<h1>Logboek</h1>
+<p>Wijzigingen aan je collectie, rollen, proefprints, aankopen en leveranciers sinds de installatie van v0.0.9.</p>
+{% for regel in pagina %}
+<details class="order aankoop">
+<summary>
+<span class="aankoop-hoofdregel">
+<strong>{{ regel.actie }} · {{ regel.record }}</strong>
+<span><time datetime="{{ regel.tijdstip|date:'c' }}">{{ regel.tijdstip|date:"d-m-Y H:i" }}</time> · {{ regel.gebruiker }}</span>
+</span>
+</summary>
+{% if regel.wijzigingen %}
+<div class="table-wrap aankoop-details">
+<table>
+<thead><tr><th>Veld</th><th>Voor</th><th>Na</th></tr></thead>
+<tbody>
+{% for wijziging in regel.wijzigingen %}
+<tr><th scope="row">{{ wijziging.veld }}</th><td>{{ wijziging.voor|default:"—"|linebreaksbr }}</td><td>{{ wijziging.na|default:"—"|linebreaksbr }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% endif %}
+</details>
+{% empty %}<p>Er zijn nog geen wijzigingen vastgelegd.</p>{% endfor %}
+{% if pagina.has_other_pages %}
+<nav aria-label="Logboekpagina’s">
+{% if pagina.has_previous %}<a href="?pagina={{ pagina.previous_page_number }}">Nieuwere wijzigingen</a>{% endif %}
+<span>Pagina {{ pagina.number }} van {{ pagina.paginator.num_pages }}</span>
+{% if pagina.has_next %}<a href="?pagina={{ pagina.next_page_number }}">Oudere wijzigingen</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

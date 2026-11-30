@@ -80,6 +80,12 @@ python manage.py runserver 127.0.0.1:8000
 Stel in een nieuw venster eerst `FILAMENT_SECRET_KEY` in zoals hierboven.
 Je bestaande gebruikersaccount blijft in de database staan.
 
+## Logboek
+
+Onder **Logboek** staan wijzigingen die je in Spoelboek doet, met tijdstip,
+gebruikersnaam en de oude en nieuwe waarden. De registratie start vanaf
+v0.0.9. Het [versielogboek](CHANGELOG.md) bevat de wijzigingen aan de app zelf.
+
 ## Gebruik
 
 Voor meerkleurig filament kun je meerdere HEX-codes bewaren. Typ bijvoorbeeld

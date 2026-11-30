@@ -122,3 +122,14 @@ class Proefprint(models.Model):
 
     class Meta:
         ordering = ["-pk"]
+
+
+class Logboekregel(models.Model):
+    tijdstip = models.DateTimeField(auto_now_add=True)
+    gebruiker = models.CharField(max_length=150)
+    actie = models.CharField(max_length=20)
+    record = models.CharField(max_length=300)
+    wijzigingen = models.JSONField(default=list)
+
+    class Meta:
+        ordering = ["-tijdstip", "-pk"]

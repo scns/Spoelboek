@@ -15,6 +15,7 @@ urlpatterns = [
     path("rol/<int:pk>/label/", views.rol_label, name="rol_label"),
     path("foto/<int:pk>/", views.foto, name="foto"),
     path("import/", views.catalogus, name="catalogus"),
+    path("logboek/", views.logboek, name="logboek"),
     path("financien/", views.financien, name="financien"),
     path("aankopen/", views.aankopen, name="aankopen"),
     path("aankopen/nieuw/", views.aankoop_form, name="aankoop_nieuw"),
