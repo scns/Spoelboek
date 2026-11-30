@@ -1,0 +1,45 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<p><a href="{% url 'projecten3mf' %}">3MF-projecten</a></p>
+<div class="row between"><h1>{{ project.naam }}</h1><a class="button secondary" href="{% url 'project3mf_download' project.pk %}">Origineel downloaden</a></div>
+<div class="split">
+<section class="panel">
+<h2>Voorbeeld</h2>
+{% if project.heeft_preview %}
+<img class="project-preview groot" src="{% url 'project3mf_preview' project.pk %}" alt="Voorbeeld van {{ project.naam }}">
+{% else %}<p>Het bestand bevat geen leesbare voorbeeldafbeelding.</p>{% endif %}
+<p>{{ project.bestandsnaam }}</p>
+</section>
+<form method="post" class="panel stack">
+<h2>Verbruik per filament</h2>
+<p>Controleer gewichten uit de 3MF en vul ontbrekende grammen aan vanuit de slicerpreview. Kies per slot een filament uit je collectie.</p>
+{% csrf_token %}{{ form.non_field_errors }}
+{% for sleuf, filament, gram in sleufvelden %}
+<fieldset class="line">
+<legend>Filamentslot {{ sleuf.nummer }}{% if sleuf.materiaal %} · {{ sleuf.materiaal }}{% endif %}
+{% if sleuf.kleur %}{% include "kleurvlak.html" with hexkleur=sleuf.kleur only %}{% endif %}</legend>
+<div>{{ filament.as_field_group }}</div>
+<div>{{ gram.as_field_group }}</div>
+</fieldset>
+{% endfor %}
+<button>Berekenen en opslaan</button>
+</form>
+</div>
+{% if project.berekening %}
+<section class="panel">
+<div class="row between"><h2>Opgeslagen berekening</h2><a class="button secondary" href="{{ opdracht_url }}">Gebruiken in nieuwe opdracht</a></div>
+<p><strong>{{ project.berekening.gram|floatformat:"-2" }} g totaal</strong> · {{ project.bijgewerkt|date:"d-m-Y H:i" }}</p>
+<p>De voorraad en kosten hieronder zijn vastgelegd bij de berekening. Het rolvoorstel rondt per variant naar boven af op hele grammen.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Filament</th><th scope="col">Nodig</th><th scope="col">Bekende voorraad</th><th scope="col">Rolvoorstel</th><th scope="col">Tekort</th></tr></thead>
+<tbody>{% for rij in project.berekening.planning %}
+<tr>
+<th scope="row">{{ rij.naam }}</th><td>{{ rij.gram }} g</td>
+<td>{{ rij.bekend }} g{% if rij.onbekend %} · {{ rij.onbekend }} zonder gewicht{% endif %}</td>
+<td>{% for rol in rij.rollen %}<div>Rol {{ rol.nummer }} · {{ rol.gram }} g · {% include "bedrag.html" with bedrag=rol.kosten valuta=rol.valuta %}</div>{% empty %}—{% endfor %}</td>
+<td>{{ rij.tekort }} g</td>
+</tr>
+{% endfor %}</tbody></table></div>
+</section>
+{% endif %}
+{% endblock %}

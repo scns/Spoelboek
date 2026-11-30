@@ -163,6 +163,21 @@ eventueel tekort worden apart getoond. De planning reserveert geen rollen.
 Bij opslaan in een opdracht wordt de beschikbaarheid daarna opnieuw berekend
 op basis van de actuele voorraad.
 
+### 3MF-projecten en berekeningen bewaren
+
+Open **Orderboek → 3MF-projecten** en kies **Importeren en bewaren** om het
+originele 3MF-bestand in je lokale database op te slaan. Spoelboek toont de
+ingebouwde preview als die leesbaar is en leest filamentslots uit
+Creality Print-projecten. Als het project gramgewichten per slot bevat, worden
+die ingevuld. Vul ontbrekende gewichten aan vanuit de slicerpreview en kies
+per slot een filament uit je collectie.
+
+**Berekenen en opslaan** bewaart de invoer, het rolvoorstel, het tekort en de
+bekende kosten zoals ze op dat moment waren. Je kunt een opgeslagen berekening
+opnieuw openen, bijwerken of gebruiken in een nieuwe opdracht. Download in
+het overzicht of op de detailpagina opnieuw het originele 3MF-bestand.
+De databaseback-up bevat ook de originele bestanden en previews.
+
 ### Rollabels en financiën
 
 Kies **Label printen** bij een rol op de kleurpagina. Het label is 60 mm breed

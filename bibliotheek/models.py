@@ -217,3 +217,20 @@ class Verbruik(models.Model):
 
     def __str__(self):
         return f"{self.gram} g · Rol {self.rolnummer}"
+
+
+class Berekening3MF(models.Model):
+    naam = models.CharField(max_length=160)
+    bestandsnaam = models.CharField(max_length=255)
+    origineel = models.BinaryField()
+    preview = models.BinaryField(default=bytes)
+    sleuven = models.JSONField(default=list)
+    berekening = models.JSONField(default=dict, blank=True)
+    toegevoegd = models.DateTimeField(auto_now_add=True)
+    bijgewerkt = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-bijgewerkt", "-pk"]
+
+    def __str__(self):
+        return self.naam

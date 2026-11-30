@@ -1,0 +1,26 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<p><a href="{% url 'orderboek' %}">Orderboek</a></p>
+<h1>3MF-projecten</h1>
+<form method="post" enctype="multipart/form-data" class="panel stack narrow">
+{% csrf_token %}{{ form.as_div }}
+<button>Importeren en bewaren</button>
+</form>
+<div class="grid">
+{% for project in pagina %}
+<article class="tile">
+{% if project.heeft_preview %}<img class="project-preview" src="{% url 'project3mf_preview' project.pk %}" alt="Voorbeeld van {{ project.naam }}" loading="lazy">{% endif %}
+<h2><a href="{% url 'project3mf' project.pk %}">{{ project.naam }}</a></h2>
+<p>{% if project.berekening %}{{ project.berekening.gram|floatformat:"-2" }} g berekend{% else %}Berekening nog niet opgeslagen{% endif %}</p>
+<a href="{% url 'project3mf_download' project.pk %}">Origineel downloaden</a>
+</article>
+{% empty %}<p>Er zijn nog geen 3MF-projecten opgeslagen.</p>{% endfor %}
+</div>
+{% if pagina.has_other_pages %}
+<nav aria-label="3MF-projectpagina’s">
+{% if pagina.has_previous %}<a href="?pagina={{ pagina.previous_page_number }}">Vorige</a>{% endif %}
+<span>Pagina {{ pagina.number }} van {{ pagina.paginator.num_pages }}</span>
+{% if pagina.has_next %}<a href="?pagina={{ pagina.next_page_number }}">Volgende</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

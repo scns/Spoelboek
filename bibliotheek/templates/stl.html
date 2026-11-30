@@ -1,6 +1,7 @@
 {% extends "basis.html" %}
 {% block inhoud %}
 <h1>STL-calculator</h1>
+<p><a href="{% url 'projecten3mf' %}">Een 3MF-project importeren</a></p>
 <p>Gebruik per kleur of onderdeel een afzonderlijke, gesloten STL in millimeters. Wijs de onderdelen toe aan filament uit je collectie om de benodigde rollen te plannen.</p>
 <p>Een STL bevat geen betrouwbare kleur- of printinstellingen. Gebruik je slicer voor nauwkeuriger gewicht inclusief support en voor printtijd.</p>
 <form method="post" enctype="multipart/form-data" class="panel stack">

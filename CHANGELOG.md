@@ -1,5 +1,11 @@
 # Versielogboek van Spoelboek
 
+## v0.0.16
+
+- Creality Print-3MF-projecten importeren, met filamentslots, beschikbare gewichten en ingebouwde preview.
+- Berekeningen per slot naast het originele 3MF-bestand bewaren, later openen en gebruiken bij een opdracht.
+- Het oorspronkelijke 3MF-bestand vanuit het projectenoverzicht opnieuw downloaden.
+
 ## v0.0.15
 
 - Bereken een meerkleurige print met afzonderlijke STL-onderdelen en filament uit je collectie.

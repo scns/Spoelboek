@@ -1,12 +1,12 @@
 from decimal import Decimal
 
-from .models import Aankoop, Filament, Logboekregel, Opdracht, Proefprint, Rol, Verbruik
+from .models import Aankoop, Berekening3MF, Filament, Logboekregel, Opdracht, Proefprint, Rol, Verbruik
 
 
 def momentopname(record):
     waarden = {}
     for veld in record._meta.fields:
-        if veld.primary_key or veld.name == "boekingscode":
+        if veld.primary_key or veld.name in {"boekingscode", "origineel", "preview", "toegevoegd", "bijgewerkt", "sleuven"}:
             continue
         waarde = getattr(record, veld.attname)
         if veld.name == "foto":
@@ -50,6 +50,8 @@ def registreer(request, record, actie, voor=None):
         naam = f"Aankoop #{record.pk} · {record.leverancier}"
     elif isinstance(record, Rol):
         naam = f"Rol #{record.pk} · {record.filament}"
+    elif isinstance(record, Berekening3MF):
+        naam = f"3MF-project #{record.pk} · {record.naam}"
     elif isinstance(record, Opdracht):
         naam = f"Opdracht #{record.pk} · {record.naam}"
     elif isinstance(record, Verbruik):
