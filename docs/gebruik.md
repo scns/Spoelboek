@@ -74,7 +74,7 @@ kan meerdere varianten en meerdere rollen per variant bevatten. Een
 1. Ga naar **Voorraad → Kasten en rekken** en kies **Locatie toevoegen**.
 2. Geef je kast of rek een naam en stel het aantal rijen en plaatsen per rij in.
    Rij 1 staat bovenaan. Plaatsen tellen van links naar rechts.
-   Een vaknummer zoals `K03-R2-P4` betekent locatie 3, rij 2, plek 4.
+   Een vaknummer zoals `K03-R02-P04` betekent locatie 3, rij 2, plek 4.
    Je kunt de locatiecode zelf invullen of wijzigen, bijvoorbeeld naar `REK7`.
    Laat het veld leeg om automatisch een code te laten toekennen.
 3. Open een vrije plek, kies een rol en klik op **Opslaan**. Als de rol al een

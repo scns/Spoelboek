@@ -24,7 +24,7 @@
 <tbody>
 {% for rij in rijen %}
 <tr>
-    <th scope="row">Rij {{ rij.grouper }}</th>
+    <th scope="row">Rij {{ rij.grouper|stringformat:"02d" }}</th>
     {% for plek in rij.list %}
     <td>
         <a class="opslagvak{% if plek.rol_id %} bezet{% endif %}" href="{% url 'opslag_plek' plek.pk %}">

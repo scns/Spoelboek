@@ -426,7 +426,7 @@ class Opslagplek(models.Model):
     @property
     def vaknummer(self):
         code = self.locatie.locatiecode or f"K{self.locatie_id:02d}"
-        return f"{code}-R{self.rij}-P{self.plaats}"
+        return f"{code}-R{self.rij:02d}-P{self.plaats:02d}"
 
     def __str__(self):
         return f"{self.locatie} · {self.vaknummer}"
