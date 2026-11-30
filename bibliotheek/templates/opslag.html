@@ -4,7 +4,7 @@
 <p><a href="{% url 'opslag' %}">Alle opslaglocaties</a></p>
 <div class="row between">
     <h1>{{ locatie }}</h1>
-    <a class="button" href="{% url 'opslag_bewerken' locatie.pk %}">Indeling bewerken</a>
+    <a class="button" href="{% url 'opslag_bewerken' locatie.pk %}">Locatie bewerken</a>
 </div>
 <p class="muted">Rij 1 is bovenaan. Plaatsen tellen van links naar rechts.</p>
 {% regroup plekken by rij as rijen %}
@@ -41,11 +41,12 @@
 <div class="panel table-wrap">
 {% if locaties %}
 <table>
-<thead><tr><th scope="col">Locatie</th><th scope="col">Indeling</th><th scope="col">Bezet</th></tr></thead>
+<thead><tr><th scope="col">Locatie</th><th scope="col">Indeling</th><th scope="col">Bezet</th><th scope="col">Acties</th></tr></thead>
 <tbody>
 {% for locatie in locaties %}
 <tr><td><a href="{% url 'opslag_detail' locatie.pk %}">{{ locatie }}</a></td>
-<td>{{ locatie.rijen }} × {{ locatie.plaatsen_per_rij }}</td><td>{{ locatie.bezet }} van {{ locatie.capaciteit }}</td></tr>
+<td>{{ locatie.rijen }} × {{ locatie.plaatsen_per_rij }}</td><td>{{ locatie.bezet }} van {{ locatie.capaciteit }}</td>
+<td><a href="{% url 'opslag_bewerken' locatie.pk %}" aria-label="{{ locatie }} bewerken">Bewerken</a></td></tr>
 {% endfor %}
 </tbody>
 </table>

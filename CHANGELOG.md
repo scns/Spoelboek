@@ -1,5 +1,9 @@
 # Versielogboek van Spoelboek
 
+## v0.0.26
+
+- Bewerk de naam en indeling van een kast of rek rechtstreeks vanuit het opslagoverzicht.
+
 ## v0.0.25
 
 - Deel kasten en rekken in met rijen en plaatsen. Wijs rollen toe aan vrije plekken en zie hun opslagplek in het rollenoverzicht en op de kleurkaart.

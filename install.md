@@ -172,7 +172,7 @@ checkout opgeslagen en geldt ook voor toekomstige `git fetch`-opdrachten.
 ```sh
 sudo git clone \
   -c 'core.sshCommand=ssh -i /root/.ssh/spoelboek_github -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes' \
-  --branch v0.0.24 git@github.com:scns/Spoelboek.git /opt/spoelboek
+  --branch v0.0.26 git@github.com:scns/Spoelboek.git /opt/spoelboek
 ```
 
 Heb je de repository al via HTTPS gekloond? Voer de sleutelstappen hierboven
@@ -188,7 +188,7 @@ sudo git -C /opt/spoelboek ls-remote --tags origin
 Installeren via HTTPS blijft mogelijk voor de openbare repository:
 
 ```sh
-sudo git clone --branch v0.0.24 https://github.com/scns/Spoelboek.git /opt/spoelboek
+sudo git clone --branch v0.0.26 https://github.com/scns/Spoelboek.git /opt/spoelboek
 ```
 
 Maak na het klonen de Python-omgeving aan:
@@ -198,7 +198,7 @@ sudo python3 -m venv /opt/spoelboek/.venv
 sudo /opt/spoelboek/.venv/bin/python -m pip install -r /opt/spoelboek/requirements.txt 'gunicorn>=23,<27'
 ```
 
-`v0.0.24` is de versie in dit voorbeeld. Kies desgewenst een andere tag
+`v0.0.26` is de versie in dit voorbeeld. Kies desgewenst een andere tag
 van de [releasepagina](https://github.com/scns/Spoelboek/releases).
 Het account `spoelboek` voert de app uit. De database staat buiten de bronmap.
 
@@ -327,12 +327,12 @@ van `/var/lib/spoelboek` en `/etc/spoelboek.env`. Haal de gewenste versie op:
 
 ```sh
 sudo git -C /opt/spoelboek fetch --tags
-sudo git -C /opt/spoelboek checkout v0.0.24
+sudo git -C /opt/spoelboek checkout v0.0.26
 sudo /opt/spoelboek/.venv/bin/python -m pip install -r /opt/spoelboek/requirements.txt 'gunicorn>=23,<27'
 ```
 
 Bij een SSH-checkout gebruikt `fetch` de eerder ingestelde deploykey.
-Vervang `v0.0.24` hier door de versie waarnaar je wilt bijwerken. Voer het
+Vervang `v0.0.26` hier door de versie waarnaar je wilt bijwerken. Voer het
 migratiecommando uit stap 2 opnieuw uit en start met
 `sudo systemctl start spoelboek`. Bekijk bij een fout de laatste meldingen
 met `sudo journalctl -u spoelboek -n 50 --no-pager`.
