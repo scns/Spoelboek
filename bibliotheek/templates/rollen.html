@@ -1,0 +1,83 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<h1>Rollen</h1>
+<form class="panel row filters" method="get">
+<label class="search">Zoeken<input name="q" type="search" value="{{ q }}" placeholder="Rolnummer, kleur, merk, materiaal of batch"></label>
+<label>Voorraadstatus<select name="status">
+<option value="">Alle rollen</option>
+<option value="voorraad" {% if status == 'voorraad' %}selected{% endif %}>Op voorraad</option>
+<option value="op" {% if status == 'op' %}selected{% endif %}>Op</option>
+</select></label>
+<button>Filteren</button>
+</form>
+{% if bijgewerkt %}<p role="status">{% if bijgewerkt == "0" %}Geen rollen gewijzigd.{% elif bijgewerkt == "1" %}1 rol bijgewerkt.{% else %}{{ bijgewerkt }} rollen bijgewerkt.{% endif %}</p>{% endif %}
+{% if pagina.object_list or form.errors %}
+<form method="post" class="panel">
+{% csrf_token %}
+{{ form.non_field_errors }}
+{{ form.rollen.errors }}
+{% if pagina.object_list %}
+<div class="table-wrap">
+<table>
+<thead><tr>
+<th scope="col"><label><input id="selecteer-pagina" type="checkbox" hidden><span id="selecteer-label" hidden>Alles op pagina</span></label><noscript>Selectie</noscript></th>
+<th scope="col">Rol</th><th scope="col">Filament</th><th scope="col">Status</th>
+<th scope="col">Restgewicht</th><th scope="col">Batch</th><th scope="col">Label</th>
+</tr></thead>
+<tbody>
+{% for rol in pagina %}
+{% with rolnummer=rol.pk|stringformat:"s" %}
+<tr>
+<td><input type="checkbox" name="rollen" value="{{ rolnummer }}" aria-label="Selecteer rol {{ rolnummer }}" {% if rolnummer in geselecteerd %}checked{% endif %}></td>
+<td><a href="{% url 'rol_bewerken' rol.pk %}">Rol {{ rolnummer }}</a></td>
+<td><a href="{% url 'detail' rol.filament_id %}">{{ rol.filament }}</a></td>
+<td>{% if rol.op %}Op{% else %}Op voorraad{% endif %}</td>
+<td>{% if rol.restgewicht_gram != None %}{{ rol.restgewicht_gram }} g{% else %}—{% endif %}</td>
+<td>{{ rol.batch|default:"—" }}</td>
+<td><a href="{% url 'rol_label' rol.pk %}" aria-label="Label printen voor rol {{ rolnummer }}">Printen</a></td>
+</tr>
+{% endwith %}
+{% endfor %}
+</tbody>
+</table>
+</div>
+<fieldset class="row filters">
+<legend>Geselecteerde rollen bewerken</legend>
+<div>{{ form.status.errors }}{{ form.status.label_tag }}{{ form.status }}</div>
+<div>{{ form.restgewicht_gram.errors }}{{ form.restgewicht_gram.label_tag }}{{ form.restgewicht_gram }}</div>
+<div>{{ form.batch.errors }}{{ form.batch.label_tag }}{{ form.batch }}</div>
+</fieldset>
+<p class="muted">Vink de rollen aan die je wilt wijzigen. Laat velden leeg om de bestaande waarden te behouden.</p>
+<button>Geselecteerde rollen bijwerken</button>
+{% endif %}
+</form>
+{% else %}<p>Geen rollen gevonden.</p>{% endif %}
+{% if pagina.has_other_pages %}
+<nav aria-label="Rolpagina’s">
+{% if pagina.has_previous %}<a href="?{{ filters }}&amp;pagina={{ pagina.previous_page_number }}">Vorige</a>{% endif %}
+<span>Pagina {{ pagina.number }} van {{ pagina.paginator.num_pages }}</span>
+{% if pagina.has_next %}<a href="?{{ filters }}&amp;pagina={{ pagina.next_page_number }}">Volgende</a>{% endif %}
+</nav>
+{% endif %}
+{% if pagina.object_list %}
+<script>
+{
+    const alles = document.getElementById('selecteer-pagina');
+    const keuzes = [...alles.form.querySelectorAll('input[name="rollen"]')];
+    function werkSelectieBij() {
+        const geselecteerd = keuzes.filter(keuze => keuze.checked).length;
+        alles.checked = geselecteerd === keuzes.length;
+        alles.indeterminate = geselecteerd > 0 && geselecteerd < keuzes.length;
+    }
+    alles.hidden = false;
+    document.getElementById('selecteer-label').hidden = false;
+    alles.addEventListener('change', () => {
+        keuzes.forEach(keuze => { keuze.checked = alles.checked; });
+        werkSelectieBij();
+    });
+    keuzes.forEach(keuze => keuze.addEventListener('change', werkSelectieBij));
+    werkSelectieBij();
+}
+</script>
+{% endif %}
+{% endblock %}

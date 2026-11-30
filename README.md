@@ -104,6 +104,13 @@ Een bestelling kan een vast kortingsbedrag of een kortingspercentage hebben.
 Een percentage geldt voor het filamentbedrag vóór verzending. Voorbeeld:
 10% korting op €20 filament levert €2 korting op, ook als er verzendkosten zijn.
 
+### Rollen in bulk bewerken
+
+Open **Rollen** om alle rollen te zien en te filteren. Vink de gewenste rollen
+aan en vul de voorraadstatus, het restgewicht of de batch in. Je kunt maximaal
+50 rollen per keer bijwerken. Lege velden worden overgeslagen. Vul `0` in
+om het restgewicht op nul gram te zetten.
+
 ### Rollabels en financiën
 
 Kies **Label printen** bij een rol op de kleurpagina. Het label is 60 mm breed

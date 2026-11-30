@@ -1,6 +1,7 @@
 from colorsys import rgb_to_hls
 import re
 from io import BytesIO
+from urllib.parse import urlencode
 from PIL import Image, ImageOps
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
@@ -12,7 +13,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 from . import catalogus as bron
-from .forms import AankoopForm, FilamentForm, LeverancierForm, ProefprintForm, Regels, RolForm
+from .forms import AankoopForm, FilamentForm, LeverancierForm, ProefprintForm, Regels, RolForm, RollenBewerkenForm
 from .logboek import momentopname, registreer
 from .models import Aankoop, Aankoopregel, Filament, Leverancier, Logboekregel, Proefprint, Rol
 from .prijsgrafiek import prijsgrafieken
@@ -172,6 +173,51 @@ def rol(request, pk):
 def rol_bewerken(request, pk):
     instantie = get_object_or_404(Rol.objects.select_related("filament"), pk=pk)
     return _rol_form(request, instantie.filament, instantie)
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def rollen(request):
+    q = request.GET.get("q", "").strip()
+    status = request.GET.get("status", "")
+    lijst = Rol.objects.select_related("filament").order_by("-pk")
+    if status in {"voorraad", "op"}:
+        lijst = lijst.filter(op=status == "op")
+    else:
+        status = ""
+    if q:
+        zoektermen = (Q(filament__kleur__icontains=q) | Q(filament__merk__icontains=q) |
+                      Q(filament__materiaal__icontains=q) | Q(batch__icontains=q))
+        rolnummer = re.fullmatch(r"(?:rol[ -]+)?([0-9]{1,19})", q, flags=re.IGNORECASE)
+        if rolnummer:
+            zoektermen |= Q(pk=int(rolnummer[1]))
+        lijst = lijst.filter(zoektermen)
+
+    filters = {"q": q, "status": status}
+    pagina = Paginator(lijst, 50).get_page(request.GET.get("pagina"))
+    form = RollenBewerkenForm(request.POST if request.method == "POST" else None)
+    if form.is_valid():
+        wijzigingen = form.wijzigingen()
+        bijgewerkt = 0
+        for rol in form.cleaned_data["rollen"]:
+            aangepast = {veld: waarde for veld, waarde in wijzigingen.items() if getattr(rol, veld) != waarde}
+            if aangepast:
+                voor = momentopname(rol)
+                for veld, waarde in aangepast.items():
+                    setattr(rol, veld, waarde)
+                rol.save(update_fields=aangepast)
+                registreer(request, rol, "Bewerkt", voor)
+                bijgewerkt += 1
+        parameters = urlencode({**filters, "pagina": pagina.number, "bijgewerkt": bijgewerkt})
+        return redirect(f"{reverse('rollen')}?{parameters}")
+
+    bijgewerkt = request.GET.get("bijgewerkt", "")
+    return render(request, "rollen.html", {
+        **filters, "filters": urlencode(filters), "pagina": pagina, "form": form,
+        "geselecteerd": request.POST.getlist("rollen"),
+        "bijgewerkt": bijgewerkt if re.fullmatch(r"[0-9]{1,2}", bijgewerkt) else "",
+    })
 
 
 @login_required

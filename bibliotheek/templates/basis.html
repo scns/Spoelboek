@@ -26,7 +26,7 @@ input:not([type=checkbox]),select,textarea{border:1px solid #a7bbb0;border-radiu
 <header><div class="bar"><a class="brand" href="{% url 'collectie' %}">Spoelboek</a>
 {% if user.is_authenticated %}
 <nav aria-label="Hoofdnavigatie">
-<a href="{% url 'collectie' %}">Mijn kleuren</a><a href="{% url 'aankopen' %}">Aankopen</a><a href="{% url 'financien' %}">Financiën</a><a href="{% url 'leveranciers' %}">Leveranciers</a>
+<a href="{% url 'collectie' %}">Mijn kleuren</a><a href="{% url 'rollen' %}">Rollen</a><a href="{% url 'aankopen' %}">Aankopen</a><a href="{% url 'financien' %}">Financiën</a><a href="{% url 'leveranciers' %}">Leveranciers</a>
 <a href="{% url 'logboek' %}">Logboek</a>
 <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Uitloggen</button></form>
 </nav>

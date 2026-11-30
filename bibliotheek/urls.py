@@ -11,6 +11,7 @@ urlpatterns = [
     path("kleur/<int:pk>/bewerken/", views.filament_form, name="filament_bewerken"),
     path("kleur/<int:pk>/proefprint/", views.proefprint, name="proefprint"),
     path("kleur/<int:pk>/rol/", views.rol, name="rol_nieuw"),
+    path("rollen/", views.rollen, name="rollen"),
     path("rol/<int:pk>/", views.rol_bewerken, name="rol_bewerken"),
     path("rol/<int:pk>/label/", views.rol_label, name="rol_label"),
     path("foto/<int:pk>/", views.foto, name="foto"),

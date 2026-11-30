@@ -1,5 +1,10 @@
 # Versielogboek van Spoelboek
 
+## v0.0.10
+
+- Overzicht van alle rollen, met zoeken op rolnummer, filament of batch en filteren op voorraadstatus.
+- Meerdere rollen tegelijk bijwerken voor voorraadstatus, restgewicht en batch. Wijzigingen verschijnen per rol in het logboek.
+
 ## v0.0.9
 
 - Logboek in de app voor toevoegen, wijzigen en verwijderen van records.

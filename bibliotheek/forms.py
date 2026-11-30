@@ -52,6 +52,39 @@ class RolForm(forms.ModelForm):
         fields = ["op", "batch", "restgewicht_gram"]
 
 
+class RollenBewerkenForm(forms.Form):
+    rollen = forms.ModelMultipleChoiceField(queryset=Rol.objects.select_related("filament").select_for_update())
+    status = forms.ChoiceField(
+        required=False, label="Voorraadstatus",
+        choices=[("", "Ongewijzigd"), ("voorraad", "Op voorraad"), ("op", "Op")],
+    )
+    restgewicht_gram = forms.IntegerField(required=False, min_value=0, max_value=2147483647, label="Restgewicht (g)")
+    batch = forms.CharField(required=False, max_length=80, label="Batch")
+
+    def clean_rollen(self):
+        rollen = self.cleaned_data["rollen"]
+        if len(rollen) > 50:
+            raise forms.ValidationError("Selecteer maximaal 50 rollen tegelijk.")
+        return rollen
+
+    def clean(self):
+        gegevens = super().clean()
+        if not self.errors and not (gegevens["status"] or gegevens["batch"] or gegevens["restgewicht_gram"] is not None):
+            raise forms.ValidationError("Vul minstens één wijziging in.")
+        return gegevens
+
+    def wijzigingen(self):
+        gegevens = self.cleaned_data
+        wijzigingen = {}
+        if gegevens["status"]:
+            wijzigingen["op"] = gegevens["status"] == "op"
+        if gegevens["restgewicht_gram"] is not None:
+            wijzigingen["restgewicht_gram"] = gegevens["restgewicht_gram"]
+        if gegevens["batch"]:
+            wijzigingen["batch"] = gegevens["batch"]
+        return wijzigingen
+
+
 class ProefprintForm(forms.ModelForm):
     afbeelding = forms.ImageField(required=False, help_text="JPEG, PNG of WebP, maximaal 10 MB.")
 
