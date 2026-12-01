@@ -119,13 +119,21 @@ def collectie(request):
 @login_required
 def detail(request, pk):
     kleur = get_object_or_404(_met_restgewicht(Filament.objects.all()), pk=pk)
-    _opdrachten_bij_kleuren([kleur])
-    regels = kleur.aankoopregels.select_related("aankoop__leverancier").order_by("-aankoop__datum", "-pk")
-    return render(request, "detail.html", {
-        "kleur": kleur, "regels": regels, "grafieken": prijsgrafieken(regels),
-        "rollen": kleur.rollen.select_related("aankoopregel", "opslagplek__locatie", "printerpositie__printer"),
-        "proeven": _proefprints().filter(filament=kleur),
-    })
+    tabs = {"rollen": "Rollen", "proefprints": "Proefprints", "aankopen": "Aankopen", "orders": "Orders"}
+    tab = request.GET.get("tab", "rollen")
+    if tab not in tabs:
+        tab = "rollen"
+    context = {"kleur": kleur, "tab": tab, "tabs": tabs}
+    if tab == "rollen":
+        context["rollen"] = kleur.rollen.select_related("aankoopregel", "opslagplek__locatie", "printerpositie__printer")
+    elif tab == "proefprints":
+        context["proeven"] = _proefprints().filter(filament=kleur)
+    elif tab == "aankopen":
+        regels = kleur.aankoopregels.select_related("aankoop__leverancier").order_by("-aankoop__datum", "-pk")
+        context.update(regels=regels, grafieken=prijsgrafieken(regels))
+    else:
+        _opdrachten_bij_kleuren([kleur])
+    return render(request, "detail.html", context)
 
 
 @login_required
