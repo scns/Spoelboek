@@ -10,13 +10,16 @@
 </div>
 {% if records %}
 <div class="panel table-wrap"><table>
-<thead><tr><th scope="col">Naam</th>
+<thead><tr>{% if soort == "klant" %}<th scope="col">Klantnummer</th>{% endif %}<th scope="col">Naam</th>
 {% if soort == "printer" %}<th scope="col">Type printer</th><th scope="col">Kostprijs per uur</th>
 {% else %}<th scope="col">Contactpersoon</th><th scope="col">Contactgegevens</th>{% endif %}
 <th scope="col">Opdrachten</th><th scope="col">Acties</th></tr></thead>
 <tbody>{% for record in records %}
 <tr>
-<th scope="row">{{ record.naam }}</th>
+{% if soort == "klant" %}
+<th scope="row"><a href="{% url 'klant_bewerken' record.pk %}">{{ record.klantnummer }}</a></th>
+<td>{{ record.naam }}</td>
+{% else %}<th scope="row">{{ record.naam }}</th>{% endif %}
 {% if soort == "printer" %}
 <td>{{ record.type_printer|default:"—" }}</td><td>{% include "bedrag.html" with bedrag=record.kostprijs_per_uur valuta=record.valuta %}</td>
 <td>{{ record.aantal }}</td>

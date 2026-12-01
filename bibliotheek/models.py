@@ -228,6 +228,10 @@ class Klant(models.Model):
         ordering = ["naam", "pk"]
         verbose_name_plural = "klanten"
 
+    @property
+    def klantnummer(self):
+        return f"K{self.pk:03d}" if self.pk is not None else ""
+
     def __str__(self):
         return self.naam
 
