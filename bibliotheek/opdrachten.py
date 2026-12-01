@@ -15,7 +15,7 @@ from django.views.decorators.http import require_http_methods
 
 from .kleurplanning import rolkosten, voorraadplan
 from .logboek import momentopname, registreer
-from .models import Aankoopregel, AlgemeneInstellingen, Filament, Opdracht, OpdrachtFilament, Printer, Rol, Verbruik
+from .models import Aankoopregel, AlgemeneInstellingen, Berekening3MF, Filament, Opdracht, OpdrachtFilament, Printer, Rol, Verbruik
 from .opslag import scanplek
 from .ordernummers import geef_ordernummer
 from .stl import materiaalraming
@@ -55,6 +55,9 @@ def _filamentprijzen():
 
 
 class OpdrachtForm(forms.ModelForm):
+    project_3mf = forms.ModelChoiceField(
+        queryset=Berekening3MF.objects.only("naam"), required=False, label="3MF-project",
+    )
     machine_uurtarief = forms.DecimalField(
         label="Machine-uurtarief", min_value=0, decimal_places=2, max_digits=9, required=False,
         help_text="Laat leeg om het tarief van de gekozen printer te gebruiken.",
@@ -270,6 +273,7 @@ def opdracht_form(request, pk=None):
     opdracht = get_object_or_404(Opdracht.objects.select_for_update(), pk=pk) if pk else None
     data = request.POST if request.method == "POST" else None
     voor = momentopname(opdracht) if opdracht and data is not None else None
+    oude_configuratie = (opdracht.project_3mf_id, opdracht.printer_id) if opdracht else (None, None)
     offerte_bij_akkoord = (
         _offerte_momentopname(opdracht)
         if opdracht and data is not None and opdracht.status == Opdracht.Status.OFFERTE
@@ -280,6 +284,7 @@ def opdracht_form(request, pk=None):
         standaard = AlgemeneInstellingen.huidig()
         initial = {
             "klant": request.GET.get("klant"),
+            "project_3mf": request.GET.get("project"),
             "printer": request.GET.get("printer") or standaard.standaard_printer_id,
             "machine_uurtarief": None,
             "valuta": standaard.valuta,
@@ -332,6 +337,8 @@ def opdracht_form(request, pk=None):
             with transaction.atomic():
                 if offerte_bij_akkoord and opdracht.status not in {Opdracht.Status.OFFERTE, Opdracht.Status.GEANNULEERD}:
                     opdracht.offerte_bij_akkoord = offerte_bij_akkoord
+                if oude_configuratie != (opdracht.project_3mf_id, opdracht.printer_id):
+                    opdracht.materiaalposities = {}
                 geef_ordernummer(opdracht)
                 opdracht.save()
                 if heeft_extra_post:

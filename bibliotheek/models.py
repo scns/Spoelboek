@@ -232,6 +232,8 @@ class Opdracht(models.Model):
     nummer_automatisch = models.BooleanField(default=False, editable=False)
     offerte_bij_akkoord = models.JSONField(default=dict, blank=True, editable=False)
     klant = models.ForeignKey(Klant, on_delete=models.PROTECT, null=True, blank=True, related_name="opdrachten")
+    project_3mf = models.ForeignKey("Berekening3MF", verbose_name="3MF-project", on_delete=models.SET_NULL, null=True, blank=True)
+    materiaalposities = models.JSONField(default=dict, blank=True, editable=False)
     printer = models.ForeignKey(Printer, on_delete=models.PROTECT, null=True, blank=True, related_name="opdrachten")
     datum = models.DateField()
     leverdatum = models.DateField(null=True, blank=True)

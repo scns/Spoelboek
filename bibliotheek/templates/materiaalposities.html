@@ -1,0 +1,19 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<p><a href="{% url 'opdracht_detail' opdracht.pk %}">Terug naar {{ opdracht }}</a></p>
+<h1>3MF-materiaalposities</h1>
+<p>{{ opdracht.project_3mf }}{% if opdracht.printer %} · {{ opdracht.printer }}{% endif %}</p>
+{% if not opdracht.printer_id %}<p>Kies eerst een printer in het opdrachtformulier.</p>{% endif %}
+{% if form.rijen %}
+<form method="post" class="panel stack">
+{% csrf_token %}{{ form.non_field_errors }}
+{% for sleuf, rol, positie in form.rijen %}
+<fieldset>
+<legend>Materiaal {{ sleuf.nummer }} · {{ sleuf.materiaal }} {% if sleuf.kleur %}{% include "kleurvlak.html" with hexkleur=sleuf.kleur %}{% endif %}</legend>
+{{ rol.as_field_group }}{{ positie.as_field_group }}
+</fieldset>
+{% endfor %}
+<button>Koppelingen opslaan</button>
+</form>
+{% else %}<p>Dit bestand bevat geen leesbare materiaalposities.</p>{% endif %}
+{% endblock %}
