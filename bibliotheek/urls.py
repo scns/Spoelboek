@@ -11,6 +11,7 @@ from . import voorraadcontrole
 from . import creality, printerposities, rolreserveringen
 from . import materiaalposities
 from . import werkbon
+from . import printvoorcontrole
 from . import voorraadfilters
 from . import voorraadimport
 from . import spoeltypes, werkplaats
@@ -61,6 +62,7 @@ urlpatterns = [
     path("rol/<int:pk>/qr/", views.rol_qr, name="rol_qr"),
     path("voorraadplanning/", voorraadplanning.overzicht, name="voorraadplanning"),
     path("orderboek/<int:pk>/werkbon/", werkbon.afdrukken, name="opdracht_werkbon"),
+    path("orderboek/<int:pk>/printer-controle/", printvoorcontrole.overzicht, name="opdracht_printer_controle"),
     path("orderboek/<int:pk>/picklijst/", voorraadplanning.picklijst, name="opdracht_picklijst"),
     path("opslag/plek/<int:pk>/label/", opslag.plek_label, name="opslag_plek_label"),
     path("opslag/plek/<int:pk>/qr/", opslag.plek_qr, name="opslag_plek_qr"),
