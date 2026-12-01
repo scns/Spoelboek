@@ -15,6 +15,8 @@ from . import voorraadimport
 from . import spoeltypes, werkplaats
 
 urlpatterns = [
+    path("rol/<int:pk>/label/indeling/", bulklabels.afdrukken, {"soort": "rol"}, name="rol_label_indeling"),
+    path("opslag/plek/<int:pk>/label/indeling/", bulklabels.afdrukken, {"soort": "vak"}, name="vak_label_indeling"),
     path("aankopen/<int:pk>/labels/", bulklabels.afdrukken, {"soort": "rollen"}, name="aankoop_labels"),
     path("opslag/<int:pk>/labels/", bulklabels.afdrukken, {"soort": "vakken"}, name="opslag_labels"),
     path("vormgeving/<str:naam>", vormgeving.bestand, name="vormgeving"),

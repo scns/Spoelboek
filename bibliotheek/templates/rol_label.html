@@ -28,6 +28,7 @@ button{font:inherit;padding:.5rem .8rem;cursor:pointer}
 <nav class="scherm" aria-label="Labelacties">
 <button type="button" onclick="window.print()">Label printen</button>
 <a href="{% url 'detail' kleur.pk %}">Terug naar {{ kleur.kleur }}</a>
+<a href="{% url 'rol_label_indeling' rol.pk %}">Labelindeling aanpassen</a>
 </nav>
 <div class="label label-inhoud"><div>
 <strong class="rolnummer">Rol {{ rol.pk|stringformat:"s" }}</strong>
