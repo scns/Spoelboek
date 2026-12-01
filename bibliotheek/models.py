@@ -411,6 +411,10 @@ class AlgemeneInstellingen(models.Model):
         KLEINSTE = "kleinste", "Kleinste restrol eerst"
         ROLNUMMER = "rolnummer", "Laagste rolnummer eerst"
 
+    cfs_refresh_seconden = models.PositiveSmallIntegerField(
+        "CFS-verversingsinterval (seconden)", default=2,
+        validators=[MinValueValidator(1), MaxValueValidator(60)],
+    )
     rolvoorkeur = models.CharField(max_length=12, choices=Rolvoorkeur.choices, default=Rolvoorkeur.ROLNUMMER)
 
     overige_kosten = models.DecimalField(

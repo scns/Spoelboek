@@ -1,18 +1,20 @@
 import json
+from math import isfinite, pi
 from http.client import HTTPConnection, HTTPException
 from pathlib import PurePosixPath
 import re
 from ipaddress import ip_address, ip_network
-from time import monotonic
+from time import monotonic, time
 
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, render
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 from websockets.exceptions import WebSocketException
 from websockets.sync.client import connect
 
-from .models import Printer
+from .models import AlgemeneInstellingen, Printer
 
 
 MAX_CFS = 4
@@ -103,6 +105,28 @@ def maak_cfs_posities(printer):
             namen.add(naam)
 
 
+def _getal(waarde):
+    if type(waarde) in (float, int) and 0 <= waarde <= 10**12 and isfinite(waarde):
+        return waarde
+    return None
+
+
+def _rolmeting(sleuf, positie):
+    if not positie or not positie.rol_id:
+        return None
+    filament = positie.rol.filament
+    dichtheid = re.fullmatch(r"([0-9]+(?:[.,][0-9]+)?)\s*(?:g/cm[³3])?", filament.dichtheid.strip(), re.IGNORECASE)
+    gram_per_mm = None
+    if dichtheid:
+        soortelijk = float(dichtheid[1].replace(",", "."))
+        if soortelijk > 0:
+            gram_per_mm = pi * (float(filament.diameter) / 2) ** 2 * soortelijk / 1000
+    return {
+        "sleuf": sleuf, "rol": str(positie.rol_id), "filament": str(filament),
+        "gram_per_mm": gram_per_mm,
+    }
+
+
 def printstatus(adres):
     try:
         adres = lan_adres(adres)
@@ -128,7 +152,9 @@ def printstatus(adres):
         bestand = status.get("filename")
         return {"label": labels.get(status.get("state"), "Status onbekend"),
                 "bestand": PurePosixPath(bestand).name[:150] if isinstance(bestand, str) else "",
-                "voortgang": voortgang, "actief": status.get("state") in {"printing", "paused"}}
+                "voortgang": voortgang, "actief": status.get("state") in {"printing", "paused"},
+                "staat": status.get("state"), "job": bestand[:512] if isinstance(bestand, str) else "",
+                "duur": _getal(status.get("total_duration")), "mm": _getal(status.get("filament_used"))}
     except (OSError, HTTPException, ValueError, KeyError, TypeError, AttributeError):
         return None
     finally:
@@ -137,6 +163,7 @@ def printstatus(adres):
 
 @login_required
 @require_safe
+@never_cache
 def overzicht(request, pk):
     printer = get_object_or_404(Printer, pk=pk)
     status = []
@@ -148,7 +175,10 @@ def overzicht(request, pk):
             fout = probleem.messages[0]
     else:
         fout = "Vul eerst het Creality-IP-adres in bij deze printer."
+    cfs_tijd = monotonic()
     printinfo = printstatus(printer.creality_ip) if printer.creality_ip else None
+    ontvangen = time()
+    actief = [(sleuf["box"], sleuf["sleuf"]) for sleuf in status if sleuf["actief"]]
     koppelingen = {
         (positie.cfs_box, positie.cfs_sleuf): positie
         for positie in printer.actieve_posities().filter(cfs_box__isnull=False).select_related("rol__filament")
@@ -177,8 +207,18 @@ def overzicht(request, pk):
     else:
         box_filter = ""
     automatisch = request.GET.get("live") == "1"
-    return render(request, "creality_cfs.html", {
+    meting = None
+    if printinfo and printinfo["mm"] is not None:
+        rol = None
+        if len(actief) == 1 and monotonic() - cfs_tijd <= 1:
+            box, sleuf = actief[0]
+            rol = _rolmeting(f"CFS{box:02d}-S{sleuf:02d}", koppelingen.get((box, sleuf)))
+        meting = {"mm": printinfo["mm"], "job": printinfo["job"], "duur": printinfo["duur"],
+                  "staat": printinfo["staat"], "tijd": ontvangen, "rol": rol}
+    sjabloon = "creality_cfs_status.html" if request.GET.get("fragment") == "1" else "creality_cfs.html"
+    return render(request, sjabloon, {
         "printer": printer, "boxen": per_box, "fout": fout, "automatisch": automatisch,
         "printinfo": printinfo, "actieve_sleuven": actieves, "box_filter": box_filter,
         "onbekende_boxen": sorted({box for box, _ in telemetrie} - box_ids),
+        "meting": meting, "interval": AlgemeneInstellingen.huidig().cfs_refresh_seconden,
     })

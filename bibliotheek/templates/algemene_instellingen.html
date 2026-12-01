@@ -7,7 +7,10 @@
 <form method="post" class="panel stack">
 {% csrf_token %}
 <h2>Standaardwaarden voor opdrachten</h2>
-{{ form.as_div }}
+{{ form.non_field_errors }}
+{% for veld in form %}{% if veld.name != "cfs_refresh_seconden" %}<div>{{ veld.as_field_group }}</div>{% endif %}{% endfor %}
+<h2>CFS-monitor</h2>
+<div>{{ form.cfs_refresh_seconden.as_field_group }}</div>
 <button>Instellingen opslaan</button>
 </form>
 </section>
