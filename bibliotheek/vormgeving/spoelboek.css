@@ -220,3 +220,9 @@ legend { font-weight: 700; margin-bottom: .5rem }
     border: .3rem solid #37433c;
 }
 @media (max-width: 40rem) { .cfs-sleuven { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+
+.printer-metrieken { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .75rem }
+.printer-metrieken > div { background: var(--surround, #f3f4ee); border-radius: .65rem; padding: .7rem }
+.printer-metrieken dt { font-weight: 600 }
+.printer-metrieken dd { margin: .25rem 0 0; font-variant-numeric: tabular-nums }
+.printer-metrieken small { display: block }

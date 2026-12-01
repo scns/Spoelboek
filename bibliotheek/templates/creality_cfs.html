@@ -1,7 +1,7 @@
 {% extends "basis.html" %}
 {% block inhoud %}
 <p><a href="{% url 'opslag' %}">Kasten en rekken</a> · <a href="{% url 'printer_posities' printer.pk %}">Geladen rollen</a></p>
-<h1>CFS-overzicht · {{ printer }}</h1>
+<h1>Live printerstatus · {{ printer }}</h1>
 {% if automatisch and printer.creality_ip %}
 <script src="{% url 'vormgeving' 'cfs-live.js' %}?v=2" defer></script>
 {% endif %}

@@ -2,12 +2,32 @@
 <section class="panel">
 <h2>Printerstatus</h2>
 {% if printinfo %}
-<p><strong>{{ printinfo.label }}</strong>{% if printinfo.bestand %} · {{ printinfo.bestand }}{% endif %}</p>
+<p><strong class="pill">{{ printinfo.label }}</strong>{% if printinfo.bestand %} · {{ printinfo.bestand }}{% endif %}</p>
+{% if printopdracht %}
+<p>Opdracht <a href="{% url 'opdracht_detail' printopdracht.pk %}">{{ printopdracht.ordernummer }} · {{ printopdracht.naam }}</a></p>
+{% endif %}
 {% if printinfo.actief and printinfo.voortgang != None %}
-<label>Laagvoortgang <progress value="{{ printinfo.voortgang }}" max="100"></progress> {{ printinfo.voortgang }}%</label>
+<label>{% if printinfo.laagvoortgang %}Laagvoortgang{% else %}Voortgang{% endif %}
+<progress value="{{ printinfo.voortgang }}" max="100"></progress> {{ printinfo.voortgang }}%</label>
+{% endif %}
+{% if printinfo.actief %}
+<dl class="printer-metrieken">
+{% if printinfo.verstreken %}<div><dt>Verstreken</dt><dd>{{ printinfo.verstreken }}</dd></div>{% endif %}
+<div><dt>Resterend</dt><dd>{{ printinfo.resterend|default:"Onbekend" }}</dd></div>
+{% if printinfo.lagen %}<div><dt>Laag</dt><dd>{{ printinfo.laag|default_if_none:"—" }} / {{ printinfo.lagen }}</dd></div>{% endif %}
+{% if printinfo.mm != None %}<div><dt>Filamentteller</dt><dd>{{ printinfo.mm|floatformat:1 }} mm</dd></div>{% endif %}
+</dl>
+{% endif %}
+{% if printinfo.temperaturen %}
+<dl class="printer-metrieken" aria-label="Temperaturen">
+{% for temperatuur in printinfo.temperaturen %}
+<div><dt>{{ temperatuur.label }}</dt>
+<dd>{% if temperatuur.gemeten != None %}{{ temperatuur.gemeten|floatformat:1 }} °C{% else %}—{% endif %}
+{% if temperatuur.doel != None %}<small>Doel {{ temperatuur.doel|floatformat:0 }} °C</small>{% endif %}</dd></div>
+{% endfor %}
+</dl>
 {% endif %}
 {% else %}<p>Printerstatus niet beschikbaar via Moonraker.</p>{% endif %}
-{% if printinfo and printinfo.mm != None %}<p>Filamentteller · {{ printinfo.mm|floatformat:1 }} mm</p>{% endif %}
 {% if actieve_sleuven %}<p>Actief volgens CFS · {{ actieve_sleuven|join:", " }}</p>{% endif %}
 <div class="actions">
 <a href="{% url 'creality_cfs' printer.pk %}{% if box_filter %}?box={{ box_filter }}{% endif %}">{% if automatisch %}Automatisch verversen stoppen{% else %}Nu verversen{% endif %}</a>
@@ -17,9 +37,14 @@
 </section>
 {% if fout %}<p role="status">{{ fout }} <a href="{% url 'printer_bewerken' printer.pk %}">Printer bewerken</a></p>{% endif %}
 {% if onbekende_boxen %}<p>De printer meldt ook box-ID {{ onbekende_boxen|join:", " }}. Controleer het ingestelde aantal en het eerste box-ID.</p>{% endif %}
-{% for box, sleuven in boxen.items %}
+{% for box, sleuven, klimaat in boxweergave %}
 <section class="panel cfs-box">
 <h2>CFS{{ box|stringformat:"02d" }}</h2>
+{% if klimaat %}
+<p>{% if klimaat.temperatuur != None %}{{ klimaat.temperatuur|floatformat:1 }} °C{% endif %}
+{% if klimaat.temperatuur != None and klimaat.luchtvochtigheid != None %} · {% endif %}
+{% if klimaat.luchtvochtigheid != None %}{{ klimaat.luchtvochtigheid|floatformat:0 }}% luchtvochtigheid{% endif %}</p>
+{% endif %}
 <div class="cfs-sleuven">
 {% for sleuf in sleuven %}
 <article class="cfs-sleuf{% if sleuf.actief %} cfs-actief{% endif %}">

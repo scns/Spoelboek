@@ -90,6 +90,15 @@ aan te maken volgens de opgeslagen indeling. Rollen in geldige vakken behouden
 hun plek. Kies **Locatie verwijderen** om een lege kast of een leeg rek te
 verwijderen.
 
+### Live printerstatus
+
+Open **Printers → Live printerstatus** bij een ingerichte Creality-printer.
+Je ziet de actuele print, voortgang, verstreken tijd, temperaturen en actieve
+CFS-sleuf. Resterende tijd en het klimaat per CFS-box worden getoond als de
+printer die gegevens levert. Gebruik het Spoelboek-ordernummer in de
+G-codebestandsnaam, bijvoorbeeld `ORD-202612-0004-deksel.gcode`, om vanuit de
+status direct naar de opdracht van die printer te gaan.
+
 ### Voorraad reserveren en rollen pakken
 
 - Zet een opdracht op **Gepland** of **In uitvoering** om het resterende
