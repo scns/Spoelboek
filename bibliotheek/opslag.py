@@ -3,6 +3,7 @@ from io import BytesIO
 from django import forms
 from django.contrib.auth.decorators import login_required
 from django.core import signing
+from django.core.paginator import Paginator
 from django.db import IntegrityError, OperationalError, transaction
 from django.db.models import Count, Q
 from django.http import HttpResponse
@@ -12,6 +13,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from .logboek import momentopname, registreer
 from .models import Opslaglocatie, Opslagplek, Rol
+from .opslagzoeken import zoek_vakken
 
 
 class LocatieForm(forms.ModelForm):
@@ -45,7 +47,12 @@ def overzicht(request):
         bezet=Count("plekken", filter=Q(plekken__rol__isnull=False)),
         capaciteit=Count("plekken"),
     )
-    return render(request, "opslag.html", {"locaties": locaties})
+    zoekterm = request.GET.get("q", "").strip()
+    pagina = None
+    if zoekterm:
+        vakken = zoek_vakken(zoekterm).select_related("locatie", "rol__filament").order_by("locatie__naam", "rij", "plaats")
+        pagina = Paginator(vakken, 50).get_page(request.GET.get("pagina"))
+    return render(request, "opslag.html", {"locaties": locaties, "zoekterm": zoekterm, "vakpagina": pagina})
 
 
 @login_required

@@ -49,6 +49,35 @@
     <h1>Kasten en rekken</h1>
     <a class="button" href="{% url 'opslag_nieuw' %}">Locatie toevoegen</a>
 </div>
+<form class="panel row filters" method="get">
+    <label class="search">Zoeken op vakcode of kastnaam
+        <input type="search" name="q" value="{{ zoekterm }}" placeholder="K03-R02-P04">
+    </label>
+    <button>Zoeken</button>
+    {% if zoekterm %}<a href="{% url 'opslag' %}">Wis zoekopdracht</a>{% endif %}
+</form>
+{% if zoekterm %}
+<section class="panel table-wrap">
+<h2>Gevonden vakken</h2>
+<table>
+<thead><tr><th>Locatie</th><th>Vakcode</th><th>Rol</th></tr></thead>
+<tbody>
+{% for vak in vakpagina %}
+<tr><td><a href="{% url 'opslag_detail' vak.locatie_id %}">{{ vak.locatie }}</a></td>
+<th scope="row"><a href="{% url 'opslag_plek' vak.pk %}">{{ vak.vaknummer }}</a></th>
+<td>{% if vak.rol_id %}<a href="{% url 'rol_bewerken' vak.rol_id %}">Rol {{ vak.rol_id }} · {{ vak.rol.filament }}</a>{% else %}Vrij{% endif %}</td></tr>
+{% empty %}<tr><td colspan="3">Geen vakken gevonden.</td></tr>{% endfor %}
+</tbody>
+</table>
+{% if vakpagina.has_other_pages %}
+<nav aria-label="Zoekresultaten per pagina">
+{% if vakpagina.has_previous %}<a href="?q={{ zoekterm|urlencode }}&amp;pagina={{ vakpagina.previous_page_number }}">Vorige</a>{% endif %}
+<span>Pagina {{ vakpagina.number }} van {{ vakpagina.paginator.num_pages }}</span>
+{% if vakpagina.has_next %}<a href="?q={{ zoekterm|urlencode }}&amp;pagina={{ vakpagina.next_page_number }}">Volgende</a>{% endif %}
+</nav>
+{% endif %}
+</section>
+{% else %}
 <div class="panel table-wrap">
 {% if locaties %}
 <table>
@@ -65,5 +94,6 @@
 <p>Voeg een kast, rek of andere opslaglocatie toe om je rollen een plek te geven.</p>
 {% endif %}
 </div>
+{% endif %}
 {% endif %}
 {% endblock %}
