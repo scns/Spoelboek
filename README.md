@@ -19,15 +19,47 @@ staan in je eigen installatie.
 
 | Onderdeel | Functies |
 | --- | --- |
-| Voorraad | Kleurenkaarten of compacte lijst, proefprints, restgewichten, bulkbewerking, QR-rollabels en verbruiksboekingen |
-| Inkoop | Bestellingen, ontvangst per aankoopregel, leveranciers, prijshistorie en import uit SpoolmanDB |
-| Verkoop | Orderboek, klanten met verzend- en factuuradres, adreslabels, printers, materiaalkosten en verkoopmarge |
+| Voorraad | Kleurenkaarten, proefprints, rollen wegen, kastvakken, QR-labels en voorraadreserveringen |
+| Inkoop | Bestellingen, deelontvangst, leveranciers, inkoopvoorstellen en vergelijking met SpoolmanDB |
+| Verkoop | Offerte- en ordernummers, orderbord, klanten, werkbonnen en nacalculatie |
+| Printers | Printerprofielen en geladen rollen, live status via Moonraker, Creality CFS-boxen en verbruiksmetingen op de achtergrond |
 | Bestanden | STL-ramingen en opgeslagen Creality Print-3MF-projecten met preview, kleurplanning en meerdere categorieën |
 | Financiën | Uitgaven- en verkoopoverzichten per valuta met filters, grafieken voor inkoop en inzicht in ontbrekende prijzen |
 
+## Printer toevoegen
+
+1. Ga naar **Beheer → Printers → Printer toevoegen**. Vul de naam, het type,
+   de valuta en de kostprijs per uur in. Daarna kun je de printer aan opdrachten koppelen.
+2. Gebruik je een Creality-printer met de ondersteunde lokale WebSocket en
+   Moonraker, zoals een K2? Vul dan het lokale **Creality-IP-adres** in.
+   Stel voor CFS het aantal boxen in van **0 tot 4**. Spoelboek maakt vier
+   vaste sleuven per box aan. Gebruik het eerste box-ID dat jouw printer meldt.
+3. Open **Geladen rollen** en koppel je fysieke rollen aan de juiste sleuven.
+   De boxen verschijnen ook onder **Voorraad → Kasten en rekken**. Via
+   **Live printerstatus** zie je onder meer printvoortgang, temperaturen
+   en de actieve CFS-sleuf.
+
+Laat je Spoelboek-server de printer bereiken op de lokale Creality WebSocket
+(poort 9999) en Moonraker (poort 7125). Met de aparte Linux-service kun je ook
+meten als geen browser openstaat. In het CFS-overzicht kun je een opgeslagen
+schatting controleren en daarna het verbruik bevestigen en boeken.
+[Live printerstatus gebruiken](docs/gebruik.md#live-printerstatus) · [CFS-monitor op Linux instellen](install.md#cfs-monitor-op-de-achtergrond)
+
 ## Screenshots
 
-Deze screenshots zijn gemaakt in Spoelboek v0.0.23 met fictieve gegevens.
+De screenshots gebruiken demonstratiegegevens. De drie printer- en CFS-schermen zijn gemaakt met Spoelboek v0.0.35 en gesimuleerde printergegevens.
+
+### Printer toevoegen
+
+![Printerformulier met type, uurtarief, lokaal Creality-IP en twee ingestelde CFS-boxen](docs/screenshots/printer-toevoegen.webp)
+
+### Live printerstatus
+
+![Actieve print met gekoppeld ordernummer, voortgang, temperatuur en actieve CFS-sleuf](docs/screenshots/live-printerstatus.webp)
+
+### CFS-boxen bij Kasten en rekken
+
+![Het opslagoverzicht met een werkbankrek en twee CFS-boxen met hun bezetting](docs/screenshots/cfs-kasten.webp)
 
 ### Mijn kleuren
 
