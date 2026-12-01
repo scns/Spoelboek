@@ -125,6 +125,7 @@ def detail(request, pk):
     if tab not in tabs:
         tab = "rollen"
     context = {"kleur": kleur, "tab": tab, "tabs": tabs}
+    context["eigen_velden"] = tuple(kleur.eigen_velden.items())
     if tab == "rollen":
         context["rollen"] = kleur.rollen.select_related("aankoopregel", "opslagplek__locatie", "printerpositie__printer")
     elif tab == "proefprints":
