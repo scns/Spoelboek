@@ -1,5 +1,10 @@
 # Versielogboek van Spoelboek
 
+## v0.0.38
+
+- Kleurkaarten tonen alleen open opdrachten. Afgeronde en geannuleerde orders blijven terug te vinden op het tabblad **Orders** van de kleur.
+- Wijzig een orderstatus direct in de tabel, op het orderbord of op de orderpagina.
+
 ## v0.0.37
 
 - Bekijk per rol de afgeschreven grammen, datum en gekoppelde opdracht in het verbruikslog.
