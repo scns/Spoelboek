@@ -8,7 +8,7 @@ from . import printerposities, rolreserveringen
 from . import materiaalposities
 from . import werkbon
 from . import voorraadfilters
-from . import werkplaats
+from . import spoeltypes, werkplaats
 
 urlpatterns = [
     path("aankopen/<int:pk>/labels/", bulklabels.afdrukken, {"soort": "rollen"}, name="aankoop_labels"),
@@ -68,6 +68,8 @@ urlpatterns = [
     path("rollen/filters/opslaan/", voorraadfilters.opslaan, name="voorraadfilter_opslaan"),
     path("rollen/filters/<int:pk>/", voorraadfilters.openen, name="voorraadfilter_openen"),
     path("rollen/filters/<int:pk>/verwijderen/", voorraadfilters.verwijderen, name="voorraadfilter_verwijderen"),
+    path("spoeltypes/", spoeltypes.beheren, name="spoeltypes"),
+    path("spoeltypes/<int:pk>/", spoeltypes.beheren, name="spoeltype_bewerken"),
     path("rollen/scannen/", rolscanner.scannen, name="rolscanner"),
     path("rollen/", views.rollen, name="rollen"),
     path("rol/<int:pk>/gewichtsgeschiedenis/", rolgeschiedenis.geschiedenis, name="rolgeschiedenis"),
