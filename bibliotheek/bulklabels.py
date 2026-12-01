@@ -75,15 +75,31 @@ def afdrukken(request, pk, soort):
     if soort == "rol":
         standaard = [*standaard, "diameter", "batch"]
     velden = request.session.get(sleutel, standaard)
+    lettergrootte = request.session.get("etiket_lettergrootte", "8")
+    qr_positie = request.session.get("etiket_qr_positie", "rechts")
     if request.GET.get("indeling") == "1":
         selectie = set(request.GET.getlist("veld"))
-        velden = [veld for veld in beschikbare if veld in selectie] or standaard
+        velden = [veld for veld in beschikbare if veld in selectie]
+        def rang(veld):
+            waarde = request.GET.get(f"rang_{veld}", "")
+            return int(waarde) if waarde in {str(n) for n in range(1, len(beschikbare) + 1)} else len(beschikbare) + 1
+
+        velden = sorted(velden, key=rang) or standaard
         request.session[sleutel] = velden
+        if request.GET.get("lettergrootte") in {"6", "7", "8", "9", "10", "11", "12"}:
+            lettergrootte = request.session["etiket_lettergrootte"] = request.GET["lettergrootte"]
+        if request.GET.get("qr_positie") in {"links", "rechts"}:
+            qr_positie = request.session["etiket_qr_positie"] = request.GET["qr_positie"]
+    opties = [*velden, *(code for code in beschikbare if code not in velden)]
+    for label in labels:
+        label["regels"] = [(code, label.get(code)) for code in velden if code != "qr"]
     breedte, hoogte, _ = presets[preset]
     qr_maat = min(17, hoogte - 4, max(10, breedte * 35 // 100))
     bladen = [labels[i:i + 24] for i in range(0, len(labels), 24)] if preset == "a4" else [labels]
     return render(request, "bulklabels.html", {
         "titel": titel, "terug": terug, "bladen": bladen, "labels": labels,
         "presets": presets, "preset": preset, "breedte": breedte, "hoogte": hoogte, "qr_maat": qr_maat,
-        "beschikbare": beschikbare, "velden": velden,
+        "veldopties": [(code, beschikbare[code]) for code in opties], "velden": velden,
+        "lettergroottes": ["6", "7", "8", "9", "10", "11", "12"], "lettergrootte": lettergrootte,
+        "qr_positie": qr_positie,
     })
