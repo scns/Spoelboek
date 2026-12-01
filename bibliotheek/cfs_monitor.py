@@ -19,6 +19,9 @@ def _nieuwe_print(meting):
 
 def verwerk_meting(log, meting, interval):
     """Geef het actuele meetresultaat en eventueel een zojuist afgesloten print terug."""
+    if log and not log["resultaat"] and meting and meting["staat"] == "standby" and not meting["job"]:
+        log["resultaat"] = "Onvolledig"
+        return log, log
     if not meting or not meting["job"]:
         if log and not log["resultaat"]:
             log["vorige"]["rol"] = None

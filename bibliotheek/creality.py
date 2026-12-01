@@ -187,7 +187,11 @@ def cfs_koppelingen(printer):
 
 def filamentmeting(telemetrie, koppelingen):
     printinfo = telemetrie["printinfo"]
-    if not printinfo or printinfo["mm"] is None:
+    if not printinfo:
+        return None
+    if printinfo["staat"] == "standby" and not printinfo["job"]:
+        return {"staat": "standby", "job": ""}
+    if printinfo["mm"] is None:
         return None
     actief = [(sleuf["box"], sleuf["sleuf"]) for sleuf in telemetrie["sleuven"] if sleuf["actief"]]
     rol = None
