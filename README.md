@@ -22,11 +22,9 @@ staan in je eigen installatie.
 | Voorraad | Kleurenkaarten, proefprints, rollen wegen, kastvakken, QR-labels en voorraadreserveringen |
 | Inkoop | Bestellingen, deelontvangst, leveranciers, inkoopvoorstellen en vergelijking met SpoolmanDB |
 | Verkoop | Offerte- en ordernummers, orderbord, klanten, werkbonnen en nacalculatie |
-| Printers | Printerprofielen en geladen rollen, live status via Moonraker, Creality CFS-boxen, verbruiksmetingen op de achtergrond en boekingsvoorstellen uit Moonraker of OctoPrint |
+| Printers | Printerprofielen en geladen rollen, live status via Moonraker, Creality CFS-boxen, verbruiksmetingen op de achtergrond en boekingsvoorstellen uit [Moonraker of OctoPrint](integrations/printersoftware/README.md) |
 | Bestanden | STL-ramingen en opgeslagen Creality Print-3MF-projecten met preview, kleurplanning en meerdere categorieën |
 | Financiën | Uitgaven- en verkoopoverzichten per valuta met filters, grafieken voor inkoop en inzicht in ontbrekende prijzen |
-
-Zie ook [Moonraker en OctoPrint koppelen](integrations/printersoftware/README.md) voor verbruiksvoorstellen van andere printers.
 
 ## Printer toevoegen
 
