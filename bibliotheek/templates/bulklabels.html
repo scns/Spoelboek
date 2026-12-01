@@ -9,11 +9,14 @@ body { font: 1rem system-ui, sans-serif; margin: 1rem; color: #162921 }
 .blad { display: flex; flex-wrap: wrap }
 .label { box-sizing: border-box; width: {{ breedte }}mm; height: {{ hoogte }}mm; border: 1px solid #444;
     padding: 2mm; display: grid; grid-template-columns: minmax(0, 1fr) {{ qr_maat }}mm; gap: 1mm;
-    align-items: center; overflow: hidden; overflow-wrap: anywhere; break-inside: avoid; font-size: 8pt }
+    align-items: center; overflow: hidden; overflow-wrap: anywhere; break-inside: avoid; font-size: {{ lettergrootte }}pt }
+.label.qr-links:not(.zonder-qr) { grid-template-columns: {{ qr_maat }}mm minmax(0, 1fr) }
+.label.qr-links img { grid-area: 1 / 1 }
+.label.qr-links:not(.zonder-qr) .label-tekst { grid-area: 1 / 2 }
 .label.zonder-qr { grid-template-columns: minmax(0, 1fr) }
 .kleurvlak-label { display: inline-block; width: 4mm; height: 3mm; border: 1px solid #444; print-color-adjust: exact }
 .label img { width: {{ qr_maat }}mm; height: {{ qr_maat }}mm }
-.label strong { display: block; font-size: 10pt }
+.label strong { display: block; font-size: 1.15em }
 {% if preset == "a4" %}
 @page { size: A4; margin: 10mm }
 .blad { width: 189mm }
@@ -41,8 +44,18 @@ body { font: 1rem system-ui, sans-serif; margin: 1rem; color: #162921 }
 </select></label>
 <fieldset><legend>Velden op het label</legend>
 <input type="hidden" name="indeling" value="1">
-{% for code, naam in beschikbare.items %}<label><input type="checkbox" name="veld" value="{{ code }}"{% if code in velden %} checked{% endif %}> {{ naam }}</label>{% endfor %}
+<p>Positie 1 staat bovenaan. Velden met dezelfde positie volgen de volgorde hieronder. Stel de QR-positie apart in.</p>
+{% for code, naam in veldopties %}
+<div><label><input type="checkbox" name="veld" value="{{ code }}"{% if code in velden %} checked{% endif %}> {{ naam }}</label>
+{% if code != "qr" %}<label>Positie <input type="number" name="rang_{{ code }}" aria-label="Positie van {{ naam }}" min="1" max="{{ veldopties|length }}" value="{{ forloop.counter }}"></label>{% endif %}</div>
+{% endfor %}
 </fieldset>
+<label>Lettergrootte
+<select name="lettergrootte">{% for pt in lettergroottes %}<option{% if pt == lettergrootte %} selected{% endif %}>{{ pt }}</option>{% endfor %}</select> pt
+</label>
+<label>QR-positie
+<select name="qr_positie"><option value="links"{% if qr_positie == "links" %} selected{% endif %}>Links</option><option value="rechts"{% if qr_positie == "rechts" %} selected{% endif %}>Rechts</option></select>
+</label>
 <button>Indeling toepassen</button>
 {% if labels %}<button type="button" onclick="window.print()">{% if labels|length == 1 %}Label printen{% else %}Alle labels printen{% endif %}</button>{% endif %}
 </form>
@@ -52,16 +65,12 @@ body { font: 1rem system-ui, sans-serif; margin: 1rem; color: #162921 }
 {% for blad in bladen %}
 <div class="blad">
 {% for label in blad %}
-<div class="label{% if 'qr' not in velden %} zonder-qr{% endif %}"><div>
-{% if "code" in velden %}<strong>{{ label.code }}</strong>{% endif %}
-{% if "naam" in velden and label.naam %}<div>{{ label.naam }}</div>{% endif %}
-{% if "merk" in velden and label.merk %}<div>{{ label.merk }}{% if "productlijn" in velden and label.productlijn %} · {{ label.productlijn }}{% endif %}</div>
-{% elif "productlijn" in velden and label.productlijn %}<div>{{ label.productlijn }}</div>{% endif %}
-{% if "rol" in velden and label.rol %}<div>{{ label.rol }}</div>{% endif %}
-{% if "materiaal" in velden and label.materiaal %}<div>{{ label.materiaal }}</div>{% endif %}
-{% if "diameter" in velden and label.diameter %}<div>{{ label.diameter }}</div>{% endif %}
-{% if "batch" in velden and label.batch %}<div>{{ label.batch }}</div>{% endif %}
-{% if "kleur" in velden %}{% for hexkleur in label.kleuren %}<span class="kleurvlak-label" style="background-color:{{ hexkleur }}" aria-label="{{ hexkleur }}"></span>{% endfor %}{% endif %}
+<div class="label qr-{{ qr_positie }}{% if 'qr' not in velden %} zonder-qr{% endif %}"><div class="label-tekst">
+{% for code, waarde in label.regels %}
+{% if code == "kleur" %}{% for hexkleur in label.kleuren %}<span class="kleurvlak-label" style="background-color:{{ hexkleur }}" aria-label="{{ hexkleur }}"></span>{% endfor %}
+{% elif code == "code" %}<strong>{{ waarde }}</strong>
+{% elif waarde %}<div>{{ waarde }}</div>{% endif %}
+{% endfor %}
 </div>{% if "qr" in velden %}<img src="{{ label.qr }}" alt="QR-code voor {{ label.code }}">{% endif %}</div>
 {% endfor %}
 </div>
