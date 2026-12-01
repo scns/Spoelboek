@@ -18,7 +18,8 @@ from .voorraadplanning import voorraadplanning
 class BoekingForm(forms.Form):
     opdracht = forms.ModelChoiceField(queryset=Opdracht.objects.none(), required=False)
     mislukt = forms.BooleanField(required=False, label="Mislukte of geannuleerde print")
-    tekort_akkoord = forms.BooleanField(required=False, label="Boek ook als hierdoor andere opdrachten tekortkomen")
+    tekort_akkoord = forms.BooleanField(required=False, label="Boek ook als hierdoor andere opdrachten tekortkomen",
+        help_text="Vink alleen aan als je de extra tekorten bij gereserveerde opdrachten accepteert.")
 
     def __init__(self, *args, meting, **kwargs):
         super().__init__(*args, **kwargs)

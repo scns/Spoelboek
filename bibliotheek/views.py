@@ -18,6 +18,7 @@ from . import csvexport
 from .forms import AankoopForm, FilamentForm, FinancieelfilterForm, LeverancierForm, ProefprintForm, Regels, RolForm, RollenBewerkenForm
 from .financien import overzicht, verkoopoverzicht
 from .logboek import momentopname, registreer
+from .verbruikscorrectie import recente_boekingen
 from .models import Aankoop, Aankoopregel, Filament, Klant, Leverancier, Logboekregel, Opdracht, Printer, Proefprint, Rol, Verbruik, Voorraadfilter
 from .opslagzoeken import zoek_vakken
 from .voorraadfilters import PLEKKEN
@@ -218,6 +219,7 @@ def _rol_form(request, kleur, instantie=None):
         return redirect("detail", kleur.pk)
     return render(request, "formulier.html", {
         "form": form, "title": "Rol bewerken" if instantie else "Losse rol toevoegen", "kleur": kleur,
+        "rol": instantie, "toon_rolverbruik": bool(instantie), "rolboekingen": recente_boekingen(instantie) if instantie else None,
     })
 
 
@@ -335,6 +337,7 @@ def rollen(request):
     return render(request, "rollen.html", {
         **filters, "filters": urlencode(filters), "pagina": pagina, "form": form,
         "geselecteerd": request.POST.getlist("rollen"), "detailrol": detailrol,
+        "rolboekingen": recente_boekingen(detailrol) if detailrol else None,
         "groep": groep, "groepen": [(code, titel) for code, (titel, veld) in ROLGROEPEN.items()],
         "kolomopties": ROLKOLOMMEN, "kolommen": kolommen, "kolomtotaal": 3 + len(kolommen),
         "plekken": PLEKKEN, "opgeslagen_filters": Voorraadfilter.objects.filter(gebruiker=request.user),

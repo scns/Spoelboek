@@ -91,7 +91,13 @@ class RolForm(forms.ModelForm):
         fields = ["op", "verzegeld", "gearchiveerd", "batch", "geopend_op", "leeggewicht_gram", "restgewicht_gram"]
         widgets = {"geopend_op": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})}
         labels = {"op": "Rol is leeg", "restgewicht_gram": "Netto restgewicht (g)"}
-        help_texts = {"restgewicht_gram": "Als je een gemeten gewicht inclusief spoel invult, krijgt de berekening voorrang."}
+        help_texts = {
+            "op": "Vink aan als er geen bruikbaar filament meer op de rol zit.",
+            "verzegeld": "Vink aan zolang de verpakking ongeopend is. Een nieuwe verbruiksboeking opent de rol.",
+            "gearchiveerd": "Verbergt de rol uit de beschikbare voorraad en bewaart de geschiedenis.",
+            "batch": "Het lot- of batchnummer op de spoel of verpakking. Laat leeg als het onbekend is.",
+            "restgewicht_gram": "Vul alleen het gewicht van het filament in. Bij een brutometing wordt dit berekend.",
+        }
 
     def clean(self):
         gegevens = super().clean()
@@ -222,6 +228,7 @@ class AankoopForm(forms.ModelForm):
 
 class AankoopregelForm(forms.ModelForm):
     barcode = forms.CharField(max_length=80, required=False, label="Barcode scannen",
+                              help_text="Een bekende barcode selecteert de kleur. Koppel een nieuwe barcode vanaf de status Binnen.",
                               widget=forms.TextInput(attrs={"autocomplete": "off"}))
 
     def __init__(self, *args, **kwargs):
@@ -252,6 +259,7 @@ class AankoopregelForm(forms.ModelForm):
     binnen = forms.TypedChoiceField(
         label="Ontvangststatus", choices=[("True", "Binnen"), ("False", "Besteld")],
         coerce=lambda waarde: waarde == "True", empty_value=None, required=False,
+        help_text="Kies Besteld voor rollen onderweg en Binnen zodra je ze hebt ontvangen.",
     )
 
     def clean_binnen(self):

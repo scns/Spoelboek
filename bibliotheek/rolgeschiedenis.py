@@ -8,13 +8,14 @@ from .models import Logboekregel, Rol
 
 def handmatige_gewichten(rol):
     regels = Logboekregel.objects.filter(
-        record__startswith=f"Rol #{rol.pk} · ", actie__in=["Toegevoegd", "Bewerkt"],
+        record__startswith=f"Rol #{rol.pk} · ", actie__in=["Toegevoegd", "Bewerkt", "Verbruik gecorrigeerd"],
     ).iterator()
     for regel in regels:
         for wijziging in regel.wijzigingen:
             if wijziging["veld"] == "Restgewicht gram":
                 waarde = wijziging["na"]
-                yield regel.tijdstip, int(waarde) if waarde else None, "Handmatig vastgelegd"
+                bron = "Verbruik gecorrigeerd" if regel.actie == "Verbruik gecorrigeerd" else "Handmatig vastgelegd"
+                yield regel.tijdstip, int(waarde) if waarde else None, bron
 
 
 @login_required

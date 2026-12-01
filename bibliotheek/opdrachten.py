@@ -5,6 +5,7 @@ from uuid import uuid4
 from django import forms
 from django.contrib.auth.decorators import login_required
 from django.core import signing
+from django.core.paginator import Paginator
 from django.db import OperationalError, transaction
 from django.db.models import Count, F, Q, Sum, Window
 from django.db.models.functions import RowNumber
@@ -145,9 +146,11 @@ ExtraFilamenten = forms.inlineformset_factory(
 
 
 class VerbruikForm(forms.Form):
-    gram = forms.IntegerField(min_value=1, max_value=2147483647, label="Gebruikt filament (g)")
+    gram = forms.IntegerField(min_value=1, max_value=2147483647, label="Gebruikt filament (g)",
+                              help_text="Vul de af te schrijven grammen filament in, zonder het gewicht van de spoel.")
     opdracht = forms.ModelChoiceField(queryset=Opdracht.objects.all(), required=False, empty_label="Geen opdracht")
-    mislukte_print = forms.BooleanField(required=False, label="Mislukte print")
+    mislukte_print = forms.BooleanField(required=False, label="Mislukte print",
+                                       help_text="Schrijft het verbruik af en telt het apart mee als mislukt bij de opdracht.")
     projectnaam = forms.CharField(max_length=160, required=False, label="Projectnotitie")
     reservering_bevestiging = forms.CharField(required=False, widget=forms.HiddenInput, max_length=8192)
     boekingscode = forms.UUIDField(initial=uuid4, widget=forms.HiddenInput)
@@ -467,7 +470,8 @@ def verbruik_boeken(request, pk):
                 return redirect("verbruik_boeken", pk=rol.pk)
 
     return render(request, "verbruik.html", {
-        "form": form, "rol": rol, "boekingen": rol.verbruik.select_related("opdracht")[:25],
+        "form": form, "rol": rol,
+        "boekingen": Paginator(rol.verbruik.select_related("opdracht"), 25).get_page(request.GET.get("boekingen")),
         "scanplek": scanplek(request), "geraakt": geraakt, "bevestiging": bevestiging,
     })
 

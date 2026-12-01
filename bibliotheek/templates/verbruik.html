@@ -17,9 +17,6 @@
 <input type="hidden" name="reservering_bevestiging" value="{{ bevestiging }}">
 <button>Toch boeken</button>
 {% else %}<button>Verbruik opslaan</button>{% endif %}</form>
-<h2>Recente boekingen</h2>
-<ul>{% for boeking in boekingen %}
-<li>{{ boeking.tijdstip|date:"d-m-Y H:i" }} · {{ boeking.gram }} g{% if boeking.mislukte_print %} · Mislukte print{% endif %}{% if boeking.opdracht_id %} · <a href="{% url 'opdracht_detail' boeking.opdracht_id %}">{{ boeking.opdracht }}</a>{% endif %}{% if boeking.projectnaam %} · {{ boeking.projectnaam }}{% endif %}</li>
-{% empty %}<li>Er is nog geen verbruik geboekt.</li>{% endfor %}</ul>
+{% include "rol_verbruikslog.html" %}
 </section>
 {% endblock %}
