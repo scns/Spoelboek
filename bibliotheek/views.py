@@ -314,7 +314,11 @@ def rol_qr(request, pk):
 
 @login_required
 def catalogus(request):
-    q = request.GET.get("q", "").strip()
+    kleur_keuze = request.GET.get("kleur", "")
+    vergelijken = None
+    if re.fullmatch(r"[0-9]{1,18}", kleur_keuze):
+        vergelijken = get_object_or_404(Filament, pk=int(kleur_keuze))
+    q = request.GET.get("q", vergelijken.kleur if vergelijken else "").strip()
     merk = request.GET.get("merk", "").strip()
     materiaal = request.GET.get("materiaal", "").strip()
     gezocht = bool(q or merk or materiaal)
@@ -345,7 +349,7 @@ def catalogus(request):
             resultaten.append(record)
     return render(request, "catalogus.html", {
         "q": q, "merk": merk, "materiaal": materiaal, "merken": merken, "materialen": materialen,
-        "gezocht": gezocht, "aantal": len(resultaten), "fout": fout,
+        "gezocht": gezocht, "vergelijken": vergelijken, "aantal": len(resultaten), "fout": fout,
         "resultaten": [dict(record, kleurstalen=bron.kleurstalen(record)) for record in resultaten[:60]],
     })
 

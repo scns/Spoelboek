@@ -11,7 +11,7 @@ from . import creality, printerposities, rolreserveringen
 from . import materiaalposities
 from . import werkbon
 from . import voorraadfilters
-from . import voorraadimport
+from . import catalogusvergelijking, voorraadimport
 from . import spoeltypes, werkplaats
 
 urlpatterns = [
@@ -24,6 +24,7 @@ urlpatterns = [
     path("uitloggen/", LogoutView.as_view(), name="logout"),
     path("kleur/nieuw/", views.filament_form, name="filament_nieuw"),
     path("kleur/<int:pk>/", views.detail, name="detail"),
+    path("kleur/<int:pk>/catalogus-vergelijken/", catalogusvergelijking.vergelijken, name="catalogus_vergelijken"),
     path("kleur/<int:pk>/bewerken/", views.filament_form, name="filament_bewerken"),
     path("kleur/<int:pk>/proefprint/", views.proefprint, name="proefprint"),
     path("kleur/<int:pk>/rol/", views.rol, name="rol_nieuw"),

@@ -1,0 +1,19 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<p><a href="{% url 'catalogus' %}?kleur={{ kleur.pk }}">Terug naar de catalogus</a> · <a href="{% url 'detail' kleur.pk %}">Terug naar de kleurkaart</a></p>
+<h1>Vergelijk met SpoolmanDB</h1>
+<p>{{ kleur }}</p>
+{% if fout %}<p role="alert">{{ fout }}</p>{% endif %}
+{% if verschillen %}
+<p>Vink alleen aan welke waarden je wilt overnemen.</p>
+<form method="post" class="panel table-wrap">
+{% csrf_token %}{{ form.voorstel }}
+<table><thead><tr><th>Veld</th><th>Spoelboek</th><th>SpoolmanDB</th><th>Overnemen</th></tr></thead>
+<tbody>{% for veld, rij in verschillen.items %}
+<tr><th scope="row">{{ rij.0 }}</th><td>{{ rij.1|default:"—" }}</td><td>{{ rij.2 }}</td>
+<td><input type="checkbox" name="veld" value="{{ veld }}" aria-label="{{ rij.0 }} overnemen"></td></tr>
+{% endfor %}</tbody></table>
+<button>Geselecteerde waarden opslaan</button>
+</form>
+{% elif not fout %}<p>Er zijn geen afwijkende cataloguswaarden beschikbaar.</p>{% endif %}
+{% endblock %}
