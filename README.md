@@ -26,6 +26,8 @@ staan in je eigen installatie.
 | Bestanden | STL-ramingen en opgeslagen Creality Print-3MF-projecten met preview, kleurplanning en meerdere categorieën |
 | Financiën | Uitgaven- en verkoopoverzichten per valuta met filters, grafieken voor inkoop en inzicht in ontbrekende prijzen |
 
+Zie ook [Moonraker en OctoPrint koppelen](integrations/printersoftware/README.md) voor verbruiksvoorstellen van andere printers.
+
 ## Printer toevoegen
 
 1. Ga naar **Beheer → Printers → Printer toevoegen**. Vul de naam, het type,
@@ -85,5 +87,3 @@ Maak eerst een back-up van de datamap.
 Spoelboek is beschikbaar onder de [MIT-licentie](LICENSE).
 Ondersteunde gegevensbronnen zijn de [SpoolmanDB-filamentcatalogus](https://github.com/Donkie/SpoolmanDB)
 en de [PDOK Locatieserver](https://www.pdok.nl/pdok-locatieserver) voor Nederlandse adresgegevens.
-
-Zie ook [Moonraker en OctoPrint koppelen](integrations/printersoftware/README.md) voor verbruiksvoorstellen van andere printers.

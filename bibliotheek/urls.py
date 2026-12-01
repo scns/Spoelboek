@@ -2,11 +2,11 @@ from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
 
 from . import verbruikscorrectie
-from . import deelontvangst, printerimport
+from . import deelontvangst
 from . import cfs_boeken
 from . import algemeen, bulklabels, opdrachten, opslag, projectbestanden, rolgeschiedenis, stamgegevens, views, voorraadplanning, vormgeving
 
-from . import rolscanner
+from . import printerimport, rolscanner
 from . import voorraadcontrole
 
 from . import creality, printerposities, rolreserveringen
