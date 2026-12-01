@@ -502,11 +502,22 @@ def aankoop_form(request, pk=None, bron_pk=None):
             if nieuw:
                 registreer(request, aankoop.leverancier, "Toegevoegd")
         aankoop.save()
+        for regel in regels.forms:
+            data = regel.cleaned_data
+            if data.get("nieuwe_barcode") and not data.get("DELETE"):
+                kleur = Filament.objects.select_for_update().get(pk=data["filament"].pk)
+                if kleur.barcode != data["nieuwe_barcode"]:
+                    voor_kleur = momentopname(kleur)
+                    kleur.barcode = data["nieuwe_barcode"]
+                    kleur.save(update_fields=["barcode"])
+                    registreer(request, kleur, "Bewerkt", voor_kleur)
         _bewaar_aankoopregels(regels, vorige_regels)
         registreer(request, aankoop, "Bewerkt" if pk else "Toegevoegd", voor)
         return redirect(f"{reverse('aankopen')}#aankoop-{aankoop.pk}")
     return render(request, "aankoop_form.html", {
         "form": form, "regels": regels, "bewerken": bool(pk), "origineel": origineel,
+        "barcodes": {code.upper(): kleur for code, kleur in
+                     Filament.objects.exclude(barcode__isnull=True).values_list("barcode", "pk")},
     })
 
 

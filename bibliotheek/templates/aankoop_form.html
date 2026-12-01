@@ -18,7 +18,7 @@
 {% endif %}
 {% endfor %}
 </div>
-<fieldset><legend>Gekochte rollen</legend>{{ regels.management_form }}{{ regels.non_form_errors }}
+<fieldset><legend>Gekochte rollen</legend><p>Scan een barcode om een kleur te selecteren. Voor een nieuwe barcode kies je de kleur en zet je de regel op Binnen.</p>{{ regels.management_form }}{{ regels.non_form_errors }}
 <div id="regels">{% for regel in regels %}{% include "aankoop_regel.html" %}{% endfor %}</div>
 <template id="lege-regel">{% include "aankoop_regel.html" with regel=regels.empty_form %}</template>
 <button type="button" class="secondary" id="regel-toevoegen">Aankoopregel toevoegen</button>
@@ -39,7 +39,9 @@
   werkLeveranciersveldenBij();
 }
 </script>
+{{ barcodes|json_script:"aankoop-barcodes" }}
 <script>
+const barcodes = JSON.parse(document.getElementById("aankoop-barcodes").textContent);
 const lijst = document.getElementById('regels');
 const teller = document.getElementById('id_regels-TOTAL_FORMS');
 const leeg = document.getElementById('lege-regel');
@@ -50,6 +52,21 @@ function werkKnopBij() {
   toevoegen.disabled = Number(teller.value) - overgeslagen >= maximum;
 }
 lijst.addEventListener('change', werkKnopBij);
+function kiesBarcode(veld) {
+  const code = veld.value.trim().toUpperCase();
+  if (Object.hasOwn(barcodes, code) && code) {
+    veld.closest('.line').querySelector('select[name$="-filament"]').value = barcodes[code];
+  }
+}
+lijst.addEventListener('change', event => {
+  if (event.target.name?.endsWith('-barcode')) kiesBarcode(event.target);
+});
+lijst.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && event.target.name?.endsWith('-barcode')) {
+    event.preventDefault();
+    kiesBarcode(event.target);
+  }
+});
 werkKnopBij();
 toevoegen.addEventListener('click', () => {
   lijst.insertAdjacentHTML('beforeend', leeg.innerHTML.replaceAll('__prefix__', teller.value));
