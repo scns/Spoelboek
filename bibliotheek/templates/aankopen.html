@@ -3,7 +3,7 @@
 <form class="panel row filters">
 <label>Leverancier<select name="leverancier"><option value="">Alle leveranciers</option>{% for item in leveranciers %}<option value="{{ item.pk }}" {% if leverancier == item.pk|stringformat:"s" %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
 <label>Kleur<select name="kleur"><option value="">Alle kleuren</option>{% for item in kleuren %}<option value="{{ item.pk }}" {% if kleur_id == item.pk|stringformat:"s" %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
-<label>Jaar<input name="jaar" type="number" min="1" max="9999" value="{{ jaar }}"></label><button>Filteren</button>
+<label>Jaar<input name="jaar" type="number" min="1" max="9999" value="{{ jaar }}"></label><button>Filteren</button> <a href="?{{ exportfilters }}&amp;export=csv">Aankopen als CSV</a>
 </form>
 {% for aankoop in aankopen %}
 <details class="order aankoop" id="aankoop-{{ aankoop.pk }}">

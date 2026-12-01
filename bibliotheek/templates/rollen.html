@@ -16,6 +16,8 @@
 </select></label>
 <button>Filteren</button>
 <a href="{% url 'voorraadfilter_opslaan' %}?{{ filters }}">Huidig filter opslaan</a>
+<a href="?{{ filters }}&amp;export=rollen">Rollen als CSV</a>
+<a href="?{{ filters }}&amp;export=verbruik">Verbruik als CSV</a>
 </form>
 <div class="actions">
 <a href="{% url 'spoeltypes' %}">Spoeltypes beheren</a>
