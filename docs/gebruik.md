@@ -28,6 +28,14 @@ PLA Terracotta. Een **rol** is één exemplaar van die variant. Een **aankoop**
 kan meerdere varianten en meerdere rollen per variant bevatten. Een
 **opdracht** is een print die je plant, uitvoert of levert.
 
+### Navigatie en weergaven
+
+- Open **Menu** op een klein scherm. De menuknop blijft bovenaan bereikbaar.
+- Kies in **Mijn kleuren** tussen kaarten en de compacte tabel. In het
+  **Orderboek** kies je tussen de tabel en het bord per fase.
+- Onder **Printen** vind je printers, geladen rollen en 3MF-projecten.
+- Open **Handleiding** onderaan het menu voor uitleg tijdens het werken.
+
 ## Kleuren en proefprints
 
 - Open **Mijn kleuren** en kies **Kaarten** of **Compact**. Beide weergaven
@@ -172,7 +180,7 @@ staan leeg. Controleer vóór het opslaan ook de ontvangststatus.
 - Via **Verzendlabel** print je vanuit de klant of een gekoppelde opdracht een
   adreslabel van 100 mm breed. Voor frankering gebruik je het label van je
   vervoerder.
-- Onder **Beheer → Printers** voer je per printer de naam, het type, de valuta
+- Onder **Printen → Printers** voer je per printer de naam, het type, de valuta
   en het uurtarief in. Een opdracht neemt het tarief over als de valuta
   overeenkomt. Een wijziging aan de printer achteraf laat het opgeslagen
   opdrachttarief intact.
@@ -216,7 +224,7 @@ afwijkende valuta kunnen een geboekte kostprijs onvolledig maken.
 
 ### Creality Print-project bewaren
 
-1. Open **Verkoop → 3MF-projecten** en kies een 3MF-bestand van maximaal 25 MB.
+1. Open **Printen → 3MF-projecten** en kies een 3MF-bestand van maximaal 25 MB.
 2. Vul een herkenbare naam in en wijs eventueel categorieën toe.
 3. Kies **Importeren en bewaren**. Spoelboek bewaart het origineel en toont
    een ingebouwde preview als die leesbaar is.
