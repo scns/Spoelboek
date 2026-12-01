@@ -208,3 +208,15 @@ legend { font-weight: 700; margin-bottom: .5rem }
     .rol-detailpaneel { grid-column: 2; grid-row: 1; align-self: start }
     .rollen-met-detail.heeft-detail > div { grid-column: 1; grid-row: 1 }
 }
+
+.cfs-box { border-top: .5rem solid #34463f }
+.cfs-sleuven { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem }
+.cfs-sleuf { min-width: 0; padding: .8rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--surface) }
+.cfs-actief { outline: 2px solid var(--accent) }
+.cfs-spoel {
+    width: min(100%, 5rem); aspect-ratio: 1; margin: 0 auto .75rem; border-radius: 50%;
+    background: radial-gradient(circle, #f8f6ee 17%, #37433c 19% 23%, transparent 25%),
+        repeating-radial-gradient(circle, transparent 0 2px, #0002 2px 3px), var(--spoelkleur, #d6d8cf);
+    border: .3rem solid #37433c;
+}
+@media (max-width: 40rem) { .cfs-sleuven { grid-template-columns: repeat(2, minmax(0, 1fr)) } }

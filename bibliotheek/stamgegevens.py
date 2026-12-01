@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods
 
 from .adreszoeker import zoek_nederlands_adres
-from .creality import lan_adres
+from .creality import lan_adres, maak_cfs_posities
 from .logboek import momentopname, registreer
 from .models import Klant, Printer
 
@@ -33,13 +33,32 @@ class KlantForm(forms.ModelForm):
 
 
 class PrinterForm(forms.ModelForm):
+    eerste_cfs_box = forms.IntegerField(
+        label="Eerste CFS-box-ID", min_value=0, max_value=252, required=False, initial=1,
+        help_text="Meestal 1. Gebruik het eerste box-ID dat je printer meldt.",
+    )
+
+    def clean_eerste_cfs_box(self):
+        nummer = self.cleaned_data["eerste_cfs_box"]
+        return nummer if nummer is not None else self.instance.eerste_cfs_box
+
     def clean_creality_ip(self):
         adres = self.cleaned_data["creality_ip"]
         return lan_adres(adres) if adres else None
 
+    def clean(self):
+        gegevens = super().clean()
+        aantal = gegevens.get("aantal_cfs")
+        eerste = gegevens.get("eerste_cfs_box")
+        if aantal is not None and eerste is not None and self.instance.pk:
+            buiten = self.instance.posities.filter(cfs_box__isnull=False).exclude(cfs_box__in=range(eerste, eerste + aantal))
+            if buiten.filter(rol__isnull=False).exists():
+                self.add_error("aantal_cfs", "Maak de CFS-sleuven die wegvallen eerst leeg.")
+        return gegevens
+
     class Meta:
         model = Printer
-        fields = ["naam", "type_printer", "kostprijs_per_uur", "valuta", "creality_ip", "notities"]
+        fields = ["naam", "type_printer", "kostprijs_per_uur", "valuta", "creality_ip", "aantal_cfs", "eerste_cfs_box", "notities"]
 
 
 STAMGEGEVENS = {
@@ -66,6 +85,8 @@ def bewerken(request, soort, pk=None):
     form = form_class(data, instance=record)
     if form.is_valid():
         opgeslagen = form.save()
+        if soort == "printer" and opgeslagen.aantal_cfs is not None:
+            maak_cfs_posities(opgeslagen)
         registreer(request, opgeslagen, "Bewerkt" if record else "Toegevoegd", voor)
         return redirect(overzicht_url)
     return render(request, "klant_form.html" if soort == "klant" else "formulier.html", {

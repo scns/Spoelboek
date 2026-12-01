@@ -12,7 +12,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST
 
 from .logboek import momentopname, registreer
-from .models import Opslaglocatie, Opslagplek, Printerpositie, Rol
+from .models import Opslaglocatie, Opslagplek, Printer, Printerpositie, Rol
 from .opslagzoeken import zoek_vakken
 
 
@@ -54,7 +54,21 @@ def overzicht(request):
     if zoekterm:
         vakken = zoek_vakken(zoekterm).select_related("locatie", "rol__filament").order_by("locatie__naam", "rij", "plaats")
         pagina = Paginator(vakken, 50).get_page(request.GET.get("pagina"))
-    return render(request, "opslag.html", {"locaties": locaties, "zoekterm": zoekterm, "vakpagina": pagina})
+    cfs_boxen = []
+    printers = Printer.objects.filter(Q(aantal_cfs__gt=0) | Q(posities__cfs_box__isnull=False)).distinct().prefetch_related("posities")
+    for printer in printers:
+        posities = list(printer.posities.all())
+        boxen = printer.cfs_boxen() if printer.aantal_cfs is not None else sorted({
+            positie.cfs_box for positie in posities if positie.cfs_box is not None
+        })
+        for box in boxen:
+            code = f"CFS{box:02d}"
+            if zoekterm and zoekterm.casefold() not in f"{printer.naam} {code}".casefold():
+                continue
+            cfs_boxen.append((printer, box, code, sum(
+                positie.cfs_box == box and positie.rol_id is not None for positie in posities
+            )))
+    return render(request, "opslag.html", {"locaties": locaties, "zoekterm": zoekterm, "vakpagina": pagina, "cfs_boxen": cfs_boxen})
 
 
 @login_required

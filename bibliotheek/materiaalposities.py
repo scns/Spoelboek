@@ -27,7 +27,7 @@ class MateriaalForm(forms.Form):
                 required=False, initial=huidig.get("rol"),
             )
             self.fields[f"positie_{nummer}"] = forms.ModelChoiceField(
-                label="Printerpositie", queryset=Printerpositie.objects.filter(printer_id=opdracht.printer_id).select_related("printer"),
+                label="Printerpositie", queryset=(opdracht.printer.actieve_posities() if opdracht.printer_id else Printerpositie.objects.none()).select_related("printer"),
                 required=False, initial=huidig.get("positie"),
             )
             self.rijen.append((sleuf, self[f"rol_{nummer}"], self[f"positie_{nummer}"]))
