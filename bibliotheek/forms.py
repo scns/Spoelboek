@@ -221,6 +221,33 @@ class AankoopForm(forms.ModelForm):
 
 
 class AankoopregelForm(forms.ModelForm):
+    barcode = forms.CharField(max_length=80, required=False, label="Barcode scannen",
+                              widget=forms.TextInput(attrs={"autocomplete": "off"}))
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["filament"].required = False
+
+    def clean(self):
+        data = super().clean()
+        barcode = data.get("barcode", "").upper()
+        gekozen = data.get("filament")
+        bekend = Filament.objects.filter(barcode__iexact=barcode).first() if barcode else None
+        if bekend and gekozen and bekend.pk != gekozen.pk:
+            self.add_error("barcode", "Deze barcode hoort bij een andere kleur.")
+        elif bekend:
+            data["filament"] = bekend
+        elif not gekozen and "filament" not in self.errors:
+            self.add_error("filament", "Selecteer een kleur of scan een bekende barcode.")
+        elif barcode and gekozen:
+            if gekozen.barcode:
+                self.add_error("barcode", "Deze kleur heeft al een andere barcode.")
+            elif not data.get("binnen"):
+                self.add_error("barcode", "Koppel een nieuwe barcode bij ontvangst van de rollen.")
+            else:
+                data["nieuwe_barcode"] = barcode
+        return data
+
     aantal = forms.IntegerField(min_value=1, max_value=200)
     binnen = forms.TypedChoiceField(
         label="Ontvangststatus", choices=[("True", "Binnen"), ("False", "Besteld")],
@@ -252,6 +279,19 @@ class AankoopregelsFormSet(BaseInlineFormSet):
 
     def clean(self):
         super().clean()
+        per_code = {}
+        per_kleur = {}
+        for regel in self.forms:
+            data = regel.cleaned_data
+            code = data.get("nieuwe_barcode")
+            if not code or data.get("DELETE"):
+                continue
+            kleur = data["filament"].pk
+            if per_code.get(code, kleur) != kleur or per_kleur.get(kleur, code) != code:
+                raise forms.ValidationError("Elke nieuwe barcode moet bij precies één kleur horen.")
+            per_code[code] = kleur
+            per_kleur[kleur] = code
+
         if self.instance.pk:
             bestaande_ids = set(self.get_queryset().values_list("pk", flat=True))
             ingediende_ids = [formulier.instance.pk for formulier in self.initial_forms]
