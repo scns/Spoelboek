@@ -493,3 +493,14 @@ class Voorraadfilter(models.Model):
     class Meta:
         ordering = ["naam"]
         constraints = [models.UniqueConstraint(fields=["gebruiker", "naam"], name="voorraadfilter_naam_per_gebruiker")]
+
+
+class Spoeltype(models.Model):
+    naam = models.CharField(max_length=80, unique=True)
+    leeggewicht_gram = models.PositiveIntegerField("leeggewicht (g)")
+
+    class Meta:
+        ordering = ["naam"]
+
+    def __str__(self):
+        return f"{self.naam} · {self.leeggewicht_gram} g"

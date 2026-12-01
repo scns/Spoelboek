@@ -1,0 +1,17 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<h1>Leeggewichten per spoeltype</h1>
+<p>Bewaar het gewicht van een lege spoel om dit over te nemen bij het wegen van een rol.</p>
+<section class="panel">
+<ul>{% for spoeltype in spoeltypes %}
+<li>{{ spoeltype }} · <a href="{% url 'spoeltype_bewerken' spoeltype.pk %}">Bewerken</a></li>
+{% empty %}<li>Er zijn nog geen spoeltypes.</li>{% endfor %}</ul>
+</section>
+<section class="narrow">
+<h2>{% if bewerken %}Spoeltype bewerken{% else %}Spoeltype toevoegen{% endif %}</h2>
+<form method="post" class="panel stack">
+{% csrf_token %}{{ form.as_div }}<button>Opslaan</button>
+{% if bewerken %}<a href="{% url 'spoeltypes' %}">Annuleren</a>{% endif %}
+</form>
+</section>
+{% endblock %}

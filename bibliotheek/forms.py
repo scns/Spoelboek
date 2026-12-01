@@ -3,6 +3,8 @@ from django import forms
 from django.forms import BaseInlineFormSet, inlineformset_factory
 from .models import Aankoop, Aankoopregel, Filament, Leverancier, Proefprint, Rol
 
+from .models import Spoeltype
+
 
 class HexkleurInvoer(forms.TextInput):
     template_name = "widgets/hexkleur.html"
@@ -47,11 +49,15 @@ class LeverancierForm(forms.ModelForm):
 
 
 class RolForm(forms.ModelForm):
+    spoeltype = forms.ModelChoiceField(
+        queryset=Spoeltype.objects.all(), required=False, label="Leeggewicht overnemen van",
+        help_text="Kies een spoeltype om het leeggewicht over te nemen. Laat leeg om je eigen waarde te gebruiken.",
+    )
     brutogewicht_gram = forms.IntegerField(
         label="Gemeten gewicht inclusief spoel (g)", required=False, min_value=0, max_value=2147483647,
         help_text="Vul dit samen met het leeggewicht in om het netto restgewicht te berekenen.",
     )
-    field_order = ["op", "batch", "geopend_op", "leeggewicht_gram", "brutogewicht_gram", "restgewicht_gram"]
+    field_order = ["op", "batch", "geopend_op", "spoeltype", "leeggewicht_gram", "brutogewicht_gram", "restgewicht_gram"]
 
     class Meta:
         model = Rol
@@ -64,6 +70,9 @@ class RolForm(forms.ModelForm):
         gegevens = super().clean()
         bruto = gegevens.get("brutogewicht_gram")
         leeg = gegevens.get("leeggewicht_gram")
+        spoeltype = gegevens.get("spoeltype")
+        if spoeltype and "leeggewicht_gram" in gegevens:
+            leeg = gegevens["leeggewicht_gram"] = spoeltype.leeggewicht_gram
         if bruto is not None and "leeggewicht_gram" in gegevens:
             if leeg is None:
                 self.add_error("leeggewicht_gram", "Vul in hoeveel de lege spoel weegt.")
