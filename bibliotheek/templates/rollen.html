@@ -9,7 +9,7 @@
 <option value="voorraad" {% if status == 'voorraad' %}selected{% endif %}>Op voorraad</option>
 <option value="besteld" {% if status == 'besteld' %}selected{% endif %}>Besteld</option>
 <option value="archief" {% if status == "archief" %}selected{% endif %}>Gearchiveerd</option>
-<option value="op" {% if status == 'op' %}selected{% endif %}>Op</option>
+<option value="op" {% if status == 'op' %}selected{% endif %}>Leeg</option>
 </select></label>
 <label>Opslag<select name="plek"><option value="">Alle plekken</option>
 {% for waarde, titel in plekken %}<option value="{{ waarde }}"{% if plek == waarde %} selected{% endif %}>{{ titel }}</option>{% endfor %}
@@ -77,7 +77,7 @@
 <td><input type="checkbox" name="rollen" value="{{ rolnummer }}" aria-label="Selecteer rol {{ rolnummer }}" {% if rolnummer in geselecteerd %}checked{% endif %}></td>
 <td><a href="?{{ filters }}&amp;pagina={{ pagina.number }}&amp;rol={{ rol.pk }}#rol-info"{% if detailrol.pk == rol.pk %} aria-current="true"{% endif %}>Rol {{ rolnummer }}</a></td>
 <td><a href="{% url 'detail' rol.filament_id %}">{{ rol.filament }}</a></td>
-{% if "voorraad" in kolommen %}<td>{% if rol.besteld %}Besteld{% elif rol.op %}Op{% else %}Op voorraad{% endif %}</td>{% endif %}
+{% if "voorraad" in kolommen %}<td>{% if rol.besteld %}Besteld{% elif rol.op %}Leeg{% else %}Op voorraad{% endif %}</td>{% endif %}
 {% if "gebruik" in kolommen %}<td>{{ rol.gebruiksstatus }}</td>{% endif %}
 {% if "gewicht" in kolommen %}<td>{% if rol.restgewicht_gram != None %}{{ rol.restgewicht_gram }} g{% else %}—{% endif %}</td>{% endif %}
 {% if "batch" in kolommen %}<td>{{ rol.batch|default:"—" }}</td>{% endif %}
