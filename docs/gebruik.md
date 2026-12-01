@@ -64,10 +64,15 @@ kan meerdere varianten en meerdere rollen per variant bevatten. Een
 - Voor bulkbewerking vink je maximaal 50 rollen aan en verdeel je één
   voorraadstatus, restgewicht of batch over die selectie. Lege velden houden
   hun oude waarde. Met `0` zet je het restgewicht op nul gram.
-- **Label printen** opent een rollabel van 60 mm breed. Druk af op 100% of sla
-  via het browserdialoogvenster een pdf op. De QR-code opent
-  **Verbruik boeken**. Gebruik voor het afdrukken het Spoelboek-adres dat
-  ook op de telefoon bereikbaar is. [Netwerkinstellingen](../install.md#optionele-configuratie)
+- **Label printen** opent het ingestelde formaat. Kies bij **Algemene
+  instellingen → Labels en DYMO LabelWriter** een standaardformaat voor
+  losse en gebundelde rol- en vaklabels. Beschikbare DYMO-formaten zijn
+  54 × 25, 57 × 32 en 89 × 36 mm. Je kunt ook eigen maten invullen.
+- Kies in het afdrukvenster van je browser de LabelWriter en dezelfde
+  papiermaat als op de rol. Gebruik 100% schaal en schakel kop- en
+  voetteksten uit. De QR-code van een rollabel opent **Verbruik boeken**.
+  Gebruik voor het afdrukken het Spoelboek-adres dat ook op je telefoon
+  bereikbaar is. [Netwerkinstellingen](../install.md#optionele-configuratie)
 
 ### Kasten en rekken
 

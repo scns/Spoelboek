@@ -4,6 +4,9 @@ from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 
 
+from .labelformaten import KEUZES, STANDAARD
+
+
 class Filament(models.Model):
     merk = models.CharField(max_length=100)
     productlijn = models.CharField(max_length=120, blank=True)
@@ -431,6 +434,15 @@ class AlgemeneInstellingen(models.Model):
     cfs_refresh_seconden = models.PositiveSmallIntegerField(
         "CFS-verversingsinterval (seconden)", default=2,
         validators=[MinValueValidator(1), MaxValueValidator(60)],
+    )
+    standaard_labelformaat = models.CharField(max_length=12, choices=KEUZES, default=STANDAARD)
+    label_breedte_mm = models.PositiveSmallIntegerField(
+        "eigen labelbreedte (mm)", null=True, blank=True,
+        validators=[MinValueValidator(25), MaxValueValidator(150)],
+    )
+    label_hoogte_mm = models.PositiveSmallIntegerField(
+        "eigen labelhoogte (mm)", null=True, blank=True,
+        validators=[MinValueValidator(20), MaxValueValidator(150)],
     )
     rolvoorkeur = models.CharField(max_length=12, choices=Rolvoorkeur.choices, default=Rolvoorkeur.ROLNUMMER)
 

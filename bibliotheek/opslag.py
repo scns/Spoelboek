@@ -190,12 +190,6 @@ def plek_scan(request, pk):
 
 
 @login_required
-def plek_label(request, pk):
-    plek = get_object_or_404(Opslagplek.objects.select_related("locatie"), pk=pk)
-    return render(request, "opslag_label.html", {"plek": plek})
-
-
-@login_required
 def plek_qr(request, pk):
     import qrcode
 
