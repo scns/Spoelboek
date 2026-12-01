@@ -29,7 +29,7 @@ def rollen(lijst):
 def verbruik(lijst):
     return _csv("spoelboek-verbruik", ["Datum", "Rol", "Filament", "Opdracht", "Gram", "Kosten", "Valuta", "Mislukte print"], (
         (localtime(boeking.tijdstip).isoformat(), boeking.rolnummer, boeking.filamentnaam,
-         (boeking.opdracht.ordernummer or boeking.opdracht.naam) if boeking.opdracht else "",
+         str(boeking.opdracht) if boeking.opdracht else "",
          boeking.gram, boeking.kosten, boeking.valuta, "Ja" if boeking.mislukte_print else "Nee")
         for boeking in lijst.select_related("opdracht").iterator()
     ))

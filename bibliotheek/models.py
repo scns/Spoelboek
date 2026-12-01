@@ -301,7 +301,11 @@ class Opdracht(models.Model):
         ordering = ["-datum", "-pk"]
 
     def __str__(self):
-        return self.naam
+        return self.ordernummer or self.naam
+
+    @property
+    def weergavenaam(self):
+        return f"{self.ordernummer} · {self.naam}" if self.ordernummer else self.naam
 
     @property
     def geraamde_hoofdmateriaalkosten(self):

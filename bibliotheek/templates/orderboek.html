@@ -23,8 +23,8 @@
 <section class="panel"><h2>{{ fase }} <small>({{ orders|length }})</small></h2>
 {% for opdracht in orders %}
 <article class="order-fase-kaart">
-<a href="{% url 'opdracht_detail' opdracht.pk %}"><strong>{{ opdracht.naam }}</strong></a>
-{% if opdracht.ordernummer %}<div>{{ opdracht.ordernummer }}</div>{% endif %}
+<a href="{% url 'opdracht_detail' opdracht.pk %}"><strong>{{ opdracht }}</strong></a>
+{% if opdracht.ordernummer %}<div>{{ opdracht.naam }}</div>{% endif %}
 {% if opdracht.klant %}<div>{{ opdracht.klant }}</div>{% endif %}
 {% if opdracht.leverdatum %}<small>Leveren {{ opdracht.leverdatum|date:"d-m-Y" }}</small>{% endif %}
 </article>
@@ -35,11 +35,11 @@
 {% elif opdrachten %}
 <div class="panel table-wrap">
 <table>
-<thead><tr><th>Opdracht</th><th>Offerte-/ordernummer</th><th>Klant</th><th>Printer</th><th>Status</th><th>Leverdatum</th><th>Verkoopprijs</th></tr></thead>
+<thead><tr><th>Offerte-/ordernummer</th><th>Opdrachtnaam</th><th>Klant</th><th>Printer</th><th>Status</th><th>Leverdatum</th><th>Verkoopprijs</th></tr></thead>
 <tbody>{% for opdracht in opdrachten %}
 <tr>
-<td><a href="{% url 'opdracht_detail' opdracht.pk %}">{{ opdracht.naam }}</a></td>
-<td>{{ opdracht.ordernummer|default:"—" }}</td>
+<td><a href="{% url 'opdracht_detail' opdracht.pk %}">{{ opdracht }}</a></td>
+<td>{% if opdracht.ordernummer %}{{ opdracht.naam }}{% else %}—{% endif %}</td>
 <td>{{ opdracht.klant|default:"—" }}</td><td>{{ opdracht.printer|default:"—" }}</td><td>{{ opdracht.get_status_display }}</td>
 <td>{{ opdracht.leverdatum|date:"d-m-Y"|default:"—" }}</td>
 <td>{% include "bedrag.html" with bedrag=opdracht.verkoopprijs valuta=opdracht.valuta %}</td>
