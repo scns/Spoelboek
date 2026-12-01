@@ -5,6 +5,7 @@
 <p><a href="{% url 'detail' rol.filament_id %}">{{ rol.filament }}</a> · Rol {{ rol.pk }}</p>
 <p>{% if rol.restgewicht_gram != None %}Restgewicht {{ rol.restgewicht_gram }} g{% else %}Restgewicht onbekend. De boeking wordt opgeslagen zonder een restgewicht te schatten.{% endif %}</p>
 <p><a href="{% url 'rol_bewerken' rol.pk %}">Gemeten restgewicht of rolstatus aanpassen</a></p>
+<p><a href="{% url 'rolgeschiedenis' rol.pk %}">Gewichtsgeschiedenis bekijken</a></p>
 {% if scanplek %}<p><a class="button" href="{% url 'opslag_plek' scanplek.pk %}?rol={{ rol.pk }}">Plaatsen in {{ scanplek.vaknummer }}</a></p>{% endif %}
 <form method="post" class="panel stack">{% csrf_token %}{{ form.as_div }}<button>Verbruik opslaan</button></form>
 <h2>Recente boekingen</h2>

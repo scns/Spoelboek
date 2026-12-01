@@ -1,0 +1,17 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<h1>Gewichtsgeschiedenis · Rol {{ rol.pk }}</h1>
+<p><a href="{% url 'detail' rol.filament_id %}">{{ rol.filament }}</a> · <a href="{% url 'rol_bewerken' rol.pk %}">Rol bewerken</a></p>
+<p>Huidig netto restgewicht {% if rol.restgewicht_gram != None %}<strong>{{ rol.restgewicht_gram }} g</strong>{% else %}<strong>onbekend</strong>{% endif %}</p>
+<section class="panel table-wrap">
+<table>
+<thead><tr><th>Datum</th><th>Netto restgewicht</th><th>Herkomst</th></tr></thead>
+<tbody>
+{% for datum, gewicht, bron in metingen %}
+<tr><td>{{ datum|date:"d-m-Y H:i" }}</td>
+<td>{% if gewicht != None %}{{ gewicht }} g <meter min="0" max="{{ maximum }}" value="{{ gewicht }}" aria-hidden="true"></meter>{% else %}Onbekend{% endif %}</td><td>{{ bron }}</td></tr>
+{% empty %}<tr><td colspan="3">Er zijn nog geen wijzigingen of verbruiksboekingen vastgelegd voor deze rol.</td></tr>{% endfor %}
+</tbody>
+</table>
+</section>
+{% endblock %}
