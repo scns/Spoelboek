@@ -232,6 +232,17 @@ def rol_bewerken(request, pk):
     return _rol_form(request, instantie.filament, instantie)
 
 
+ROLKOLOMMEN = {
+    "voorraad": "Voorraad", "gebruik": "Gebruik", "gewicht": "Restgewicht",
+    "batch": "Batch", "opslag": "Opslagplek", "acties": "Acties",
+}
+ROLGROEPEN = {
+    "": ("Geen groepering", ""), "materiaal": ("Materiaal", "filament__materiaal"),
+    "merk": ("Merk", "filament__merk"), "batch": ("Batch", "batch"),
+    "locatie": ("Opslaglocatie", ""),
+}
+
+
 @login_required
 @require_http_methods(["GET", "POST"])
 @transaction.atomic
@@ -278,6 +289,27 @@ def rollen(request):
         if opdracht:
             boekingen = boekingen.filter(opdracht_id=int(opdracht))
         return csvexport.verbruik(boekingen)
+    voorkeur = f"rollen_weergave_{request.user.pk}"
+    weergave = request.session.get(voorkeur, {})
+    if request.method == "GET" and request.GET.get("weergave") == "1":
+        groep = request.GET.get("groep", "")
+        weergave = {"groep": groep if groep in ROLGROEPEN else "",
+                    "kolommen": [code for code in ROLKOLOMMEN if code in request.GET.getlist("kolom")]}
+        request.session[voorkeur] = weergave
+    groep = weergave.get("groep", "")
+    kolommen = weergave.get("kolommen", list(ROLKOLOMMEN))
+    if groep == "locatie":
+        from django.db.models.functions import Concat
+
+        lijst = lijst.annotate(rolgroep=Case(
+            When(opslagplek__isnull=False, then=Concat(Value("Opslag: "), "opslagplek__locatie__naam")),
+            When(printerpositie__isnull=False, then=Concat(Value("Printer: "), "printerpositie__printer__naam")),
+            default=Value("Geen locatie"),
+        )).order_by("rolgroep", "-pk")
+    elif groep:
+        from django.db.models import F
+
+        lijst = lijst.annotate(rolgroep=F(ROLGROEPEN[groep][1])).order_by("rolgroep", "-pk")
     pagina = Paginator(lijst, 50).get_page(request.GET.get("pagina"))
     form = RollenBewerkenForm(request.POST if request.method == "POST" else None)
     if form.is_valid():
@@ -303,6 +335,8 @@ def rollen(request):
     return render(request, "rollen.html", {
         **filters, "filters": urlencode(filters), "pagina": pagina, "form": form,
         "geselecteerd": request.POST.getlist("rollen"), "detailrol": detailrol,
+        "groep": groep, "groepen": [(code, titel) for code, (titel, veld) in ROLGROEPEN.items()],
+        "kolomopties": ROLKOLOMMEN, "kolommen": kolommen, "kolomtotaal": 3 + len(kolommen),
         "plekken": PLEKKEN, "opgeslagen_filters": Voorraadfilter.objects.filter(gebruiker=request.user),
         "bijgewerkt": bijgewerkt if re.fullmatch(r"[0-9]{1,2}", bijgewerkt) else "",
     })

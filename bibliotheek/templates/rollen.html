@@ -19,6 +19,21 @@
 <a href="?{{ filters }}&amp;export=rollen">Rollen als CSV</a>
 <a href="?{{ filters }}&amp;export=verbruik">Verbruik als CSV</a>
 </form>
+<details class="panel">
+<summary>Weergave aanpassen</summary>
+<form method="get" class="stack">
+<input type="hidden" name="weergave" value="1">
+<input type="hidden" name="q" value="{{ q }}"><input type="hidden" name="status" value="{{ status }}">
+<input type="hidden" name="plek" value="{{ plek }}"><input type="hidden" name="opdracht" value="{{ opdracht }}">
+<label>Groepeer op <select name="groep">
+{% for code, titel in groepen %}<option value="{{ code }}"{% if code == groep %} selected{% endif %}>{{ titel }}</option>{% endfor %}
+</select></label>
+<fieldset><legend>Zichtbare kolommen</legend>
+{% for code, titel in kolomopties.items %}<label><input type="checkbox" name="kolom" value="{{ code }}"{% if code in kolommen %} checked{% endif %}> {{ titel }}</label>{% endfor %}
+</fieldset>
+<div><button>Weergave opslaan</button></div>
+</form>
+</details>
 <div class="actions">
 <a href="{% url 'spoeltypes' %}">Spoeltypes beheren</a>
 <a href="{% url 'voorraadimport' %}">Rollen importeren</a>
@@ -51,22 +66,23 @@
 <table>
 <thead><tr>
 <th scope="col"><label><input id="selecteer-pagina" type="checkbox" hidden><span id="selecteer-label" hidden>Alles op pagina</span></label><noscript>Selectie</noscript></th>
-<th scope="col">Rol</th><th scope="col">Filament</th><th scope="col">Voorraad</th><th scope="col">Gebruik</th>
-<th scope="col">Restgewicht</th><th scope="col">Batch</th><th scope="col">Opslagplek</th><th scope="col">Acties</th>
+<th scope="col">Rol</th><th scope="col">Filament</th>
+{% for code, titel in kolomopties.items %}{% if code in kolommen %}<th scope="col">{{ titel }}</th>{% endif %}{% endfor %}
 </tr></thead>
 <tbody>
 {% for rol in pagina %}
+{% if groep %}{% ifchanged rol.rolgroep %}<tr><th colspan="{{ kolomtotaal }}">{{ rol.rolgroep|default:"Niet ingevuld" }}</th></tr>{% endifchanged %}{% endif %}
 {% with rolnummer=rol.pk|stringformat:"s" %}
 <tr>
 <td><input type="checkbox" name="rollen" value="{{ rolnummer }}" aria-label="Selecteer rol {{ rolnummer }}" {% if rolnummer in geselecteerd %}checked{% endif %}></td>
 <td><a href="?{{ filters }}&amp;pagina={{ pagina.number }}&amp;rol={{ rol.pk }}#rol-info"{% if detailrol.pk == rol.pk %} aria-current="true"{% endif %}>Rol {{ rolnummer }}</a></td>
 <td><a href="{% url 'detail' rol.filament_id %}">{{ rol.filament }}</a></td>
-<td>{% if rol.besteld %}Besteld{% elif rol.op %}Op{% else %}Op voorraad{% endif %}</td>
-<td>{{ rol.gebruiksstatus }}</td>
-<td>{% if rol.restgewicht_gram != None %}{{ rol.restgewicht_gram }} g{% else %}—{% endif %}</td>
-<td>{{ rol.batch|default:"—" }}</td>
-<td>{% include "rol_opslagplek.html" %}</td>
-<td><a href="{% url 'verbruik_boeken' rol.pk %}{% if opdracht %}?opdracht={{ opdracht }}{% endif %}">Verbruik boeken</a><br><a href="{% url 'rol_label' rol.pk %}" aria-label="Label printen voor rol {{ rolnummer }}">Printen</a><br><a href="{% url 'rolgeschiedenis' rol.pk %}">Gewichtsgeschiedenis</a></td>
+{% if "voorraad" in kolommen %}<td>{% if rol.besteld %}Besteld{% elif rol.op %}Op{% else %}Op voorraad{% endif %}</td>{% endif %}
+{% if "gebruik" in kolommen %}<td>{{ rol.gebruiksstatus }}</td>{% endif %}
+{% if "gewicht" in kolommen %}<td>{% if rol.restgewicht_gram != None %}{{ rol.restgewicht_gram }} g{% else %}—{% endif %}</td>{% endif %}
+{% if "batch" in kolommen %}<td>{{ rol.batch|default:"—" }}</td>{% endif %}
+{% if "opslag" in kolommen %}<td>{% include "rol_opslagplek.html" %}</td>{% endif %}
+{% if "acties" in kolommen %}<td><a href="{% url 'verbruik_boeken' rol.pk %}{% if opdracht %}?opdracht={{ opdracht }}{% endif %}">Verbruik boeken</a><br><a href="{% url 'rol_label' rol.pk %}" aria-label="Label printen voor rol {{ rolnummer }}">Printen</a><br><a href="{% url 'rolgeschiedenis' rol.pk %}">Gewichtsgeschiedenis</a></td>{% endif %}
 </tr>
 {% endwith %}
 {% endfor %}
