@@ -4,6 +4,8 @@ from . import algemeen, bulklabels, opdrachten, opslag, projectbestanden, rolges
 
 from . import rolscanner
 
+from . import printerposities
+
 urlpatterns = [
     path("aankopen/<int:pk>/labels/", bulklabels.afdrukken, {"soort": "rollen"}, name="aankoop_labels"),
     path("opslag/<int:pk>/labels/", bulklabels.afdrukken, {"soort": "vakken"}, name="opslag_labels"),
@@ -22,6 +24,8 @@ urlpatterns = [
     path("klanten/<int:pk>/bewerken/", stamgegevens.bewerken, {"soort": "klant"}, name="klant_bewerken"),
     path("klanten/<int:pk>/verzendlabel/", stamgegevens.verzendlabel, name="klant_verzendlabel"),
     path("printers/", stamgegevens.overzicht, {"soort": "printer"}, name="printers"),
+    path("printers/<int:pk>/posities/", printerposities.posities, name="printer_posities"),
+    path("printers/<int:pk>/posities/<int:positie_pk>/", printerposities.posities, name="printer_positie_bewerken"),
     path("printers/nieuw/", stamgegevens.bewerken, {"soort": "printer"}, name="printer_nieuw"),
     path("printers/<int:pk>/bewerken/", stamgegevens.bewerken, {"soort": "printer"}, name="printer_bewerken"),
     path("orderboek/", opdrachten.orderboek, name="orderboek"),

@@ -1,5 +1,7 @@
 {% if rol.opslagplek %}
 <a href="{% url 'opslag_plek' rol.opslagplek.pk %}">{{ rol.opslagplek }}</a>
+{% elif rol.printerpositie %}
+<a href="{% url 'printer_posities' rol.printerpositie.printer_id %}">{{ rol.printerpositie }}</a>
 {% else %}
 <a href="{% url 'opslag' %}">Plek kiezen</a>
 {% endif %}

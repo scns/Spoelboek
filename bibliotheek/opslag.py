@@ -12,7 +12,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST
 
 from .logboek import momentopname, registreer
-from .models import Opslaglocatie, Opslagplek, Rol
+from .models import Opslaglocatie, Opslagplek, Printerpositie, Rol
 from .opslagzoeken import zoek_vakken
 
 
@@ -30,13 +30,15 @@ class LocatieForm(forms.ModelForm):
 class RolKeuze(forms.ModelChoiceField):
     def label_from_instance(self, rol):
         plek = f" · {rol.opslagplek}" if hasattr(rol, "opslagplek") else ""
+        if hasattr(rol, "printerpositie"):
+            plek = f" · {rol.printerpositie}"
         return f"Rol {rol.pk} · {rol.filament}{plek}"
 
 
 class PlekForm(forms.Form):
     bezetting = forms.IntegerField(min_value=0, widget=forms.HiddenInput)
     rol = RolKeuze(
-        queryset=Rol.objects.select_related("filament", "opslagplek__locatie").order_by("filament__kleur", "pk"),
+        queryset=Rol.objects.select_related("filament", "opslagplek__locatie", "printerpositie__printer").order_by("filament__kleur", "pk"),
         required=False, empty_label="Vrij", label="Rol",
     )
 
@@ -224,6 +226,8 @@ def plek_form(request, pk):
                     if vorige:
                         vorige.rol = None
                         vorige.save(update_fields=["rol"])
+                    if rol:
+                        Printerpositie.objects.filter(rol=rol).update(rol=None)
                     actueel.rol = rol
                     actueel.save(update_fields=["rol"])
                     gewijzigde_rol = Rol.objects.get(pk=(rol or vorige_rol).pk)
