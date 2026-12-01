@@ -74,6 +74,8 @@ def vergelijken(request, pk):
             fout = "Dit catalogusitem is momenteel niet beschikbaar."
         else:
             voorstel = catalogus.velden(record)
+            if voorstel["diameter"] is not None:
+                voorstel["diameter"] = str(voorstel["diameter"])
 
     verschillen = _verschillen(kleur, voorstel)
     token = signing.dumps({

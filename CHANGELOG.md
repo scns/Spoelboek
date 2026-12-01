@@ -1,5 +1,14 @@
 # Versielogboek van Spoelboek
 
+## v0.0.35
+
+- Bekijk de live printerstatus met temperaturen, printvoortgang, looptijd en actieve CFS-sleuf.
+- Bevestig geschat CFS-verbruik per opgeslagen print en boek het in één keer bij de opdracht.
+- Controleer de geladen rollen en gewichten vooraf tegen de 3MF-materiaalposities.
+- Gebruik rolstatussen, eigen filamentvelden en fabrikantbarcodes.
+- Exporteer gefilterde rollen, verbruik en aankopen naar CSV en kies zelf welke velden op labels staan.
+- Bekijk opdrachten op een orderbord en vergelijk cataloguswaarden per veld met SpoolmanDB.
+
 ## v0.0.34
 
 - Meet CFS-verbruik per gekoppelde rol op de achtergrond en bewaar schattingen per print.
