@@ -89,3 +89,5 @@ en de [PDOK Locatieserver](https://www.pdok.nl/pdok-locatieserver) voor Nederlan
 ## Home Assistant
 
 Lees voorraad, restgewicht en vrije opslagplekken uit met de ingebouwde REST-integratie. Zie de [Home Assistant-handleiding](integrations/home-assistant/README.md).
+
+Externe apps kunnen ook [live voorraadupdates via Server-Sent Events](integrations/home-assistant/README.md#live-updates-voor-externe-apps) ontvangen.
