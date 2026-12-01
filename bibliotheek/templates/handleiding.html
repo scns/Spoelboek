@@ -1,0 +1,51 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<h1>Handleiding</h1>
+<nav class="panel actions" aria-label="Inhoud van de handleiding">
+<a href="#kleuren">Kleuren en proefprints</a>
+<a href="#inkoop">Aankopen</a>
+<a href="#rollen">Rollen, opslag en labels</a>
+<a href="#verbruik">Verbruik en correcties</a>
+<a href="#orders">Offertes en orders</a>
+<a href="#projecten">3MF en STL</a>
+<a href="#printers">Printers en CFS</a>
+<a href="#financien">Financiën</a>
+</nav>
+<section id="kleuren" class="panel">
+<h2>Kleuren en proefprints</h2>
+<p>Voeg in <a href="{% url 'collectie' %}">Mijn kleuren</a> een filament toe of zoek de specificaties op in de SpoolmanDB-catalogus. Controleer merk, materiaal en kleur voordat je importeert. Voeg op de kleurkaart je proefprint met code en foto toe. Met meerdere HEX-kleuren leg je een meerkleurig filament vast.</p>
+</section>
+<section id="inkoop" class="panel">
+<h2>Aankopen en ontvangst</h2>
+<p>Voeg in <a href="{% url 'aankopen' %}">Aankopen</a> een leverancier en bestelregels toe. Geef per regel de kleur, het aantal, het gewicht en de prijs per rol op. Een bekende barcode selecteert de kleur. Kies <strong>Besteld</strong> voor rollen onderweg en registreer de ontvangst zodra de levering binnen is. Je kunt bij ontvangst een nieuwe barcode aan een kleur koppelen.</p>
+</section>
+<section id="rollen" class="panel">
+<h2>Rollen, opslag en labels</h2>
+<p>Open <a href="{% url 'rollen' %}">Rollen</a> en klik op een rolnummer om de details te bekijken. Vul bij wegen het brutogewicht en het leeggewicht van de spoel in. Spoelboek berekent dan het netto restgewicht.</p>
+<p>Maak in <a href="{% url 'opslag' %}">Kasten en rekken</a> een indeling aan en koppel je rol aan een vrije plek. Print via de rol een etiket met QR-code. Je kunt een standaard DYMO-formaat kiezen in <a href="{% url 'algemene_instellingen' %}">Algemene instellingen</a>. Stel hetzelfde papierformaat in je printer in en druk op 100% af.</p>
+</section>
+<section id="verbruik" class="panel">
+<h2>Verbruik boeken en corrigeren</h2>
+<ol>
+<li>Klik op <strong>Verbruik boeken</strong> bij de rol. Vul grammen in en selecteer eventueel een opdracht.</li>
+<li>Vink <strong>Mislukte print</strong> aan als het materiaal wel is gebruikt maar de print is mislukt.</li>
+<li>Open het verbruikslog via het roldetail. Kies <strong>Verplaatsen</strong> bij een boeking op de verkeerde rol of <strong>Verwijderen</strong> als de boeking onterecht was. Controleer de aangekondigde voorraadcorrectie voordat je bevestigt.</li>
+</ol>
+</section>
+<section id="orders" class="panel">
+<h2>Offertes en orders</h2>
+<p>Maak in het <a href="{% url 'orderboek' %}">Orderboek</a> een offerte of opdracht met een klant, printer en één of meer filamentkleuren. Vul de geschatte grammen en printuren in. Bekijk na het boeken van verbruik de nacalculatie om gepland en werkelijk verbruik per kleur te vergelijken.</p>
+</section>
+<section id="projecten" class="panel">
+<h2>3MF-projecten en STL-ramingen</h2>
+<p>Upload een project via <a href="{% url 'projecten3mf' %}">3MF-projecten</a> om je berekening en het originele bestand te bewaren. Controleer het uitgelezen materiaalverbruik en wijs rollen toe waar nodig. Gebruik de STL-calculator voor een gewichtsraming. Gebruik voor verbruik per kleur bij voorkeur een geslicet 3MF-project met materiaalgegevens.</p>
+</section>
+<section id="printers" class="panel">
+<h2>Printers en CFS</h2>
+<p>Voeg onder <a href="{% url 'printers' %}">Printers</a> een printer en uurtarief toe. Stel bij een ondersteunde Creality-printer het adres en het aantal CFS-boxen in. Koppel iedere gebruikte sleuf aan de juiste rol. Open het printeroverzicht voor status en metingen. Controleer een meetvoorstel en pas de te boeken gewichten zo nodig aan voordat je bevestigt.</p>
+</section>
+<section id="financien" class="panel">
+<h2>Financiën en wijzigingen</h2>
+<p>Bekijk in <a href="{% url 'financien' %}">Financiën</a> de aankopen en opdrachten. Filter op periode, filament of leverancier waar beschikbaar. Het <a href="{% url 'logboek' %}">Logboek</a> toont wijzigingen en voorraadcorrecties.</p>
+</section>
+{% endblock %}

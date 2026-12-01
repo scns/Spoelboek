@@ -99,6 +99,7 @@ urlpatterns = [
     path("import/", views.catalogus, name="catalogus"),
     path("logboek/", views.logboek, name="logboek"),
     path("financien/opdrachten/", views.financien_opdrachten, name="financien_opdrachten"),
+    path("handleiding/", algemeen.handleiding, name="handleiding"),
     path("instellingen/", algemeen.instellingen, name="algemene_instellingen"),
     path("financien/", views.financien, name="financien"),
     path("aankopen/", views.aankopen, name="aankopen"),

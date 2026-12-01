@@ -18,7 +18,7 @@
 {% endif %}
 {% endfor %}
 </div>
-<fieldset><legend>Gekochte rollen</legend><p>Scan een barcode om een kleur te selecteren. Voor een nieuwe barcode kies je de kleur en zet je de regel op Binnen.</p>{{ regels.management_form }}{{ regels.non_form_errors }}
+<fieldset><legend>Gekochte rollen</legend>{{ regels.management_form }}{{ regels.non_form_errors }}
 <div id="regels">{% for regel in regels %}{% include "aankoop_regel.html" %}{% endfor %}</div>
 <template id="lege-regel">{% include "aankoop_regel.html" with regel=regels.empty_form %}</template>
 <button type="button" class="secondary" id="regel-toevoegen">Aankoopregel toevoegen</button>
