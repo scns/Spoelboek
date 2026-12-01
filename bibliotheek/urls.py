@@ -5,6 +5,7 @@ from . import deelontvangst
 from . import algemeen, bulklabels, opdrachten, opslag, projectbestanden, rolgeschiedenis, stamgegevens, views, voorraadplanning, vormgeving
 
 from . import rolscanner
+from . import voorraadcontrole
 
 from . import printerposities, rolreserveringen
 from . import materiaalposities
@@ -63,6 +64,7 @@ urlpatterns = [
     path("opslag/", opslag.overzicht, name="opslag"),
     path("opslag/nieuw/", opslag.locatie_form, name="opslag_nieuw"),
     path("opslag/<int:pk>/", opslag.detail, name="opslag_detail"),
+    path("opslag/<int:pk>/controle/", voorraadcontrole.controleren, name="voorraadcontrole"),
     path("opslag/<int:pk>/bewerken/", opslag.locatie_form, name="opslag_bewerken"),
     path("opslag/<int:pk>/hergenereren/", opslag.locatie_hergenereren, name="opslag_hergenereren"),
     path("opslag/<int:pk>/verwijderen/", opslag.locatie_verwijderen, name="opslag_verwijderen"),
