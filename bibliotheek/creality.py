@@ -286,8 +286,16 @@ def filamentmeting(telemetrie, koppelingen):
     if len(actief) == 1 and telemetrie["synchroon"]:
         box, sleuf = actief[0]
         rol = _rolmeting(f"CFS{box:02d}-S{sleuf:02d}", koppelingen.get((box, sleuf)))
+    if not telemetrie["synchroon"]:
+        diagnose = "CFS en teller niet synchroon"
+    elif len(actief) != 1:
+        diagnose = "Geen eenduidige actieve CFS-sleuf"
+    elif not rol:
+        diagnose = "Actieve CFS-sleuf zonder gekoppelde rol"
+    else:
+        diagnose = ""
     return {"mm": printinfo["mm"], "job": printinfo["job"], "duur": printinfo["duur"],
-            "staat": printinfo["staat"], "tijd": telemetrie["tijd"], "rol": rol}
+            "staat": printinfo["staat"], "tijd": telemetrie["tijd"], "rol": rol, "diagnose": diagnose}
 
 
 def _opdracht_bij_print(printer, printinfo):

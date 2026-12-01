@@ -13,7 +13,8 @@ AFGESLOTEN = {"complete", "completed", "cancelled", "error"}
 def _nieuwe_print(meting):
     return {
         "vorige": meting, "job": meting["job"], "hoogste": meting["mm"], "onverdeeld": meting["mm"],
-        "rollen": {}, "resultaat": "",
+        "rollen": {}, "resultaat": "", "oorzaken": {"Tellerstand bij start": meting["mm"]},
+        "wissels": {},
     }
 
 
@@ -25,6 +26,7 @@ def verwerk_meting(log, meting, interval):
     if not meting or not meting["job"]:
         if log and not log["resultaat"]:
             log["vorige"]["rol"] = None
+            log["vorige"]["diagnose"] = "Telemetrie tijdelijk onderbroken"
         return log, None
 
     staat = meting["staat"]
@@ -62,8 +64,31 @@ def verwerk_meting(log, meting, interval):
             regel["onbekend_gewicht"] = True
         else:
             regel["gram"] += verschil * rol["gram_per_mm"]
-    else:
+    elif verschil:
         log["onverdeeld"] += verschil
+        oorzaak = ""
+        if not aaneengesloten:
+            oorzaak = "Meetgat of teruggelopen teller"
+        elif not rol or not vorige["rol"]:
+            oorzaak = meting.get("diagnose") or vorige.get("diagnose") or "Actieve rol onbekend"
+        elif vorige["staat"] != "printing" or staat != "printing":
+            oorzaak = "Pauze of laatste meting"
+        else:
+            oorzaak = "Rolwissel tussen twee metingen"
+            rollen = sorted([vorige["rol"], rol], key=lambda item: (item["sleuf"], item["rol"]))
+            links, rechts = rollen
+            sleutel = f'{links["sleuf"]}:{links["rol"]}/{rechts["sleuf"]}:{rechts["rol"]}'
+            wissel = log.setdefault("wissels", {}).setdefault(sleutel, {"mm": 0, "rollen": [
+                {**item, "max_gram": None if item["gram_per_mm"] is None else 0} for item in rollen
+            ]})
+            wissel["mm"] += verschil
+            for kandidaat, item in zip(wissel["rollen"], rollen):
+                if kandidaat["max_gram"] is None or item["gram_per_mm"] is None:
+                    kandidaat["max_gram"] = None
+                else:
+                    kandidaat["max_gram"] += verschil * item["gram_per_mm"]
+        oorzaken = log.setdefault("oorzaken", {})
+        oorzaken[oorzaak] = oorzaken.get(oorzaak, 0) + verschil
     log["hoogste"] = max(log["hoogste"], meting["mm"])
     log["vorige"] = meting
     if staat in AFGESLOTEN:
