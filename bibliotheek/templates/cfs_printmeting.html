@@ -1,0 +1,11 @@
+<p><strong>{{ printmeting.job }}</strong> · {{ printmeting.resultaat|default:"Meting loopt" }}</p>
+{% if printmeting.rollen %}
+<table>
+<thead><tr><th>Rol</th><th>Sleuf</th><th>Millimeters</th><th>Geschat gewicht</th></tr></thead>
+<tbody>{% for regel in printmeting.rollen.values %}
+<tr><th scope="row">Rol {{ regel.rol }} · {{ regel.filament }}</th><td>{{ regel.sleuf }}</td><td>{{ regel.mm|floatformat:2 }}</td>
+<td>{% if regel.onbekend_gewicht %}Dichtheid ontbreekt{% else %}{{ regel.gram|floatformat:2 }} g{% endif %}</td></tr>
+{% endfor %}</tbody>
+</table>
+{% endif %}
+<p>{{ printmeting.onverdeeld|floatformat:2 }} mm kon niet aan een rol worden toegewezen.</p>

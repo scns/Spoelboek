@@ -8,13 +8,14 @@ from time import monotonic, time
 
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
+from django.utils.timezone import now
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 from websockets.exceptions import WebSocketException
 from websockets.sync.client import connect
 
-from .models import AlgemeneInstellingen, Printer
+from .models import AlgemeneInstellingen, CFSMonitor, CFSPrintmeting, Printer
 
 
 MAX_CFS = 4
@@ -161,28 +162,56 @@ def printstatus(adres):
         verbinding.close()
 
 
-@login_required
-@require_safe
-@never_cache
-def overzicht(request, pk):
-    printer = get_object_or_404(Printer, pk=pk)
-    status = []
+def lees_telemetrie(adres):
+    sleuven = []
     fout = ""
-    if printer.creality_ip:
+    if adres:
         try:
-            status = cfs_status(printer.creality_ip)
+            sleuven = cfs_status(adres)
         except ValidationError as probleem:
             fout = probleem.messages[0]
     else:
         fout = "Vul eerst het Creality-IP-adres in bij deze printer."
     cfs_tijd = monotonic()
-    printinfo = printstatus(printer.creality_ip) if printer.creality_ip else None
-    ontvangen = time()
-    actief = [(sleuf["box"], sleuf["sleuf"]) for sleuf in status if sleuf["actief"]]
-    koppelingen = {
+    printinfo = printstatus(adres) if adres else None
+    return {"sleuven": sleuven, "printinfo": printinfo, "fout": fout, "tijd": time(),
+            "synchroon": monotonic() - cfs_tijd <= 1}
+
+
+def cfs_koppelingen(printer):
+    return {
         (positie.cfs_box, positie.cfs_sleuf): positie
         for positie in printer.actieve_posities().filter(cfs_box__isnull=False).select_related("rol__filament")
     }
+
+
+def filamentmeting(telemetrie, koppelingen):
+    printinfo = telemetrie["printinfo"]
+    if not printinfo or printinfo["mm"] is None:
+        return None
+    actief = [(sleuf["box"], sleuf["sleuf"]) for sleuf in telemetrie["sleuven"] if sleuf["actief"]]
+    rol = None
+    if len(actief) == 1 and telemetrie["synchroon"]:
+        box, sleuf = actief[0]
+        rol = _rolmeting(f"CFS{box:02d}-S{sleuf:02d}", koppelingen.get((box, sleuf)))
+    return {"mm": printinfo["mm"], "job": printinfo["job"], "duur": printinfo["duur"],
+            "staat": printinfo["staat"], "tijd": telemetrie["tijd"], "rol": rol}
+
+
+@login_required
+@require_safe
+@never_cache
+def overzicht(request, pk):
+    printer = get_object_or_404(Printer, pk=pk)
+    interval = AlgemeneInstellingen.huidig().cfs_refresh_seconden
+    monitor = CFSMonitor.objects.filter(printer=printer).first()
+    actief_monitor = bool(
+        monitor and monitor.status.get("adres") == printer.creality_ip
+        and (now() - monitor.bijgewerkt).total_seconds() <= interval * 2 + 5
+    )
+    telemetrie = monitor.status if actief_monitor else lees_telemetrie(printer.creality_ip)
+    status, printinfo, fout = (telemetrie[veld] for veld in ("sleuven", "printinfo", "fout"))
+    koppelingen = cfs_koppelingen(printer)
     per_box = {}
     actieves = []
     telemetrie = {(sleuf["box"], sleuf["sleuf"]): sleuf for sleuf in status}
@@ -207,18 +236,12 @@ def overzicht(request, pk):
     else:
         box_filter = ""
     automatisch = request.GET.get("live") == "1"
-    meting = None
-    if printinfo and printinfo["mm"] is not None:
-        rol = None
-        if len(actief) == 1 and monotonic() - cfs_tijd <= 1:
-            box, sleuf = actief[0]
-            rol = _rolmeting(f"CFS{box:02d}-S{sleuf:02d}", koppelingen.get((box, sleuf)))
-        meting = {"mm": printinfo["mm"], "job": printinfo["job"], "duur": printinfo["duur"],
-                  "staat": printinfo["staat"], "tijd": ontvangen, "rol": rol}
     sjabloon = "creality_cfs_status.html" if request.GET.get("fragment") == "1" else "creality_cfs.html"
     return render(request, sjabloon, {
         "printer": printer, "boxen": per_box, "fout": fout, "automatisch": automatisch,
         "printinfo": printinfo, "actieve_sleuven": actieves, "box_filter": box_filter,
         "onbekende_boxen": sorted({box for box, _ in telemetrie} - box_ids),
-        "meting": meting, "interval": AlgemeneInstellingen.huidig().cfs_refresh_seconden,
+        "meting": monitor.meting if monitor else {}, "interval": interval,
+        "actief_monitor": actief_monitor, "bijgewerkt": monitor.bijgewerkt if monitor else None,
+        "eerdere_metingen": CFSPrintmeting.objects.filter(printer=printer)[:10],
     })

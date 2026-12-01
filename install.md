@@ -320,6 +320,49 @@ Gunicorn luistert alleen lokaal. Je hoeft poort 8000 niet open te zetten
 in de firewall en installeert geen certificaat of tweede webserver op Linux.
 Open je publieke Cloudflare-adres en test het inloggen. [Cloudflare Tunnel instellen](https://developers.cloudflare.com/tunnel/get-started/)
 
+### CFS-monitor op de achtergrond
+
+Als je Creality-printers met CFS hebt ingesteld, kun je Spoelboek ook laten
+meten als geen browser openstaat. Voer eerst de databasemigraties uit. Maak
+daarna `/etc/systemd/system/spoelboek-cfs.service` aan:
+
+```ini
+[Unit]
+Description=Spoelboek CFS-monitor
+Wants=network-online.target
+After=network-online.target spoelboek.service
+
+[Service]
+User=spoelboek
+Group=spoelboek
+WorkingDirectory=/opt/spoelboek
+EnvironmentFile=/etc/spoelboek.env
+ExecStartPre=/opt/spoelboek/.venv/bin/python manage.py migrate --check
+ExecStart=/opt/spoelboek/.venv/bin/python manage.py cfs_monitor
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/spoelboek
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```sh
+sudo systemctl daemon-reload
+sudo systemctl enable --now spoelboek-cfs
+sudo systemctl status spoelboek-cfs --no-pager
+```
+
+De monitor leest het interval uit **Algemene instellingen → CFS-monitor** en
+gebruikt de lokale Creality WebSocket op poort 9999 en Moonraker op poort 7125.
+Het CFS-overzicht toont de laatste tien opgeslagen prints. Voorraadmutaties
+boek je afzonderlijk. Stop en start ook `spoelboek-cfs` bij een update of
+herstel van de database.
+
 ### Bijwerken op de Linux-server
 
 Stop de service met `sudo systemctl stop spoelboek` en maak een back-up
