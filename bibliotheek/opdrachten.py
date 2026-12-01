@@ -19,7 +19,7 @@ from .models import Aankoopregel, AlgemeneInstellingen, Filament, Opdracht, Opdr
 from .opslag import scanplek
 from .ordernummers import geef_ordernummer
 from .stl import materiaalraming
-from .voorraadplanning import ACTIEVE_STATUSSEN, voorraadplanning
+from .voorraadplanning import ACTIEVE_STATUSSEN, geraakte_opdrachten, voorraadplanning
 
 
 def _laatste_prijsregels():
@@ -145,6 +145,7 @@ class VerbruikForm(forms.Form):
     opdracht = forms.ModelChoiceField(queryset=Opdracht.objects.all(), required=False, empty_label="Geen opdracht")
     mislukte_print = forms.BooleanField(required=False, label="Mislukte print")
     projectnaam = forms.CharField(max_length=160, required=False, label="Projectnotitie")
+    reservering_bevestiging = forms.CharField(required=False, widget=forms.HiddenInput, max_length=8192)
     boekingscode = forms.UUIDField(initial=uuid4, widget=forms.HiddenInput)
 
 
@@ -339,6 +340,8 @@ def verbruik_boeken(request, pk):
     rol = get_object_or_404(rollen, pk=pk)
     data = request.POST if request.method == "POST" else None
     form = VerbruikForm(data, initial={"opdracht": request.GET.get("opdracht")})
+    geraakt = []
+    bevestiging = ""
     if form.is_valid():
         invoer = form.cleaned_data
         bestaand = rol.verbruik.filter(boekingscode=invoer["boekingscode"]).first()
@@ -355,25 +358,36 @@ def verbruik_boeken(request, pk):
         elif Verbruik.objects.filter(boekingscode=invoer["boekingscode"]).exists():
             form.add_error(None, "Deze boekingscode is al gebruikt. Open het formulier opnieuw.")
         else:
-            kosten, valuta = rolkosten(rol, gram)
+            geraakt = geraakte_opdrachten(rol, invoer)
+            controle = [request.user.pk, rol.pk, str(invoer["boekingscode"]), gram,
+                        invoer["opdracht"].pk if invoer["opdracht"] else None, invoer["mislukte_print"],
+                        [[order.pk, tekort] for order, tekort in geraakt]]
+            try:
+                bevestigd = signing.loads(invoer["reservering_bevestiging"], salt="voorraadwaarschuwing", max_age=900)
+            except signing.BadSignature:
+                bevestigd = None
+            if geraakt and bevestigd != controle:
+                bevestiging = signing.dumps(controle, salt="voorraadwaarschuwing", compress=True)
+            else:
+                kosten, valuta = rolkosten(rol, gram)
 
-            boeking = Verbruik.objects.create(
-                rol=rol, rolnummer=rol.pk, filament=rol.filament, filamentnaam=str(rol.filament), opdracht=invoer["opdracht"],
-                mislukte_print=invoer["mislukte_print"],
-                projectnaam=invoer["projectnaam"], gram=gram, restgewicht_voor=rest,
-                restgewicht_na=None if rest is None else rest - gram,
-                kosten=kosten, valuta=valuta, boekingscode=invoer["boekingscode"],
-            )
-            if rest is not None:
-                rol.restgewicht_gram = boeking.restgewicht_na
-                rol.op = rol.restgewicht_gram == 0
-                rol.save(update_fields=["restgewicht_gram", "op"])
-            registreer(request, boeking, "Toegevoegd")
-            return redirect("verbruik_boeken", pk=rol.pk)
+                boeking = Verbruik.objects.create(
+                    rol=rol, rolnummer=rol.pk, filament=rol.filament, filamentnaam=str(rol.filament), opdracht=invoer["opdracht"],
+                    mislukte_print=invoer["mislukte_print"],
+                    projectnaam=invoer["projectnaam"], gram=gram, restgewicht_voor=rest,
+                    restgewicht_na=None if rest is None else rest - gram,
+                    kosten=kosten, valuta=valuta, boekingscode=invoer["boekingscode"],
+                )
+                if rest is not None:
+                    rol.restgewicht_gram = boeking.restgewicht_na
+                    rol.op = rol.restgewicht_gram == 0
+                    rol.save(update_fields=["restgewicht_gram", "op"])
+                registreer(request, boeking, "Toegevoegd")
+                return redirect("verbruik_boeken", pk=rol.pk)
 
     return render(request, "verbruik.html", {
         "form": form, "rol": rol, "boekingen": rol.verbruik.select_related("opdracht")[:25],
-        "scanplek": scanplek(request),
+        "scanplek": scanplek(request), "geraakt": geraakt, "bevestiging": bevestiging,
     })
 
 

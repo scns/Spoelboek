@@ -10,7 +10,7 @@ ACTIEVE_STATUSSEN = (Opdracht.Status.GEPLAND, Opdracht.Status.BEZIG)
 
 
 @transaction.atomic
-def voorraadplanning():
+def voorraadplanning(verbruik=None):
     """Verdeel bekend restgewicht in volgorde van leverdatum en opdracht."""
     kleuren = defaultdict(lambda: {"fysiek": 0, "gereserveerd": 0, "vrij": 0, "tekort": 0,
                                     "onderweg": 0, "onbekend": 0, "onderweg_onbekend": 0, "vast_tekort": 0})
@@ -21,6 +21,9 @@ def voorraadplanning():
     aanvragen = []
     for rol in Rol.objects.select_related("filament", "aankoopregel", "opslagplek__locatie", "printerpositie__printer").order_by("pk"):
         kleur = kleuren[rol.filament_id]
+        restgewicht = rol.restgewicht_gram
+        if verbruik and rol.pk == verbruik["rol"] and restgewicht is not None:
+            restgewicht = max(0, restgewicht - verbruik["gram"])
         if rol.besteld:
             gewicht = rol.restgewicht_gram
             if gewicht is None:
@@ -30,11 +33,11 @@ def voorraadplanning():
             else:
                 kleur["onderweg"] += gewicht
         elif not rol.op:
-            if rol.restgewicht_gram is None:
+            if restgewicht is None:
                 kleur["onbekend"] += 1
-            elif rol.restgewicht_gram > 0:
-                kleur["fysiek"] += rol.restgewicht_gram
-                gewicht = [rol, rol.restgewicht_gram]
+            elif restgewicht > 0:
+                kleur["fysiek"] += restgewicht
+                gewicht = [rol, restgewicht]
                 voorraadrollen[rol.filament_id].append(gewicht)
                 rollen_op_id[rol.pk] = gewicht
 
@@ -50,6 +53,8 @@ def voorraadplanning():
             filament_id = boeking.filament_id or (boeking.rol.filament_id if boeking.rol_id else None)
             if not boeking.mislukte_print:
                 gebruikt[filament_id] += boeking.gram
+        if verbruik and order.pk == verbruik["opdracht"] and not verbruik["mislukt"]:
+            gebruikt[verbruik["filament"]] += verbruik["gram"]
         per_kleur = defaultdict(list)
         for filament, gram in regels:
             per_kleur[filament].append(gram)
@@ -95,6 +100,28 @@ def voorraadplanning():
     for kleur in kleuren.values():
         kleur["vrij"] = kleur["fysiek"] - kleur["gereserveerd"]
     return kleuren, opdrachten, picklijsten
+
+
+def geraakte_opdrachten(rol, boeking):
+    if rol.restgewicht_gram is None:
+        return []
+    opdracht = boeking["opdracht"]
+    opdracht_id = opdracht.pk if opdracht else None
+    _, oorspronkelijk, _ = voorraadplanning()
+    _, bijgewerkt, _ = voorraadplanning(verbruik={
+        "rol": rol.pk, "filament": rol.filament_id, "gram": boeking["gram"],
+        "opdracht": opdracht_id, "mislukt": boeking["mislukte_print"],
+    })
+    def tekort(regels):
+        return sum(regel["tekort"] for regel in regels if regel["filament"].pk == rol.filament_id)
+
+    verschillen = {
+        pk: tekort(regels) - tekort(oorspronkelijk[pk])
+        for pk, regels in bijgewerkt.items() if pk != opdracht_id
+    }
+    return [(order, verschillen[order.pk]) for order in Opdracht.objects.filter(
+        pk__in=[pk for pk, verschil in verschillen.items() if verschil > 0],
+    ).order_by("pk")]
 
 
 def inkoopvoorstel(kleuren):
