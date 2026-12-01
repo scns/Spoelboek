@@ -113,7 +113,7 @@ class RollenQuerySet(models.QuerySet):
         return self.exclude(aankoopregel__binnen=False)
 
     def op_voorraad(self):
-        return self.binnen().filter(op=False)
+        return self.binnen().filter(op=False, gearchiveerd=False)
 
 
 class Rol(models.Model):
@@ -123,9 +123,23 @@ class Rol(models.Model):
     aankoopregel = models.ForeignKey(Aankoopregel, on_delete=models.PROTECT, null=True, blank=True)
     op = models.BooleanField(default=False)
     batch = models.CharField(max_length=80, blank=True)
+    verzegeld = models.BooleanField(default=False)
+    gearchiveerd = models.BooleanField(default=False)
     geopend_op = models.DateField("geopend op", null=True, blank=True)
     leeggewicht_gram = models.PositiveIntegerField("leeggewicht van de spoel (g)", null=True, blank=True)
     restgewicht_gram = models.PositiveIntegerField(null=True, blank=True)
+
+    @property
+    def gebruiksstatus(self):
+        if self.gearchiveerd:
+            return "Gearchiveerd"
+        if self.op:
+            return "Leeg"
+        if self.verzegeld:
+            return "Verzegeld"
+        if self.geopend_op:
+            return "Geopend"
+        return "—"
 
     @property
     def besteld(self):

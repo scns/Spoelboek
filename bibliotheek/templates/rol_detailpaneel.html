@@ -8,6 +8,7 @@
 <dl>
 <dt>Restgewicht</dt><dd>{% if rol.restgewicht_gram != None %}{{ rol.restgewicht_gram }} g{% else %}Onbekend{% endif %}</dd>
 <dt>Opslagplek</dt><dd>{% include "rol_opslagplek.html" %}</dd>
+<dt>Gebruik</dt><dd>{{ rol.gebruiksstatus }}</dd>
 <dt>Batch</dt><dd>{{ rol.batch|default:"—" }}</dd>
 </dl>
 <ul>

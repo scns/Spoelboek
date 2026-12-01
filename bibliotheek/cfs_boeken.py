@@ -82,7 +82,7 @@ def bevestigen(request, pk):
                 voor = _tekorten()
                 for rol_pk, gram in form.gewichten.items():
                     rol = rollen.get(rol_pk)
-                    if not rol or rol.besteld or rol.op or (rol.restgewicht_gram is not None and gram > rol.restgewicht_gram):
+                    if not rol or rol.besteld or rol.op or rol.gearchiveerd or (rol.restgewicht_gram is not None and gram > rol.restgewicht_gram):
                         raise forms.ValidationError(f"Rol {rol_pk} heeft geen toereikende voorraad meer.")
                     boek_verbruik(
                         request, rol, gram=gram, opdracht=opdracht, mislukte_print=form.cleaned_data["mislukt"],

@@ -10,7 +10,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from .models import Voorraadfilter
 
 
-STATUSSEN = ("voorraad", "besteld", "op")
+STATUSSEN = ("voorraad", "besteld", "op", "archief")
 PLEKKEN = (("zonder", "Zonder opgeslagen plek"), ("kast", "In kast of rek"), ("printer", "Geladen op printer"))
 
 

@@ -238,7 +238,9 @@ def rollen(request):
     status = request.GET.get("status", "")
     lijst = Rol.objects.select_related("filament", "aankoopregel", "opslagplek__locatie", "printerpositie__printer").order_by("-pk")
     if status in {"voorraad", "op"}:
-        lijst = lijst.binnen().filter(op=status == "op")
+        lijst = lijst.binnen().filter(op=status == "op", gearchiveerd=False)
+    elif status == "archief":
+        lijst = lijst.filter(gearchiveerd=True)
     elif status == "besteld":
         lijst = lijst.filter(aankoopregel__binnen=False)
     else:
