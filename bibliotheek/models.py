@@ -550,3 +550,19 @@ class GeimporteerdeRol(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["bron", "extern_nummer"], name="uniek_geimporteerd_rolnummer")]
+
+
+class CFSMonitor(models.Model):
+    printer = models.OneToOneField(Printer, on_delete=models.CASCADE)
+    bijgewerkt = models.DateTimeField()
+    status = models.JSONField(default=dict)
+    meting = models.JSONField(default=dict)
+
+
+class CFSPrintmeting(models.Model):
+    printer = models.ForeignKey(Printer, on_delete=models.CASCADE)
+    opgeslagen = models.DateTimeField(auto_now_add=True)
+    gegevens = models.JSONField()
+
+    class Meta:
+        ordering = ["-opgeslagen", "-pk"]

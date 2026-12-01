@@ -1,4 +1,4 @@
-<div id="cfs-live-status">
+<div id="cfs-live-status" data-interval="{{ interval }}">
 <section class="panel">
 <h2>Printerstatus</h2>
 {% if printinfo %}
@@ -37,5 +37,23 @@
 </div>
 </section>
 {% empty %}<p>Geen CFS-boxen gevonden. <a href="{% url 'printer_bewerken' printer.pk %}">Stel het aantal CFS-boxen in</a>.</p>{% endfor %}
-{{ meting|json_script:"cfs-meting" }}
+<section class="panel table-wrap">
+<h2>Geschat verbruik per rol</h2>
+<p id="cfs-monitor-status" role="status">{% if actief_monitor %}De achtergrondmonitor meet ook als deze pagina gesloten is.{% else %}De achtergrondmonitor heeft geen recente meting. Controleer of de CFS-monitorservice draait.{% endif %}</p>
+{% if bijgewerkt %}<p>Laatst uitgelezen {{ bijgewerkt|date:"d-m-Y H:i:s" }}</p>{% endif %}
+{% if meting %}
+{% include "cfs_printmeting.html" with printmeting=meting %}
+{% else %}<p>Nog geen actieve print gemeten.</p>{% endif %}
+</section>
+{% if eerdere_metingen %}
+<section class="panel">
+<h2>Laatste opgeslagen prints</h2>
+{% for historiek in eerdere_metingen %}
+<details>
+<summary>{{ historiek.opgeslagen|date:"d-m-Y H:i" }} · {{ historiek.gegevens.job }} · {{ historiek.gegevens.resultaat }}</summary>
+{% include "cfs_printmeting.html" with printmeting=historiek.gegevens %}
+</details>
+{% endfor %}
+</section>
+{% endif %}
 </div>

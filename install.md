@@ -172,7 +172,7 @@ checkout opgeslagen en geldt ook voor toekomstige `git fetch`-opdrachten.
 ```sh
 sudo git clone \
   -c 'core.sshCommand=ssh -i /root/.ssh/spoelboek_github -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes' \
-  --branch v0.0.30 git@github.com:scns/Spoelboek.git /opt/spoelboek
+  --branch v0.0.34 git@github.com:scns/Spoelboek.git /opt/spoelboek
 ```
 
 Heb je de repository al via HTTPS gekloond? Voer de sleutelstappen hierboven
@@ -188,7 +188,7 @@ sudo git -C /opt/spoelboek ls-remote --tags origin
 Installeren via HTTPS blijft mogelijk voor de openbare repository:
 
 ```sh
-sudo git clone --branch v0.0.30 https://github.com/scns/Spoelboek.git /opt/spoelboek
+sudo git clone --branch v0.0.34 https://github.com/scns/Spoelboek.git /opt/spoelboek
 ```
 
 Maak na het klonen de Python-omgeving aan:
@@ -198,7 +198,7 @@ sudo python3 -m venv /opt/spoelboek/.venv
 sudo /opt/spoelboek/.venv/bin/python -m pip install -r /opt/spoelboek/requirements.txt 'gunicorn>=23,<27'
 ```
 
-`v0.0.30` is de versie in dit voorbeeld. Kies desgewenst een andere tag
+`v0.0.34` is de versie in dit voorbeeld. Kies desgewenst een andere tag
 van de [releasepagina](https://github.com/scns/Spoelboek/releases).
 Het account `spoelboek` voert de app uit. De database staat buiten de bronmap.
 
@@ -320,6 +320,49 @@ Gunicorn luistert alleen lokaal. Je hoeft poort 8000 niet open te zetten
 in de firewall en installeert geen certificaat of tweede webserver op Linux.
 Open je publieke Cloudflare-adres en test het inloggen. [Cloudflare Tunnel instellen](https://developers.cloudflare.com/tunnel/get-started/)
 
+### CFS-monitor op de achtergrond
+
+Als je Creality-printers met CFS hebt ingesteld, kun je Spoelboek ook laten
+meten als geen browser openstaat. Voer eerst de databasemigraties uit. Maak
+daarna `/etc/systemd/system/spoelboek-cfs.service` aan:
+
+```ini
+[Unit]
+Description=Spoelboek CFS-monitor
+Wants=network-online.target
+After=network-online.target spoelboek.service
+
+[Service]
+User=spoelboek
+Group=spoelboek
+WorkingDirectory=/opt/spoelboek
+EnvironmentFile=/etc/spoelboek.env
+ExecStartPre=/opt/spoelboek/.venv/bin/python manage.py migrate --check
+ExecStart=/opt/spoelboek/.venv/bin/python manage.py cfs_monitor
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/spoelboek
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```sh
+sudo systemctl daemon-reload
+sudo systemctl enable --now spoelboek-cfs
+sudo systemctl status spoelboek-cfs --no-pager
+```
+
+De monitor leest het interval uit **Algemene instellingen → CFS-monitor** en
+gebruikt de lokale Creality WebSocket op poort 9999 en Moonraker op poort 7125.
+Het CFS-overzicht toont de laatste tien opgeslagen prints. Voorraadmutaties
+boek je afzonderlijk. Stop en start ook `spoelboek-cfs` bij een update of
+herstel van de database.
+
 ### Bijwerken op de Linux-server
 
 Stop de service met `sudo systemctl stop spoelboek` en maak een back-up
@@ -327,12 +370,12 @@ van `/var/lib/spoelboek` en `/etc/spoelboek.env`. Haal de gewenste versie op:
 
 ```sh
 sudo git -C /opt/spoelboek fetch --tags
-sudo git -C /opt/spoelboek checkout v0.0.30
+sudo git -C /opt/spoelboek checkout v0.0.34
 sudo /opt/spoelboek/.venv/bin/python -m pip install -r /opt/spoelboek/requirements.txt 'gunicorn>=23,<27'
 ```
 
 Bij een SSH-checkout gebruikt `fetch` de eerder ingestelde deploykey.
-Vervang `v0.0.30` hier door de versie waarnaar je wilt bijwerken. Voer het
+Vervang `v0.0.34` hier door de versie waarnaar je wilt bijwerken. Voer het
 migratiecommando uit stap 2 opnieuw uit en start met
 `sudo systemctl start spoelboek`. Bekijk bij een fout de laatste meldingen
 met `sudo journalctl -u spoelboek -n 50 --no-pager`.

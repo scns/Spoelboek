@@ -1,5 +1,11 @@
 # Versielogboek van Spoelboek
 
+## v0.0.34
+
+- Meet CFS-verbruik per gekoppelde rol op de achtergrond en bewaar schattingen per print.
+- Stel het verversingsinterval in en bekijk de actieve sleuf en Moonraker-printstatus.
+- Configureer maximaal vier CFS-boxen met vier vaste sleuven per printer en bekijk ze onder Kasten en rekken.
+
 ## v0.0.30
 
 - Reserveer filament voor geplande opdrachten en opdrachten in uitvoering.
