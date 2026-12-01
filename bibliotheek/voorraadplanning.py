@@ -136,23 +136,37 @@ def geraakte_opdrachten(rol, boeking):
 
 def inkoopvoorstel(kleuren):
     tekorten = {pk for pk, kleur in kleuren.items() if kleur["tekort"] or kleur["onder_minimum"]}
-    leveranciers = {}
+    laatste_aankopen = {}
     for regel in Aankoopregel.objects.filter(filament_id__in=tekorten).select_related(
         "aankoop__leverancier",
-    ).order_by("-aankoop__datum", "-pk"):
-        leveranciers.setdefault(regel.filament_id, regel.aankoop.leverancier)
-    return [
-        {"filament": filament, **kleuren[filament.pk], "leverancier": leveranciers.get(filament.pk),
-         "bijbestellen": max(0, kleuren[filament.pk]["tekort"] - kleuren[filament.pk]["vast_tekort"] + kleuren[filament.pk]["onder_minimum"] - kleuren[filament.pk]["onderweg"])}
-        for filament in Filament.objects.filter(pk__in=tekorten)
-    ]
+    ).order_by("-aankoop__datum", "-aankoop_id", "-pk"):
+        laatste_aankopen.setdefault(regel.filament_id, regel)
+
+    voorstellen = []
+    for filament in Filament.objects.filter(pk__in=tekorten):
+        kleur = kleuren[filament.pk]
+        bijbestellen = max(0, kleur["tekort"] - kleur["vast_tekort"] + kleur["onder_minimum"] - kleur["onderweg"])
+        aankoopregel = laatste_aankopen.get(filament.pk)
+        gewicht = aankoopregel.gewicht_gram if aankoopregel else None
+        voorstellen.append({
+            "filament": filament, **kleur, "bijbestellen": bijbestellen,
+            "leverancier": aankoopregel.aankoop.leverancier if aankoopregel else None,
+            "gewicht": gewicht, "hele_rollen": (bijbestellen + gewicht - 1) // gewicht if gewicht else None,
+            "prijs": aankoopregel.prijs_per_rol if aankoopregel else None,
+            "valuta": aankoopregel.aankoop.valuta if aankoopregel else "",
+        })
+    return voorstellen
 
 
 @login_required
 def overzicht(request):
     kleuren, _, _ = voorraadplanning()
     voorraad = [(filament, kleuren[filament.pk]) for filament in Filament.objects.filter(pk__in=kleuren.keys())]
-    return render(request, "voorraadplanning.html", {"voorraad": voorraad, "voorstel": inkoopvoorstel(kleuren)})
+    per_leverancier = defaultdict(list)
+    for voorstel in inkoopvoorstel(kleuren):
+        per_leverancier[voorstel["leverancier"]].append(voorstel)
+    groepen = sorted(per_leverancier.items(), key=lambda item: (item[0] is None, item[0].naam.casefold() if item[0] else ""))
+    return render(request, "voorraadplanning.html", {"voorraad": voorraad, "inkoopgroepen": groepen})
 
 
 @login_required
