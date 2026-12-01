@@ -1,0 +1,27 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<p><a href="{% url 'printers' %}">Printers</a></p>
+<h1>Geladen rollen · {{ printer }}</h1>
+<section class="panel table-wrap">
+<table>
+<thead><tr><th>Positie</th><th>Rol</th><th>Restgewicht</th><th>Acties</th></tr></thead>
+<tbody>
+{% for positie in posities %}
+<tr><th scope="row">{{ positie.naam }}</th>
+<td>{% if positie.rol_id %}<a href="{% url 'rol_bewerken' positie.rol_id %}">Rol {{ positie.rol_id }} · {{ positie.rol.filament }}</a>{% else %}Leeg{% endif %}</td>
+<td>{% if positie.rol.restgewicht_gram != None %}{{ positie.rol.restgewicht_gram }} g{% else %}—{% endif %}</td>
+<td><a href="{% url 'printer_positie_bewerken' printer.pk positie.pk %}">Bewerken</a>{% if positie.rol_id %} · <a href="{% url 'verbruik_boeken' positie.rol_id %}">Verbruik boeken</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="4">Er zijn nog geen posities voor deze printer.</td></tr>{% endfor %}
+</tbody>
+</table>
+</section>
+<section class="narrow">
+<h2>{% if bewerken %}Positie wijzigen{% else %}Positie toevoegen{% endif %}</h2>
+<p>Als je een rol laadt, maakt Spoelboek de eerdere printerpositie of het kastvak vrij.</p>
+<form method="post" class="panel stack">
+{% csrf_token %}{{ form.as_div }}
+<button>Opslaan</button>
+{% if bewerken %}<a href="{% url 'printer_posities' printer.pk %}">Annuleren</a>{% endif %}
+</form>
+</section>
+{% endblock %}

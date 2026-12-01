@@ -445,3 +445,16 @@ class Opslagplek(models.Model):
 class OpdrachtNummerReeks(models.Model):
     reeks = models.CharField(max_length=10, primary_key=True)
     laatst = models.PositiveSmallIntegerField(default=0)
+
+
+class Printerpositie(models.Model):
+    printer = models.ForeignKey(Printer, on_delete=models.CASCADE, related_name="posities")
+    naam = models.CharField(max_length=60)
+    rol = models.OneToOneField(Rol, on_delete=models.SET_NULL, null=True, blank=True, related_name="printerpositie")
+
+    class Meta:
+        ordering = ["naam", "pk"]
+        constraints = [models.UniqueConstraint(fields=["printer", "naam"], name="unieke_printerpositie")]
+
+    def __str__(self):
+        return f"{self.printer} · {self.naam}"

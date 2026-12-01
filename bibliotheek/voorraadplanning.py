@@ -17,7 +17,7 @@ def voorraadplanning():
     voorraadrollen = defaultdict(deque)
     picklijsten = defaultdict(list)
     opdrachten = defaultdict(list)
-    for rol in Rol.objects.select_related("filament", "aankoopregel", "opslagplek__locatie").order_by("pk"):
+    for rol in Rol.objects.select_related("filament", "aankoopregel", "opslagplek__locatie", "printerpositie__printer").order_by("pk"):
         kleur = kleuren[rol.filament_id]
         if rol.besteld:
             gewicht = rol.restgewicht_gram
