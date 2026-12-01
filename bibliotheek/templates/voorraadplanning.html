@@ -5,26 +5,26 @@
 <section class="panel table-wrap">
 <h2>Voorraad per kleur</h2>
 <table>
-<thead><tr><th>Kleur</th><th>Fysiek (g)</th><th>Gereserveerd (g)</th><th>Vrij (g)</th><th>Rollen met onbekend gewicht</th></tr></thead>
+<thead><tr><th>Kleur</th><th>Fysiek (g)</th><th>Gereserveerd (g)</th><th>Vrij (g)</th><th>Minimum (g)</th><th>Rollen met onbekend gewicht</th></tr></thead>
 <tbody>
 {% for filament, kleur in voorraad %}
 <tr><th scope="row"><a href="{% url 'detail' filament.pk %}">{{ filament }}</a></th>
-<td>{{ kleur.fysiek }}</td><td>{{ kleur.gereserveerd }}</td><td>{{ kleur.vrij }}</td><td>{{ kleur.onbekend }}</td></tr>
-{% empty %}<tr><td colspan="5">Geen voorraad of geplande kleuren.</td></tr>{% endfor %}
+<td>{{ kleur.fysiek }}</td><td>{{ kleur.gereserveerd }}</td><td>{{ kleur.vrij }}{% if kleur.onder_minimum %} · Onder minimum{% endif %}</td><td>{{ kleur.minimum|default:"—" }}</td><td>{{ kleur.onbekend }}</td></tr>
+{% empty %}<tr><td colspan="6">Geen voorraad of geplande kleuren.</td></tr>{% endfor %}
 </tbody>
 </table>
 </section>
 <section class="panel table-wrap">
 <h2>Inkoopvoorstel</h2>
 <table>
-<thead><tr><th>Kleur</th><th>Tekort (g)</th><th>Onderweg</th><th>Bijbestellen (g)</th><th>Laatste leverancier</th><th>Actie</th></tr></thead>
+<thead><tr><th>Kleur</th><th>Tekort (g)</th><th>Aanvullen tot minimum (g)</th><th>Onderweg</th><th>Bijbestellen (g)</th><th>Laatste leverancier</th><th>Actie</th></tr></thead>
 <tbody>
 {% for regel in voorstel %}
 <tr><th scope="row"><a href="{% url 'detail' regel.filament.pk %}">{{ regel.filament }}</a></th>
-<td>{{ regel.tekort }}{% if regel.vast_tekort %} · {{ regel.vast_tekort }} g op vaste rollen{% endif %}</td><td>{{ regel.onderweg }} g{% if regel.onderweg_onbekend %} · {{ regel.onderweg_onbekend }} met onbekend gewicht{% endif %}</td>
+<td>{{ regel.tekort }}{% if regel.vast_tekort %} · {{ regel.vast_tekort }} g op vaste rollen{% endif %}</td><td>{{ regel.onder_minimum }}</td><td>{{ regel.onderweg }} g{% if regel.onderweg_onbekend %} · {{ regel.onderweg_onbekend }} met onbekend gewicht{% endif %}</td>
 <td>{{ regel.bijbestellen }}</td><td>{{ regel.leverancier|default:"—" }}</td>
 <td>{% if regel.bijbestellen %}<a href="{% url 'aankoop_nieuw' %}?kleur={{ regel.filament.pk }}{% if regel.leverancier %}&amp;leverancier={{ regel.leverancier.pk }}{% endif %}">Aankoop registreren</a>{% endif %}</td></tr>
-{% empty %}<tr><td colspan="6">Geen tekorten voor de geplande opdrachten.</td></tr>{% endfor %}
+{% empty %}<tr><td colspan="7">Geen tekorten voor de geplande opdrachten.</td></tr>{% endfor %}
 </tbody>
 </table>
 </section>
