@@ -2,7 +2,7 @@ from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
 from . import algemeen, opdrachten, opslag, projectbestanden, rolgeschiedenis, stamgegevens, views, voorraadplanning, vormgeving
 
-from . import printerposities
+from . import printerposities, rolreserveringen
 
 urlpatterns = [
     path("vormgeving/<str:naam>", vormgeving.bestand, name="vormgeving"),
@@ -25,6 +25,7 @@ urlpatterns = [
     path("printers/nieuw/", stamgegevens.bewerken, {"soort": "printer"}, name="printer_nieuw"),
     path("printers/<int:pk>/bewerken/", stamgegevens.bewerken, {"soort": "printer"}, name="printer_bewerken"),
     path("orderboek/", opdrachten.orderboek, name="orderboek"),
+    path("orderboek/<int:pk>/vaste-rol/<int:filament_pk>/", rolreserveringen.reserveren, name="opdracht_vaste_rol"),
     path("orderboek/nieuw/", opdrachten.opdracht_form, name="opdracht_nieuw"),
     path("orderboek/<int:pk>/", opdrachten.opdracht_detail, name="opdracht_detail"),
     path("orderboek/<int:pk>/bewerken/", opdrachten.opdracht_form, name="opdracht_bewerken"),

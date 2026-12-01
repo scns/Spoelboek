@@ -304,6 +304,10 @@ def opdracht_form(request, pk=None):
                 opdracht.save()
                 if heeft_extra_post:
                     extra.save()
+                kleuren = list(opdracht.extra_filamenten.values_list("filament_id", flat=True))
+                if opdracht.filament_id:
+                    kleuren.append(opdracht.filament_id)
+                opdracht.vaste_rollen.exclude(filament_id__in=kleuren).delete()
                 registreer(request, opdracht, "Bewerkt" if pk else "Toegevoegd", voor)
         except forms.ValidationError as fout:
             form.add_error(None, fout)

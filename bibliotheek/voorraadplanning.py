@@ -13,10 +13,12 @@ ACTIEVE_STATUSSEN = (Opdracht.Status.GEPLAND, Opdracht.Status.BEZIG)
 def voorraadplanning():
     """Verdeel bekend restgewicht in volgorde van leverdatum en opdracht."""
     kleuren = defaultdict(lambda: {"fysiek": 0, "gereserveerd": 0, "vrij": 0, "tekort": 0,
-                                    "onderweg": 0, "onbekend": 0, "onderweg_onbekend": 0})
+                                    "onderweg": 0, "onbekend": 0, "onderweg_onbekend": 0, "vast_tekort": 0})
     voorraadrollen = defaultdict(deque)
     picklijsten = defaultdict(list)
     opdrachten = defaultdict(list)
+    rollen_op_id = {}
+    aanvragen = []
     for rol in Rol.objects.select_related("filament", "aankoopregel", "opslagplek__locatie", "printerpositie__printer").order_by("pk"):
         kleur = kleuren[rol.filament_id]
         if rol.besteld:
@@ -32,10 +34,12 @@ def voorraadplanning():
                 kleur["onbekend"] += 1
             elif rol.restgewicht_gram > 0:
                 kleur["fysiek"] += rol.restgewicht_gram
-                voorraadrollen[rol.filament_id].append([rol, rol.restgewicht_gram])
+                gewicht = [rol, rol.restgewicht_gram]
+                voorraadrollen[rol.filament_id].append(gewicht)
+                rollen_op_id[rol.pk] = gewicht
 
     open_orders = Opdracht.objects.filter(status__in=ACTIEVE_STATUSSEN).select_related("filament").prefetch_related(
-        "extra_filamenten__filament", "verbruik__rol",
+        "extra_filamenten__filament", "verbruik__rol", "vaste_rollen__rol",
     )
     for order in sorted(open_orders, key=lambda order: (order.leverdatum is None, order.leverdatum or order.datum, order.datum, order.pk)):
         regels = [(regel.filament, regel.gram) for regel in order.extra_filamenten.all()]
@@ -49,27 +53,44 @@ def voorraadplanning():
         per_kleur = defaultdict(list)
         for filament, gram in regels:
             per_kleur[filament].append(gram)
+        vaste_rollen = {vast.filament_id: vast for vast in order.vaste_rollen.all()}
         for filament, gewichten in per_kleur.items():
-            kleur = kleuren[filament.pk]
-            bekend = all(gram is not None for gram in gewichten)
             vraag = max(0, sum(gram or 0 for gram in gewichten) - gebruikt[filament.pk])
-            ontbreekt = vraag
+            aanvragen.append((order.pk, filament, vraag, None in gewichten, vaste_rollen.get(filament.pk)))
+
+    # De sortering houdt de levervolgorde binnen de vaste en automatische aanvragen gelijk.
+    for order_pk, filament, vraag, onbekend, vast in sorted(aanvragen, key=lambda aanvraag: aanvraag[4] is None):
+        kleur = kleuren[filament.pk]
+        ontbreekt = vraag
+        if vast:
+            gewicht = rollen_op_id.get(vast.rol_id)
+            if gewicht and gewicht[0].filament_id == filament.pk:
+                rol, vrij = gewicht
+                gereserveerd = min(vraag, vrij)
+                if gereserveerd:
+                    picklijsten[order_pk].append((rol, gereserveerd))
+                    gewicht[1] -= gereserveerd
+                    ontbreekt -= gereserveerd
+        else:
             rollen = voorraadrollen[filament.pk]
             while ontbreekt and rollen:
                 rol, vrij = rollen[0]
                 toewijzing = min(ontbreekt, vrij)
-                picklijsten[order.pk].append((rol, toewijzing))
+                if toewijzing:
+                    picklijsten[order_pk].append((rol, toewijzing))
                 ontbreekt -= toewijzing
                 if toewijzing == vrij:
                     rollen.popleft()
                 else:
                     rollen[0][1] -= toewijzing
-            kleur["gereserveerd"] += vraag - ontbreekt
-            kleur["tekort"] += ontbreekt
-            opdrachten[order.pk].append({
-                "filament": filament, "vraag": vraag, "gereserveerd": vraag - ontbreekt,
-                "tekort": ontbreekt, "onbekend": not bekend,
-            })
+        kleur["gereserveerd"] += vraag - ontbreekt
+        kleur["tekort"] += ontbreekt
+        if vast:
+            kleur["vast_tekort"] += ontbreekt
+        opdrachten[order_pk].append({
+            "filament": filament, "vraag": vraag, "gereserveerd": vraag - ontbreekt,
+            "tekort": ontbreekt, "onbekend": onbekend, "vast": vast,
+        })
 
     for kleur in kleuren.values():
         kleur["vrij"] = kleur["fysiek"] - kleur["gereserveerd"]
@@ -85,7 +106,7 @@ def inkoopvoorstel(kleuren):
         leveranciers.setdefault(regel.filament_id, regel.aankoop.leverancier)
     return [
         {"filament": filament, **kleuren[filament.pk], "leverancier": leveranciers.get(filament.pk),
-         "bijbestellen": max(0, kleuren[filament.pk]["tekort"] - kleuren[filament.pk]["onderweg"])}
+         "bijbestellen": max(0, kleuren[filament.pk]["tekort"] - kleuren[filament.pk]["vast_tekort"] - kleuren[filament.pk]["onderweg"])}
         for filament in Filament.objects.filter(pk__in=tekorten)
     ]
 
