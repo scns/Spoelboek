@@ -3,7 +3,7 @@
 <h1>Rollen</h1>
 <form class="panel row filters" method="get">
 {% if opdracht %}<input type="hidden" name="opdracht" value="{{ opdracht }}">{% endif %}
-<label class="search">Zoeken<input name="q" type="search" value="{{ q }}" placeholder="Rolnummer, kleur, merk, materiaal of batch"></label>
+<label class="search">Zoeken<input name="q" type="search" value="{{ q }}" placeholder="Rolnummer, kleur, merk, materiaal, batch of vakcode"></label>
 <label>Voorraadstatus<select name="status">
 <option value="">Alle rollen</option>
 <option value="voorraad" {% if status == 'voorraad' %}selected{% endif %}>Op voorraad</option>

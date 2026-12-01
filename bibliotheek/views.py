@@ -18,6 +18,7 @@ from .forms import AankoopForm, FilamentForm, FinancieelfilterForm, LeverancierF
 from .financien import overzicht, verkoopoverzicht
 from .logboek import momentopname, registreer
 from .models import Aankoop, Aankoopregel, Filament, Klant, Leverancier, Logboekregel, Opdracht, Printer, Proefprint, Rol
+from .opslagzoeken import zoek_vakken
 from .prijsgrafiek import prijsgrafieken
 
 
@@ -235,7 +236,8 @@ def rollen(request):
         status = ""
     if q:
         zoektermen = (Q(filament__kleur__icontains=q) | Q(filament__merk__icontains=q) |
-                      Q(filament__materiaal__icontains=q) | Q(batch__icontains=q))
+                      Q(filament__materiaal__icontains=q) | Q(batch__icontains=q) |
+                      Q(opslagplek__in=zoek_vakken(q)))
         rolnummer = re.fullmatch(r"(?:rol[ -]+)?([0-9]{1,19})", q, flags=re.IGNORECASE)
         if rolnummer:
             zoektermen |= Q(pk=int(rolnummer[1]))
