@@ -265,9 +265,13 @@ def rollen(request):
         return redirect(f"{reverse('rollen')}?{parameters}")
 
     bijgewerkt = request.GET.get("bijgewerkt", "")
+    geselecteerde_rol = request.GET.get("rol", "")
+    detailrol = None
+    if re.fullmatch(r"[0-9]{1,18}", geselecteerde_rol):
+        detailrol = lijst.filter(pk=int(geselecteerde_rol)).first()
     return render(request, "rollen.html", {
         **filters, "filters": urlencode(filters), "pagina": pagina, "form": form,
-        "geselecteerd": request.POST.getlist("rollen"),
+        "geselecteerd": request.POST.getlist("rollen"), "detailrol": detailrol,
         "bijgewerkt": bijgewerkt if re.fullmatch(r"[0-9]{1,2}", bijgewerkt) else "",
     })
 

@@ -196,3 +196,15 @@ legend { font-weight: 700; margin-bottom: .5rem }
     .picklijst-pagina .app-inhoud { padding: 0 }
     .picklijst-pagina .table-wrap { overflow: visible }
 }
+
+.rollen-met-detail > * { min-width: 0 }
+
+@media (min-width: 75rem) {
+    .rollen-met-detail.heeft-detail {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(14rem, 27%);
+        gap: 1rem;
+    }
+    .rol-detailpaneel { grid-column: 2; grid-row: 1; align-self: start }
+    .rollen-met-detail.heeft-detail > div { grid-column: 1; grid-row: 1 }
+}
