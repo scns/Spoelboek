@@ -1,8 +1,10 @@
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
-from . import algemeen, opdrachten, opslag, projectbestanden, rolgeschiedenis, stamgegevens, views, voorraadplanning, vormgeving
+from . import algemeen, bulklabels, opdrachten, opslag, projectbestanden, rolgeschiedenis, stamgegevens, views, voorraadplanning, vormgeving
 
 urlpatterns = [
+    path("aankopen/<int:pk>/labels/", bulklabels.afdrukken, {"soort": "rollen"}, name="aankoop_labels"),
+    path("opslag/<int:pk>/labels/", bulklabels.afdrukken, {"soort": "vakken"}, name="opslag_labels"),
     path("vormgeving/<str:naam>", vormgeving.bestand, name="vormgeving"),
     path("", views.collectie, name="collectie"),
     path("inloggen/", LoginView.as_view(template_name="login.html"), name="login"),
