@@ -6,7 +6,7 @@ from .labelformaten import PRESETS, STANDAARD
 from .models import Aankoop, AlgemeneInstellingen, Opslaglocatie, Opslagplek, Rol
 
 
-ROLVELDEN = {"code": "Rolnummer", "naam": "Kleurnaam", "merk": "Merk", "materiaal": "Materiaal",
+ROLVELDEN = {"code": "Rolnummer", "naam": "Kleurnaam", "merk": "Merk", "productlijn": "Productlijn", "materiaal": "Materiaal",
              "diameter": "Diameter", "batch": "Batch", "kleur": "Kleurvlak", "qr": "QR-code"}
 VAKVELDEN = {"code": "Vakcode", "naam": "Locatie", "rol": "Gekoppelde rol", "materiaal": "Materiaal",
              "kleur": "Kleurvlak", "qr": "QR-code"}
@@ -14,7 +14,7 @@ VAKVELDEN = {"code": "Vakcode", "naam": "Locatie", "rol": "Gekoppelde rol", "mat
 
 def _rol_label(rol):
     f = rol.filament
-    return {"code": f"Rol {rol.pk}", "naam": f.kleur, "merk": f.merk, "materiaal": f.materiaal,
+    return {"code": f"Rol {rol.pk}", "naam": f.kleur, "merk": f.merk, "productlijn": f.productlijn, "materiaal": f.materiaal,
             "diameter": f"{f.diameter:g} mm", "batch": f"Batch {rol.batch}" if rol.batch else "", "kleuren": f.hexkleuren,
             "qr": reverse("rol_qr", args=[rol.pk])}
 
@@ -73,7 +73,7 @@ def afdrukken(request, pk, soort):
     sleutel = "rollabel_velden" if roltype else "vaklabel_velden"
     standaard = ["code", "naam", "qr", "merk", "materiaal"] if roltype else ["code", "naam", "qr"]
     if soort == "rol":
-        standaard = [*standaard, "diameter", "batch"]
+        standaard = [*standaard, "productlijn", "diameter", "batch"]
     velden = request.session.get(sleutel, standaard)
     if request.GET.get("indeling") == "1":
         selectie = set(request.GET.getlist("veld"))

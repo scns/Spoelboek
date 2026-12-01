@@ -55,7 +55,8 @@ body { font: 1rem system-ui, sans-serif; margin: 1rem; color: #162921 }
 <div class="label{% if 'qr' not in velden %} zonder-qr{% endif %}"><div>
 {% if "code" in velden %}<strong>{{ label.code }}</strong>{% endif %}
 {% if "naam" in velden and label.naam %}<div>{{ label.naam }}</div>{% endif %}
-{% if "merk" in velden and label.merk %}<div>{{ label.merk }}</div>{% endif %}
+{% if "merk" in velden and label.merk %}<div>{{ label.merk }}{% if "productlijn" in velden and label.productlijn %} · {{ label.productlijn }}{% endif %}</div>
+{% elif "productlijn" in velden and label.productlijn %}<div>{{ label.productlijn }}</div>{% endif %}
 {% if "rol" in velden and label.rol %}<div>{{ label.rol }}</div>{% endif %}
 {% if "materiaal" in velden and label.materiaal %}<div>{{ label.materiaal }}</div>{% endif %}
 {% if "diameter" in velden and label.diameter %}<div>{{ label.diameter }}</div>{% endif %}
