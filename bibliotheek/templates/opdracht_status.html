@@ -1,0 +1,7 @@
+<form class="actions" method="post" action="{% url 'opdracht_status' opdracht.pk %}{% if overzicht %}?overzicht=1&amp;{{ filters }}{% if bord %}&amp;weergave=bord{% endif %}{% endif %}">
+{% csrf_token %}
+<select name="status" aria-label="Status van {{ opdracht }}">
+{% for code, label in statussen %}<option value="{{ code }}"{% if code == opdracht.status %} selected{% endif %}>{{ label }}</option>{% endfor %}
+</select>
+<button class="secondary" type="submit">Status opslaan</button>
+</form>

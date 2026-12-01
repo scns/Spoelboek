@@ -27,6 +27,7 @@
 {% if opdracht.ordernummer %}<div>{{ opdracht.naam }}</div>{% endif %}
 {% if opdracht.klant %}<div>{{ opdracht.klant }}</div>{% endif %}
 {% if opdracht.leverdatum %}<small>Leveren {{ opdracht.leverdatum|date:"d-m-Y" }}</small>{% endif %}
+{% include "opdracht_status.html" with overzicht=True %}
 </article>
 {% empty %}<p class="muted">Geen opdrachten.</p>{% endfor %}
 </section>
@@ -40,7 +41,7 @@
 <tr>
 <td><a href="{% url 'opdracht_detail' opdracht.pk %}">{{ opdracht }}</a></td>
 <td>{% if opdracht.ordernummer %}{{ opdracht.naam }}{% else %}—{% endif %}</td>
-<td>{{ opdracht.klant|default:"—" }}</td><td>{{ opdracht.printer|default:"—" }}</td><td>{{ opdracht.get_status_display }}</td>
+<td>{{ opdracht.klant|default:"—" }}</td><td>{{ opdracht.printer|default:"—" }}</td><td>{% include "opdracht_status.html" with overzicht=True %}</td>
 <td>{{ opdracht.leverdatum|date:"d-m-Y"|default:"—" }}</td>
 <td>{% include "bedrag.html" with bedrag=opdracht.verkoopprijs valuta=opdracht.valuta %}</td>
 </tr>
