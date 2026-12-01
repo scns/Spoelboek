@@ -11,10 +11,16 @@ class HexkleurInvoer(forms.TextInput):
 
 
 class FilamentForm(forms.ModelForm):
+    eigen_velden = forms.CharField(
+        required=False, max_length=4000, widget=forms.Textarea(attrs={"rows": 4}),
+        help_text="Eén veld per regel. Gebruik bijvoorbeeld SKU: AB123 of Droogtemperatuur: 50 °C.",
+    )
     suggestievelden = ("merk", "materiaal", "productlijn", "kleur", "diameter")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.initial["eigen_velden"] = "\n".join(f"{naam}: {waarde}" for naam, waarde in self.instance.eigen_velden.items())
         keuzes = {veld: {} for veld in self.suggestievelden}
         waarden = Filament.objects.order_by().values_list(*self.suggestievelden).distinct()
         for rij in waarden:
@@ -29,6 +35,27 @@ class FilamentForm(forms.ModelForm):
                 lijst_id = f"suggesties-{veld}"
                 self.fields[veld].widget.attrs["list"] = lijst_id
                 self.suggesties[lijst_id] = sorted(opties.values(), key=str.casefold)
+
+    def clean_barcode(self):
+        barcode = self.cleaned_data["barcode"]
+        return barcode.upper() if barcode else None
+
+    def clean_eigen_velden(self):
+        velden = {}
+        gebruikt = set()
+        for regel in self.cleaned_data["eigen_velden"].splitlines():
+            if not regel.strip():
+                continue
+            naam, scheiding, waarde = (deel.strip() for deel in regel.partition(":"))
+            if not scheiding or not naam or not waarde or naam.casefold() in gebruikt:
+                raise forms.ValidationError("Gebruik per regel één unieke veldnaam en een waarde, gescheiden door een dubbele punt.")
+            gebruikt.add(naam.casefold())
+            velden[naam] = waarde
+        return velden
+
+    def save(self, commit=True):
+        self.instance.eigen_velden = self.cleaned_data["eigen_velden"]
+        return super().save(commit=commit)
 
     def clean_hexkleur(self):
         invoer = self.cleaned_data["hexkleur"]
