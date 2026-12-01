@@ -20,7 +20,7 @@ class FilamentForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if self.instance.pk:
-            self.initial["eigen_velden"] = "\n".join(f"{naam}: {waarde}" for naam, waarde in self.instance.eigen_velden.items())
+            self.initial["eigen_velden"] = "\n".join(f"{naam}:{waarde}" for naam, waarde in self.instance.eigen_velden.items())
         keuzes = {veld: {} for veld in self.suggestievelden}
         waarden = Filament.objects.order_by().values_list(*self.suggestievelden).distinct()
         for rij in waarden:
@@ -145,6 +145,10 @@ class RollenBewerkenForm(forms.Form):
             wijzigingen["restgewicht_gram"] = gegevens["restgewicht_gram"]
         if gegevens["batch"]:
             wijzigingen["batch"] = gegevens["batch"]
+        if self.cleaned_data["status"] == "voorraad":
+            wijzigingen["gearchiveerd"] = False
+        elif self.cleaned_data["status"] == "op":
+            wijzigingen["verzegeld"] = False
         return wijzigingen
 
 

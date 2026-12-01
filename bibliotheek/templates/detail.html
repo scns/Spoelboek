@@ -29,7 +29,7 @@
 {% if kleur.nozzle %}<dt>Nozzle (bron)</dt><dd>{{ kleur.nozzle }}</dd>{% endif %}
 {% if kleur.bed %}<dt>Bed (bron)</dt><dd>{{ kleur.bed }}</dd>{% endif %}
 {% if kleur.dichtheid %}<dt>Dichtheid</dt><dd>{{ kleur.dichtheid }} g/cm³</dd>{% endif %}{% if kleur.barcode %}<dt>Barcode</dt><dd>{{ kleur.barcode }}</dd>{% endif %}
-{% for naam, waarde in kleur.eigen_velden.items %}<dt>{{ naam }}</dt><dd>{{ waarde }}</dd>{% endfor %}</dl>
+{% for naam, waarde in eigen_velden %}<dt>{{ naam }}</dt><dd>{{ waarde }}</dd>{% endfor %}</dl>
 {% if kleur.bron %}<a href="{{ kleur.bron }}">Bron bekijken</a>{% endif %}{{ kleur.notities|linebreaks }}</details>
 <div class="row between"><h2>Rollen</h2><a class="button secondary" href="{% url 'rol_nieuw' kleur.pk %}">Losse rol toevoegen</a></div>
 <ul>{% for rol in rollen %}<li><a href="{% url 'rol_bewerken' rol.pk %}">Rol {{ rol.pk }}</a> · {% if rol.besteld %}Besteld{% elif rol.op %}Op{% else %}Op voorraad{% endif %} · {% include "rol_opslagplek.html" %}{% if rol.batch %} · {{ rol.batch }}{% endif %}{% if rol.restgewicht_gram != None %} · {{ rol.restgewicht_gram }} g{% endif %}{% if rol.aankoopregel %} · <a href="{% url 'aankopen' %}?kleur={{ kleur.pk }}#aankoop-{{ rol.aankoopregel.aankoop_id }}">Aankoop</a>{% endif %} · <a href="{% url 'verbruik_boeken' rol.pk %}">Verbruik boeken</a> · <a href="{% url 'rol_label' rol.pk %}" aria-label="Label printen voor rol {{ rol.pk }}">Label printen</a> · <a href="{% url 'rol_verwijderen' rol.pk %}" aria-label="Rol {{ rol.pk }} verwijderen">Verwijderen</a></li>{% empty %}<li>Geen rollen geregistreerd.</li>{% endfor %}</ul></section>
