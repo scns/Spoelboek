@@ -119,6 +119,7 @@ class Rol(models.Model):
     aankoopregel = models.ForeignKey(Aankoopregel, on_delete=models.PROTECT, null=True, blank=True)
     op = models.BooleanField(default=False)
     batch = models.CharField(max_length=80, blank=True)
+    leeggewicht_gram = models.PositiveIntegerField("leeggewicht van de spoel (g)", null=True, blank=True)
     restgewicht_gram = models.PositiveIntegerField(null=True, blank=True)
 
     @property

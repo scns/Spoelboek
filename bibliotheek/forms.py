@@ -47,9 +47,31 @@ class LeverancierForm(forms.ModelForm):
 
 
 class RolForm(forms.ModelForm):
+    brutogewicht_gram = forms.IntegerField(
+        label="Gemeten gewicht inclusief spoel (g)", required=False, min_value=0, max_value=2147483647,
+        help_text="Vul dit samen met het leeggewicht in om het netto restgewicht te berekenen.",
+    )
+    field_order = ["op", "batch", "leeggewicht_gram", "brutogewicht_gram", "restgewicht_gram"]
+
     class Meta:
         model = Rol
-        fields = ["op", "batch", "restgewicht_gram"]
+        fields = ["op", "batch", "leeggewicht_gram", "restgewicht_gram"]
+        labels = {"restgewicht_gram": "Netto restgewicht (g)"}
+        help_texts = {"restgewicht_gram": "Als je een gemeten gewicht inclusief spoel invult, krijgt de berekening voorrang."}
+
+    def clean(self):
+        gegevens = super().clean()
+        bruto = gegevens.get("brutogewicht_gram")
+        leeg = gegevens.get("leeggewicht_gram")
+        if bruto is not None and "leeggewicht_gram" in gegevens:
+            if leeg is None:
+                self.add_error("leeggewicht_gram", "Vul in hoeveel de lege spoel weegt.")
+            elif bruto < leeg:
+                self.add_error("brutogewicht_gram", "Het gemeten gewicht is lager dan het leeggewicht.")
+            else:
+                gegevens["restgewicht_gram"] = bruto - leeg
+                gegevens["op"] = bruto == leeg
+        return gegevens
 
 
 class RollenBewerkenForm(forms.Form):
