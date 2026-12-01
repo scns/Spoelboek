@@ -1,0 +1,22 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<section class="narrow">
+<h1>Verbruik {% if verplaatsen %}verplaatsen{% else %}verwijderen{% endif %}</h1>
+<p>{{ boeking.tijdstip|date:"d-m-Y H:i" }} · {{ boeking.gram }} g · Rol {{ boeking.rolnummer }} · {{ boeking.filamentnaam }}</p>
+{% if boeking.restgewicht_na != None and boeking.rol.restgewicht_gram != None %}
+<p>Er komt {{ boeking.gram }} g terug op rol {{ boeking.rolnummer }}.</p>
+{% else %}
+<p>Het restgewicht van de oorspronkelijke rol blijft gelijk. De voorraadcorrectie vereist een vastgelegd restgewicht bij de boeking en op de rol.</p>
+{% endif %}
+{% if verplaatsen %}
+<p>De gekozen rol krijgt deze boeking. Als het restgewicht bekend is, gaat daar {{ boeking.gram }} g vanaf. De materiaalkosten worden herberekend op basis van die rol.</p>
+{% else %}
+<p>De boeking verdwijnt ook uit de nacalculatie en het financieel overzicht.</p>
+{% endif %}
+<form method="post" class="panel stack">
+{% csrf_token %}{{ form.as_div }}
+<div class="actions"><button>{% if verplaatsen %}Verplaats{% else %}Verwijder{% endif %} boeking</button>
+<a href="{% url 'verbruik_boeken' boeking.rol_id %}#verbruikslog">Annuleren</a></div>
+</form>
+</section>
+{% endblock %}

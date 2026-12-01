@@ -1,0 +1,28 @@
+<section id="verbruikslog">
+<h2>Verbruikslog</h2>
+{% if boekingen %}
+<ul>
+{% for boeking in boekingen %}
+<li>
+{{ boeking.tijdstip|date:"d-m-Y H:i" }} · <strong>{{ boeking.gram }} g afgeschreven</strong>
+{% if boeking.restgewicht_na != None %}· Restgewicht van {{ boeking.restgewicht_voor }} naar {{ boeking.restgewicht_na }} g{% endif %}
+{% if boeking.mislukte_print %}· Mislukte print{% endif %}
+{% if boeking.opdracht_id %}· <a href="{% url 'opdracht_detail' boeking.opdracht_id %}">{{ boeking.opdracht }}</a>{% endif %}
+{% if boeking.projectnaam %}· {{ boeking.projectnaam }}{% endif %}
+<div class="actions">
+<a href="{% url 'verbruik_verplaatsen' rol.pk boeking.pk %}">Verplaatsen</a>
+<a href="{% url 'verbruik_verwijderen' rol.pk boeking.pk %}">Verwijderen</a>
+</div>
+</li>
+{% endfor %}
+</ul>
+{% if boekingen.has_other_pages %}
+<nav aria-label="Pagina’s van het verbruikslog">
+{% if boekingen.has_previous %}<a href="?boekingen={{ boekingen.previous_page_number }}#verbruikslog">Vorige</a>{% endif %}
+<span>Pagina {{ boekingen.number }} van {{ boekingen.paginator.num_pages }}</span>
+{% if boekingen.has_next %}<a href="?boekingen={{ boekingen.next_page_number }}#verbruikslog">Volgende</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}<p>Er is nog geen verbruik geboekt.</p>{% endif %}
+{% if kort_log %}<p><a href="{% url 'verbruik_boeken' rol.pk %}#verbruikslog">Volledig verbruikslog bekijken</a></p>{% endif %}
+</section>
