@@ -9,6 +9,7 @@ BESTANDEN = {
     "beeldmerk.png": "image/png",
     "filament.webp": "image/webp",
     "klant.js": "text/javascript; charset=utf-8",
+    "rolscanner.js": "text/javascript; charset=utf-8",
 }
 
 
