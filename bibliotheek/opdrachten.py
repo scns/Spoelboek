@@ -5,6 +5,7 @@ from uuid import uuid4
 from django import forms
 from django.contrib.auth.decorators import login_required
 from django.core import signing
+from django.core.paginator import Paginator
 from django.db import OperationalError, transaction
 from django.db.models import Count, F, Q, Sum, Window
 from django.db.models.functions import RowNumber
@@ -467,7 +468,8 @@ def verbruik_boeken(request, pk):
                 return redirect("verbruik_boeken", pk=rol.pk)
 
     return render(request, "verbruik.html", {
-        "form": form, "rol": rol, "boekingen": rol.verbruik.select_related("opdracht")[:25],
+        "form": form, "rol": rol,
+        "boekingen": Paginator(rol.verbruik.select_related("opdracht"), 25).get_page(request.GET.get("boekingen")),
         "scanplek": scanplek(request), "geraakt": geraakt, "bevestiging": bevestiging,
     })
 

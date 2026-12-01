@@ -1,6 +1,7 @@
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
 
+from . import verbruikscorrectie
 from . import deelontvangst
 from . import cfs_boeken
 from . import algemeen, bulklabels, opdrachten, opslag, projectbestanden, rolgeschiedenis, stamgegevens, views, voorraadplanning, vormgeving
@@ -61,6 +62,10 @@ urlpatterns = [
     path("3mf/<int:pk>/stl/download/", projectbestanden.project_bestand, {"stl": True}, name="project3mf_stl_download"),
     path("orderboek/<int:pk>/verwijderen/", views.record_verwijderen, {"soort": "opdracht"}, name="opdracht_verwijderen"),
     path("stl-calculator/", opdrachten.stl_calculator, name="stl_calculator"),
+    path("rol/<int:pk>/verbruik/<int:boeking_pk>/verplaatsen/", verbruikscorrectie.corrigeren,
+         {"verplaatsen": True}, name="verbruik_verplaatsen"),
+    path("rol/<int:pk>/verbruik/<int:boeking_pk>/verwijderen/", verbruikscorrectie.corrigeren,
+         name="verbruik_verwijderen"),
     path("rol/<int:pk>/verbruik/", opdrachten.verbruik_boeken, name="verbruik_boeken"),
     path("rol/<int:pk>/qr/", views.rol_qr, name="rol_qr"),
     path("voorraadplanning/", voorraadplanning.overzicht, name="voorraadplanning"),

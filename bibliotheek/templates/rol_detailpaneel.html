@@ -16,4 +16,5 @@
 <li><a href="{% url 'rolgeschiedenis' rol.pk %}">Gewichtsgeschiedenis</a></li>
 <li><a href="{% url 'verbruik_boeken' rol.pk %}{% if opdracht %}?opdracht={{ opdracht }}{% endif %}">Verbruik boeken</a></li>
 </ul>
+{% include "rol_verbruikslog.html" with boekingen=rolboekingen kort_log=True %}
 </aside>
