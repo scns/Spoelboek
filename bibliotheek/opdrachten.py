@@ -226,6 +226,32 @@ def orderboek(request):
     })
 
 
+def _materiaalvergelijking(opdracht, verbruik):
+    regels = {}
+
+    def regel(sleutel, naam):
+        return regels.setdefault(sleutel, {"naam": naam, "gepland": None, "onbekend": False,
+                                          "geboekt": 0, "mislukt": 0})
+
+    plan = [(opdracht.filament, opdracht.materiaal_gram)] if opdracht.filament_id else []
+    plan.extend((extra.filament, extra.gram) for extra in opdracht.extra_filamenten.all())
+    for filament, gram in plan:
+        rij = regel(filament.pk, str(filament))
+        if gram is None:
+            rij["onbekend"] = True
+        else:
+            rij["gepland"] = (rij["gepland"] or 0) + gram
+    for boeking in verbruik:
+        rij = regel(boeking.filament_id or ("historisch", boeking.filamentnaam), boeking.filamentnaam)
+        rij["geboekt"] += boeking.gram
+        if boeking.mislukte_print:
+            rij["mislukt"] += boeking.gram
+    for rij in regels.values():
+        gepland = rij["gepland"]
+        rij["verschil"] = rij["geboekt"] - gepland if gepland is not None and not rij["onbekend"] else None
+    return regels.values()
+
+
 @login_required
 def opdracht_detail(request, pk):
     opdracht = get_object_or_404(Opdracht.objects.select_related("filament", "klant", "printer").prefetch_related("verbruik", "extra_filamenten__filament"), pk=pk)
@@ -263,6 +289,7 @@ def opdracht_detail(request, pk):
     return render(request, "opdracht.html", {
         "opdracht": opdracht, "verbruik": verbruik, "gram": sum(boeking.gram for boeking in verbruik),
         "materiaal": materiaal, "geboekte_kostprijs": werkelijke_kostprijs,
+        "materiaalvergelijking": _materiaalvergelijking(opdracht, verbruik),
         "mislukt_gram": sum(boeking.gram for boeking in verbruik if boeking.mislukte_print),
         "reserveringen": reserveringen.get(pk, []), "picklijst": picklijsten.get(pk, []),
         "reserveert": opdracht.status in ACTIEVE_STATUSSEN,

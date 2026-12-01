@@ -59,6 +59,20 @@
 {% if opdracht.werkelijke_printuren == None %}<p>Vul de werkelijke printuren in bij Opdracht bewerken om de nacalculatie af te ronden.</p>{% endif %}
 {% if opdracht.werkelijke_overige_kosten == None %}<p>Zonder werkelijk bedrag voor overige kosten gebruikt de nacalculatie de raming.</p>{% endif %}
 {% if verbruik and materiaal == None %}<p>De kosten zijn pas compleet als alle boekingen een aankoopprijs en rolgewicht hebben in de valuta van de opdracht.</p>{% endif %}
+{% if materiaalvergelijking %}
+<div class="table-wrap">
+<table>
+<caption>Filamentverbruik per kleur</caption>
+<thead><tr><th scope="col">Filament</th><th scope="col">Gepland</th><th scope="col">Geboekt</th><th scope="col">Waarvan mislukt</th><th scope="col">Verschil</th></tr></thead>
+<tbody>{% for regel in materiaalvergelijking %}
+<tr><th scope="row">{{ regel.naam }}</th>
+<td>{% if regel.onbekend %}Onvolledig{% elif regel.gepland != None %}{{ regel.gepland }} g{% else %}—{% endif %}</td>
+<td>{{ regel.geboekt }} g</td><td>{{ regel.mislukt }} g</td>
+<td>{% if regel.verschil != None %}{{ regel.verschil }} g{% else %}—{% endif %}</td></tr>
+{% endfor %}</tbody>
+</table>
+</div>
+{% endif %}
 <p><a href="{% url 'rollen' %}?opdracht={{ opdracht.pk }}">Verbruik boeken vanaf een rol</a></p>
 
 </section>
