@@ -10,7 +10,7 @@ from django.db.models import Count, F, Q, Sum, Window
 from django.db.models.functions import RowNumber
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils.timezone import localdate
+from django.utils.timezone import localdate, now
 from django.views.decorators.http import require_http_methods
 
 from .kleurplanning import rolkosten, voorraadplan
@@ -226,17 +226,41 @@ def opdracht_detail(request, pk):
     geboekte_marge = None
     if opdracht.verkoopprijs is not None and werkelijke_kostprijs is not None:
         geboekte_marge = opdracht.verkoopprijs - werkelijke_kostprijs
+    offerte = opdracht.offerte_bij_akkoord
+    vergelijkingsprijs = opdracht.geraamde_kostprijs
+    if offerte:
+        vergelijkingsprijs = Decimal(offerte["kostprijs"]) if offerte["kostprijs"] is not None and offerte["valuta"] == opdracht.valuta else None
     return render(request, "opdracht.html", {
         "opdracht": opdracht, "verbruik": verbruik, "gram": sum(boeking.gram for boeking in verbruik),
         "materiaal": materiaal, "geboekte_kostprijs": werkelijke_kostprijs,
         "mislukt_gram": sum(boeking.gram for boeking in verbruik if boeking.mislukte_print),
         "reserveringen": reserveringen.get(pk, []), "picklijst": picklijsten.get(pk, []),
         "reserveert": opdracht.status in ACTIEVE_STATUSSEN,
-        "verschil_kostprijs": werkelijke_kostprijs - opdracht.geraamde_kostprijs
-        if werkelijke_kostprijs is not None and opdracht.geraamde_kostprijs is not None else None,
+        "verschil_kostprijs": werkelijke_kostprijs - vergelijkingsprijs
+        if werkelijke_kostprijs is not None and vergelijkingsprijs is not None else None,
         "marge": marge, "geboekte_marge": geboekte_marge, "voorraad": voorraad, "tekort": tekort,
         "aankopen": aankopen, "planning": voorraadplan(opdracht.kleurplan),
     })
+
+
+def _offerte_momentopname(opdracht):
+    def bedrag(waarde):
+        return str(waarde) if waarde is not None else None
+
+    regels = [
+        {"filament": str(regel.filament), "gram": regel.gram, "prijs_per_kg": bedrag(regel.prijs_per_kg)}
+        for regel in opdracht.extra_filamenten.select_related("filament")
+    ]
+    if opdracht.filament_id:
+        regels.insert(0, {"filament": str(opdracht.filament), "gram": opdracht.materiaal_gram,
+                          "prijs_per_kg": bedrag(opdracht.prijs_per_kg)})
+    return {
+        "vastgelegd": now().isoformat(), "nummer": opdracht.ordernummer, "valuta": opdracht.valuta,
+        "printuren": bedrag(opdracht.printuren), "uurtarief": bedrag(opdracht.machine_uurtarief),
+        "overige_kosten": bedrag(opdracht.overige_kosten), "materiaal": bedrag(opdracht.geraamde_materiaalkosten),
+        "kostprijs": bedrag(opdracht.geraamde_kostprijs), "verkoopprijs": bedrag(opdracht.verkoopprijs),
+        "regels": regels,
+    }
 
 
 @login_required
@@ -246,6 +270,11 @@ def opdracht_form(request, pk=None):
     opdracht = get_object_or_404(Opdracht.objects.select_for_update(), pk=pk) if pk else None
     data = request.POST if request.method == "POST" else None
     voor = momentopname(opdracht) if opdracht and data is not None else None
+    offerte_bij_akkoord = (
+        _offerte_momentopname(opdracht)
+        if opdracht and data is not None and opdracht.status == Opdracht.Status.OFFERTE
+        and not opdracht.offerte_bij_akkoord else None
+    )
     initial = {}
     if opdracht is None:
         standaard = AlgemeneInstellingen.huidig()
@@ -301,6 +330,8 @@ def opdracht_form(request, pk=None):
         vorig_nummer = opdracht.ordernummer
         try:
             with transaction.atomic():
+                if offerte_bij_akkoord and opdracht.status not in {Opdracht.Status.OFFERTE, Opdracht.Status.GEANNULEERD}:
+                    opdracht.offerte_bij_akkoord = offerte_bij_akkoord
                 geef_ordernummer(opdracht)
                 opdracht.save()
                 if heeft_extra_post:

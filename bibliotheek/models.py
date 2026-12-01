@@ -230,6 +230,7 @@ class Opdracht(models.Model):
     naam = models.CharField(max_length=160)
     ordernummer = models.CharField("offerte-/ordernummer", max_length=80, blank=True, editable=False)
     nummer_automatisch = models.BooleanField(default=False, editable=False)
+    offerte_bij_akkoord = models.JSONField(default=dict, blank=True, editable=False)
     klant = models.ForeignKey(Klant, on_delete=models.PROTECT, null=True, blank=True, related_name="opdrachten")
     printer = models.ForeignKey(Printer, on_delete=models.PROTECT, null=True, blank=True, related_name="opdrachten")
     datum = models.DateField()
