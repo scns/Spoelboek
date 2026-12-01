@@ -162,6 +162,7 @@ class Printer(models.Model):
     type_printer = models.CharField("type printer", max_length=120, blank=True)
     kostprijs_per_uur = models.DecimalField(max_digits=9, decimal_places=2, validators=[MinValueValidator(0)])
     valuta = models.CharField(max_length=3, default="EUR", validators=[RegexValidator(r"^[A-Z]{3}$")])
+    creality_ip = models.GenericIPAddressField("Creality-IP-adres", protocol="IPv4", blank=True, null=True)
     notities = models.TextField(blank=True)
 
     class Meta:
@@ -465,11 +466,18 @@ class OpdrachtNummerReeks(models.Model):
 class Printerpositie(models.Model):
     printer = models.ForeignKey(Printer, on_delete=models.CASCADE, related_name="posities")
     naam = models.CharField(max_length=60)
+    cfs_box = models.PositiveSmallIntegerField("CFS-box-ID", null=True, blank=True, validators=[MaxValueValidator(255)])
+    cfs_sleuf = models.PositiveSmallIntegerField(
+        "CFS-sleuf", null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(4)],
+    )
     rol = models.OneToOneField(Rol, on_delete=models.SET_NULL, null=True, blank=True, related_name="printerpositie")
 
     class Meta:
         ordering = ["naam", "pk"]
-        constraints = [models.UniqueConstraint(fields=["printer", "naam"], name="unieke_printerpositie")]
+        constraints = [
+            models.UniqueConstraint(fields=["printer", "naam"], name="unieke_printerpositie"),
+            models.UniqueConstraint(fields=["printer", "cfs_box", "cfs_sleuf"], name="unieke_cfs_printerpositie"),
+        ]
 
     def __str__(self):
         return f"{self.printer} · {self.naam}"

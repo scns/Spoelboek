@@ -4,3 +4,4 @@ qrcode>=8,<9
 trimesh>=4,<5
 numpy>=1.26,<3
 defusedxml>=0.7,<1
+websockets>=15,<17

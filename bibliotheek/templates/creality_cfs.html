@@ -1,0 +1,29 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<p><a href="{% url 'printer_posities' printer.pk %}">Terug naar geladen rollen</a></p>
+<h1>CFS-status · {{ printer }}</h1>
+<p>Gebruik het box-ID uit deze tabel en sleuf 1 t/m 4 bij het instellen van je printerposities. Koppel daarna de rol die je fysiek plaatst.</p>
+{% if fout %}<p role="status">{{ fout }} <a href="{% url 'printer_bewerken' printer.pk %}">Printer bewerken</a></p>{% endif %}
+<div class="actions">
+<a href="{% url 'creality_cfs' printer.pk %}">Nu verversen</a>
+{% if printer.creality_ip and not automatisch %}<a href="?live=1">Elke 5 seconden verversen</a>{% endif %}
+{% if automatisch %}<span>Automatisch verversen staat aan.</span>{% endif %}
+</div>
+{% if sleuven %}
+<div class="panel table-wrap">
+<table>
+<thead><tr><th>Box-ID</th><th>Sleuf</th><th>Printerstatus</th><th>Materiaal volgens printer</th><th>CFS-indicatie</th><th>Rol in Spoelboek</th></tr></thead>
+<tbody>{% for sleuf in sleuven %}
+<tr><td>{{ sleuf.box }}</td><th scope="row">{{ sleuf.sleuf }}</th><td>{% if sleuf.actief %}<strong>Actief</strong>{% else %}—{% endif %}</td>
+<td>{{ sleuf.naam }} {{ sleuf.materiaal }} {{ sleuf.kleur }}</td>
+<td>{% if sleuf.percentage != None %}{{ sleuf.percentage }}%{% else %}—{% endif %}</td>
+<td>{% if sleuf.positie %}
+<a href="{% url 'printer_positie_bewerken' printer.pk sleuf.positie.pk %}">{% if sleuf.positie.rol_id %}Rol {{ sleuf.positie.rol_id }} · {{ sleuf.positie.rol.filament }}{% else %}Rol kiezen{% endif %}</a>
+{% else %}<a href="{% url 'printer_posities' printer.pk %}?cfs_box={{ sleuf.box }}&amp;cfs_sleuf={{ sleuf.sleuf }}">Printerpositie toevoegen</a>{% endif %}</td></tr>
+{% endfor %}</tbody></table>
+</div>
+{% elif not fout %}<p>De printer meldt geen CFS-sleuven.</p>{% endif %}
+{% if automatisch and printer.creality_ip %}
+<script>setTimeout(() => window.location.reload(), 5000);</script>
+{% endif %}
+{% endblock %}

@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods
 
 from .adreszoeker import zoek_nederlands_adres
+from .creality import lan_adres
 from .logboek import momentopname, registreer
 from .models import Klant, Printer
 
@@ -32,9 +33,13 @@ class KlantForm(forms.ModelForm):
 
 
 class PrinterForm(forms.ModelForm):
+    def clean_creality_ip(self):
+        adres = self.cleaned_data["creality_ip"]
+        return lan_adres(adres) if adres else None
+
     class Meta:
         model = Printer
-        fields = ["naam", "type_printer", "kostprijs_per_uur", "valuta", "notities"]
+        fields = ["naam", "type_printer", "kostprijs_per_uur", "valuta", "creality_ip", "notities"]
 
 
 STAMGEGEVENS = {
