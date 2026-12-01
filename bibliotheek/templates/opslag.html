@@ -19,6 +19,17 @@
 {% elif request.GET.vakken == "actueel" %}<p role="status">Alle vaknummers komen al overeen met de indeling.</p>
 {% elif request.GET.vakken == "bezet" %}<p role="status">Maak de plekken buiten de indeling eerst vrij.</p>
 {% elif request.GET.vakken == "opnieuw" %}<p role="status">De voorraad wordt tegelijk bijgewerkt. Probeer het opnieuw.</p>{% endif %}
+{% if locatie.soort == "los" %}
+<div class="panel table-wrap">
+<table aria-label="Plekken in {{ locatie }}">
+<thead><tr><th>Plek</th><th>Rol</th></tr></thead>
+<tbody>{% for plek in plekken %}
+<tr><th scope="row"><a href="{% url 'opslag_plek' plek.pk %}">{{ plek.vaknummer }}</a></th>
+<td>{% if plek.rol_id %}Rol {{ plek.rol_id }} · {{ plek.rol.filament }}{% else %}Vrij{% endif %}</td></tr>
+{% endfor %}</tbody>
+</table>
+</div>
+{% else %}
 <p class="muted">Rij 1 is bovenaan. Plaatsen tellen van links naar rechts.</p>
 {% regroup plekken by rij as rijen %}
 <div class="panel table-wrap">
@@ -46,6 +57,7 @@
 </tbody>
 </table>
 </div>
+{% endif %}
 {% else %}
 <div class="row between">
     <h1>Kasten en rekken</h1>
@@ -87,7 +99,7 @@
 <tbody>
 {% for locatie in locaties %}
 <tr><td><a href="{% url 'opslag_detail' locatie.pk %}">{{ locatie }}</a></td>
-<td>{{ locatie.rijen }} × {{ locatie.plaatsen_per_rij }}</td><td>{{ locatie.bezet }} van {{ locatie.capaciteit }}</td>
+<td>{% if locatie.soort == "los" %}Losse opslag{% else %}{{ locatie.rijen }} × {{ locatie.plaatsen_per_rij }}{% endif %}</td><td>{{ locatie.bezet }} van {{ locatie.capaciteit }}</td>
 <td><a href="{% url 'opslag_bewerken' locatie.pk %}" aria-label="{{ locatie }} bewerken">Bewerken</a></td></tr>
 {% endfor %}
 </tbody>

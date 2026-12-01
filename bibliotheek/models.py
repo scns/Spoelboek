@@ -467,6 +467,8 @@ class AlgemeneInstellingen(models.Model):
 
 
 class Opslaglocatie(models.Model):
+    soort = models.CharField(max_length=8, choices=[("rooster", "Kast of rek"), ("los", "Losse opslag")],
+                             default="rooster")
     naam = models.CharField(max_length=100, unique=True)
     locatiecode = models.CharField(
         "locatiecode", max_length=24, unique=True, null=True, blank=True,
