@@ -8,9 +8,13 @@
 {% csrf_token %}
 <h2>Standaardwaarden voor opdrachten</h2>
 {{ form.non_field_errors }}
-{% for veld in form %}{% if veld.name != "cfs_refresh_seconden" %}<div>{{ veld.as_field_group }}</div>{% endif %}{% endfor %}
+{% for veld in form %}{% if veld.name != "cfs_refresh_seconden" and veld.name != "standaard_labelformaat" and veld.name != "label_breedte_mm" and veld.name != "label_hoogte_mm" %}<div>{{ veld.as_field_group }}</div>{% endif %}{% endfor %}
 <h2>CFS-monitor</h2>
 <div>{{ form.cfs_refresh_seconden.as_field_group }}</div>
+<h2>Labels en DYMO LabelWriter</h2>
+<div>{{ form.standaard_labelformaat.as_field_group }}</div>
+<div>{{ form.label_breedte_mm.as_field_group }}</div>
+<div>{{ form.label_hoogte_mm.as_field_group }}</div>
 <button>Instellingen opslaan</button>
 </form>
 </section>

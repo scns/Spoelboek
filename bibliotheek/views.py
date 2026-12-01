@@ -309,12 +309,6 @@ def rollen(request):
 
 
 @login_required
-def rol_label(request, pk):
-    rol = get_object_or_404(Rol.objects.select_related("filament"), pk=pk)
-    return render(request, "rol_label.html", {"rol": rol, "kleur": rol.filament})
-
-
-@login_required
 def rol_qr(request, pk):
     import qrcode
 

@@ -10,10 +10,22 @@ from .models import AlgemeneInstellingen
 
 
 class InstellingenForm(forms.ModelForm):
+    def clean(self):
+        waarden = super().clean()
+        if waarden.get("standaard_labelformaat") == "eigen":
+            for veld in ("label_breedte_mm", "label_hoogte_mm"):
+                if veld in waarden and waarden[veld] is None:
+                    self.add_error(veld, "Vul deze maat in voor het eigen labelformaat.")
+        return waarden
+
     class Meta:
         model = AlgemeneInstellingen
-        fields = ["valuta", "standaard_printer", "overige_kosten", "opslag", "rolvoorkeur", "cfs_refresh_seconden"]
+        fields = ["valuta", "standaard_printer", "overige_kosten", "opslag", "rolvoorkeur", "cfs_refresh_seconden",
+                  "standaard_labelformaat", "label_breedte_mm", "label_hoogte_mm"]
         help_texts = {
+            "standaard_labelformaat": "Wordt gebruikt voor losse rol- en vaklabels en bulkafdrukken.",
+            "label_breedte_mm": "Vul in als je Eigen afmetingen kiest.",
+            "label_hoogte_mm": "Vul in als je Eigen afmetingen kiest.",
             "valuta": "Drie hoofdletters, bijvoorbeeld EUR. Het tarief van de printer wordt overgenomen als de valuta overeenkomt.",
             "overige_kosten": "Bedrag per opdracht, in de standaardvaluta.",
             "opslag": "Bij een kostprijs van 20 en 25% opslag wordt de adviesprijs 25.",

@@ -8,11 +8,11 @@
 body { font: 1rem system-ui, sans-serif; margin: 1rem; color: #162921 }
 .blad { display: flex; flex-wrap: wrap }
 .label { box-sizing: border-box; width: {{ breedte }}mm; height: {{ hoogte }}mm; border: 1px solid #444;
-    padding: 2mm; display: grid; grid-template-columns: minmax(0, 1fr) 17mm; gap: 1mm;
+    padding: 2mm; display: grid; grid-template-columns: minmax(0, 1fr) {{ qr_maat }}mm; gap: 1mm;
     align-items: center; overflow: hidden; overflow-wrap: anywhere; break-inside: avoid; font-size: 8pt }
 .label.zonder-qr { grid-template-columns: minmax(0, 1fr) }
 .kleurvlak-label { display: inline-block; width: 4mm; height: 3mm; border: 1px solid #444; print-color-adjust: exact }
-.label img { width: 17mm; height: 17mm }
+.label img { width: {{ qr_maat }}mm; height: {{ qr_maat }}mm }
 .label strong { display: block; font-size: 10pt }
 {% if preset == "a4" %}
 @page { size: A4; margin: 10mm }
@@ -24,6 +24,7 @@ body { font: 1rem system-ui, sans-serif; margin: 1rem; color: #162921 }
     {% if preset == "a4" %}.blad + .blad { break-before: page }{% else %}
     @page { size: {{ breedte }}mm {{ hoogte }}mm; margin: 0 }
     .blad { display: block }
+    .label { border-color: transparent }
     .label + .label { break-before: page }
     {% endif %}
 }
@@ -32,7 +33,7 @@ body { font: 1rem system-ui, sans-serif; margin: 1rem; color: #162921 }
 <body>
 <header class="scherm">
 <h1>{{ titel }}</h1>
-<p><a href="{{ terug }}">Terug</a></p>
+<p><a href="{{ terug }}">Terug</a> · <a href="{% url 'algemene_instellingen' %}">Standaardlabelformaat instellen</a></p>
 <form method="get">
 <label>Etiketformaat
 <select name="preset">
@@ -43,9 +44,9 @@ body { font: 1rem system-ui, sans-serif; margin: 1rem; color: #162921 }
 {% for code, naam in beschikbare.items %}<label><input type="checkbox" name="veld" value="{{ code }}"{% if code in velden %} checked{% endif %}> {{ naam }}</label>{% endfor %}
 </fieldset>
 <button>Indeling toepassen</button>
-{% if labels %}<button type="button" onclick="window.print()">Alle labels printen</button>{% endif %}
+{% if labels %}<button type="button" onclick="window.print()">{% if labels|length == 1 %}Label printen{% else %}Alle labels printen{% endif %}</button>{% endif %}
 </form>
-<p>Druk af op 100% en schakel kop- en voetteksten uit.</p>
+<p>Kies in het afdrukvenster je printer en hetzelfde papierformaat. Druk af op 100% en schakel kop- en voetteksten uit. Kies minder velden als de tekst niet op het etiket past.</p>
 {% if not labels %}<p>Er zijn geen labels om af te drukken.</p>{% endif %}
 </header>
 {% for blad in bladen %}
@@ -54,9 +55,11 @@ body { font: 1rem system-ui, sans-serif; margin: 1rem; color: #162921 }
 <div class="label{% if 'qr' not in velden %} zonder-qr{% endif %}"><div>
 {% if "code" in velden %}<strong>{{ label.code }}</strong>{% endif %}
 {% if "naam" in velden and label.naam %}<div>{{ label.naam }}</div>{% endif %}
-{% if "merk" in velden and label.merk %}<div>{{ label.merk }}</div>{% endif %}
+{% if "merk" in velden and label.merk %}<div>{{ label.merk }}{% if "productlijn" in velden and label.productlijn %} · {{ label.productlijn }}{% endif %}</div>
+{% elif "productlijn" in velden and label.productlijn %}<div>{{ label.productlijn }}</div>{% endif %}
 {% if "rol" in velden and label.rol %}<div>{{ label.rol }}</div>{% endif %}
 {% if "materiaal" in velden and label.materiaal %}<div>{{ label.materiaal }}</div>{% endif %}
+{% if "diameter" in velden and label.diameter %}<div>{{ label.diameter }}</div>{% endif %}
 {% if "batch" in velden and label.batch %}<div>{{ label.batch }}</div>{% endif %}
 {% if "kleur" in velden %}{% for hexkleur in label.kleuren %}<span class="kleurvlak-label" style="background-color:{{ hexkleur }}" aria-label="{{ hexkleur }}"></span>{% endfor %}{% endif %}
 </div>{% if "qr" in velden %}<img src="{{ label.qr }}" alt="QR-code voor {{ label.code }}">{% endif %}</div>
