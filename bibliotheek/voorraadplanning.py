@@ -21,6 +21,8 @@ def voorraadplanning(verbruik=None):
     rollen_op_id = {}
     aanvragen = []
     for rol in Rol.objects.select_related("filament", "aankoopregel", "opslagplek__locatie", "printerpositie__printer").order_by("pk"):
+        if rol.gearchiveerd:
+            continue
         kleur = kleuren[rol.filament_id]
         restgewicht = rol.restgewicht_gram
         if verbruik and rol.pk == verbruik["rol"] and restgewicht is not None:

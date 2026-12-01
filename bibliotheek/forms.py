@@ -57,11 +57,11 @@ class RolForm(forms.ModelForm):
         label="Gemeten gewicht inclusief spoel (g)", required=False, min_value=0, max_value=2147483647,
         help_text="Vul dit samen met het leeggewicht in om het netto restgewicht te berekenen.",
     )
-    field_order = ["op", "batch", "geopend_op", "spoeltype", "leeggewicht_gram", "brutogewicht_gram", "restgewicht_gram"]
+    field_order = ["op", "verzegeld", "gearchiveerd", "batch", "geopend_op", "spoeltype", "leeggewicht_gram", "brutogewicht_gram", "restgewicht_gram"]
 
     class Meta:
         model = Rol
-        fields = ["op", "batch", "geopend_op", "leeggewicht_gram", "restgewicht_gram"]
+        fields = ["op", "verzegeld", "gearchiveerd", "batch", "geopend_op", "leeggewicht_gram", "restgewicht_gram"]
         widgets = {"geopend_op": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})}
         labels = {"restgewicht_gram": "Netto restgewicht (g)"}
         help_texts = {"restgewicht_gram": "Als je een gemeten gewicht inclusief spoel invult, krijgt de berekening voorrang."}
@@ -81,6 +81,10 @@ class RolForm(forms.ModelForm):
             else:
                 gegevens["restgewicht_gram"] = bruto - leeg
                 gegevens["op"] = bruto == leeg
+        if gegevens.get("gearchiveerd") and not gegevens.get("op"):
+            self.add_error("gearchiveerd", "Markeer de rol eerst als leeg.")
+        if gegevens.get("verzegeld") and (gegevens.get("geopend_op") or gegevens.get("op")):
+            self.add_error("verzegeld", "Een geopende of lege rol kan niet verzegeld zijn.")
         return gegevens
 
 
