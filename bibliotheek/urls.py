@@ -2,6 +2,7 @@ from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
 
 from . import deelontvangst
+from . import cfs_boeken
 from . import algemeen, bulklabels, opdrachten, opslag, projectbestanden, rolgeschiedenis, stamgegevens, views, voorraadplanning, vormgeving
 
 from . import rolscanner
@@ -34,6 +35,7 @@ urlpatterns = [
     path("klanten/<int:pk>/verzendlabel/", stamgegevens.verzendlabel, name="klant_verzendlabel"),
     path("printers/", stamgegevens.overzicht, {"soort": "printer"}, name="printers"),
     path("printers/<int:pk>/cfs/", creality.overzicht, name="creality_cfs"),
+    path("cfs/metingen/<int:pk>/boeken/", cfs_boeken.bevestigen, name="cfs_boeking"),
     path("printers/<int:pk>/posities/", printerposities.posities, name="printer_posities"),
     path("printers/<int:pk>/posities/<int:positie_pk>/", printerposities.posities, name="printer_positie_bewerken"),
     path("printers/nieuw/", stamgegevens.bewerken, {"soort": "printer"}, name="printer_nieuw"),

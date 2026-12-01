@@ -563,6 +563,7 @@ class CFSPrintmeting(models.Model):
     printer = models.ForeignKey(Printer, on_delete=models.CASCADE)
     opgeslagen = models.DateTimeField(auto_now_add=True)
     gegevens = models.JSONField()
+    geboekt_op = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-opgeslagen", "-pk"]

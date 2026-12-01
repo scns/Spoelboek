@@ -1,0 +1,18 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<p><a href="{% url 'creality_cfs' meting.printer_id %}">Terug naar {{ meting.printer }}</a></p>
+<h1>CFS-verbruik bevestigen</h1>
+<section class="panel">{% include "cfs_printmeting.html" with printmeting=meting.gegevens %}</section>
+{% if meting.geboekt_op %}<p role="status">Deze print is geboekt op {{ meting.geboekt_op|date:"d-m-Y H:i" }}.</p>
+{% else %}
+<p>Controleer het netto gewicht per rol. Verdeel eventuele onzekere millimeters zelf over de rollen op basis van gemeten of geschat gewicht.</p>
+{% if form.ontbrekende_rollen %}<p>De volgende gemeten rollen zijn niet meer beschikbaar: {{ form.ontbrekende_rollen|join:", " }}.</p>{% endif %}
+<form method="post" class="panel stack">
+{% csrf_token %}{{ form.non_field_errors }}{{ form.opdracht.as_field_group }}{{ form.mislukt.as_field_group }}
+{% for rol, gram in form.regels %}<div class="row"><div>{{ rol.as_field_group }}</div><div>{{ gram.as_field_group }}</div></div>{% endfor %}
+{% if geraakt %}<ul>{% for o in geraakt %}<li><a href="{% url 'opdracht_detail' o.pk %}">{{ o }}</a></li>{% endfor %}</ul>{% endif %}
+{{ form.tekort_akkoord.as_field_group }}
+<button>Verbruik boeken</button>
+</form>
+{% endif %}
+{% endblock %}

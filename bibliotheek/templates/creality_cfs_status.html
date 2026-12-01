@@ -77,6 +77,7 @@
 <details>
 <summary>{{ historiek.opgeslagen|date:"d-m-Y H:i" }} · {{ historiek.gegevens.job }} · {{ historiek.gegevens.resultaat }}</summary>
 {% include "cfs_printmeting.html" with printmeting=historiek.gegevens %}
+<p><a href="{% url 'cfs_boeking' historiek.pk %}">{% if historiek.geboekt_op %}Boeking bekijken{% else %}Verbruik bevestigen en boeken{% endif %}</a></p>
 </details>
 {% endfor %}
 </section>
