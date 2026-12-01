@@ -1,6 +1,8 @@
 {% extends "basis.html" %}{% block inhoud %}
 <div class="row between"><div><h1>Filament importeren</h1><p>Zoek op merk, materiaal of kleurnaam in SpoolmanDB.</p></div><a class="button secondary" href="{% url 'filament_nieuw' %}">Handmatig toevoegen</a></div>
+{% if vergelijken %}<p>Vergelijk catalogusgegevens voor <strong>{{ vergelijken }}</strong>.</p>{% endif %}
 <form class="panel row filters">
+{% if vergelijken %}<input type="hidden" name="kleur" value="{{ vergelijken.pk }}">{% endif %}
 <label class="search">Catalogus doorzoeken<input name="q" type="search" value="{{ q }}" placeholder="Bijvoorbeeld mosgroen"></label>
 <label>Merk<select name="merk"><option value="">Alle merken</option>
 {% for optie in merken %}<option {% if optie == merk %}selected{% endif %}>{{ optie }}</option>{% endfor %}
@@ -26,7 +28,9 @@
 </div>
 {% endif %}
 </div>
-<a class="button secondary" href="{% url 'filament_nieuw' %}?import={{ item.id|urlencode }}">Gegevens overnemen</a>
+{% if vergelijken %}
+<a class="button secondary" href="{% url 'catalogus_vergelijken' vergelijken.pk %}?import={{ item.id|urlencode }}">Vergelijken</a>
+{% else %}<a class="button secondary" href="{% url 'filament_nieuw' %}?import={{ item.id|urlencode }}">Gegevens overnemen</a>{% endif %}
 </article>
 {% endfor %}
 {% endif %}{% endblock %}

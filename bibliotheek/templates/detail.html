@@ -2,7 +2,8 @@
 <p><a href="{% url 'collectie' %}">Mijn kleuren</a></p>
 <div class="row between"><div><h1>{{ kleur.kleur }}</h1><p>{{ kleur.merk }}{% if kleur.productlijn %} · {{ kleur.productlijn }}{% endif %} · {{ kleur.materiaal }}</p></div>
 <div class="actions"><a class="button secondary" href="{% url 'filament_bewerken' kleur.pk %}">Kleur bewerken</a>
-<a href="{% url 'filament_verwijderen' kleur.pk %}">Kleur verwijderen</a></div></div>
+<a href="{% url 'filament_verwijderen' kleur.pk %}">Kleur verwijderen</a>
+<a href="{% url 'catalogus' %}?kleur={{ kleur.pk }}">Vergelijk met SpoolmanDB</a></div></div>
 <p>{% include "restvoorraad.html" with item=kleur only %}{% if kleur.besteld %} · {{ kleur.besteld }} in bestelling{% endif %}</p>
 {% with kleuren=kleur.hexkleuren %}{% if kleuren %}
 <div class="row kleurstalen">{% for hex in kleuren %}{% include "kleurvlak.html" with hexkleur=hex only %}{% endfor %}</div>
