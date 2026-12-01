@@ -458,3 +458,15 @@ class Printerpositie(models.Model):
 
     def __str__(self):
         return f"{self.printer} · {self.naam}"
+
+
+class VasteRolreservering(models.Model):
+    opdracht = models.ForeignKey(Opdracht, on_delete=models.CASCADE, related_name="vaste_rollen")
+    filament = models.ForeignKey(Filament, on_delete=models.CASCADE)
+    rol = models.ForeignKey(Rol, on_delete=models.SET_NULL, null=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["opdracht", "filament"], name="vaste_rol_per_opdrachtkleur")]
+
+    def __str__(self):
+        return f"{self.opdracht} · {self.filament}"

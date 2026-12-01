@@ -2,11 +2,13 @@
 <h2>Voorraadreservering</h2>
 {% if reserveert %}
 <div class="table-wrap"><table>
-<thead><tr><th>Kleur</th><th>Nog nodig</th><th>Gereserveerd</th><th>Tekort</th></tr></thead>
+<thead><tr><th>Kleur</th><th>Nog nodig</th><th>Gereserveerd</th><th>Tekort</th><th>Rolkeuze</th></tr></thead>
 <tbody>
 {% for regel in reserveringen %}
-<tr><th scope="row"><a href="{% url 'detail' regel.filament.pk %}">{{ regel.filament }}</a></th><td>{{ regel.vraag }} g{% if regel.onbekend %} · deels of geheel onbekend{% endif %}</td><td>{{ regel.gereserveerd }} g</td><td>{{ regel.tekort }} g</td></tr>
-{% empty %}<tr><td colspan="4">Kies filament in de opdracht om voorraad te reserveren.</td></tr>{% endfor %}
+<tr><th scope="row"><a href="{% url 'detail' regel.filament.pk %}">{{ regel.filament }}</a></th><td>{{ regel.vraag }} g{% if regel.onbekend %} · deels of geheel onbekend{% endif %}</td><td>{{ regel.gereserveerd }} g</td><td>{{ regel.tekort }} g</td>
+<td>{% if regel.vast %}{% if regel.vast.rol_id %}Rol {{ regel.vast.rol_id }} · {{ regel.vast.rol.batch|default:"Geen batch" }}{% else %}Vaste rol verwijderd{% endif %}{% else %}Automatisch{% endif %}
+<br><a href="{% url 'opdracht_vaste_rol' opdracht.pk regel.filament.pk %}">Rolkeuze wijzigen</a></td></tr>
+{% empty %}<tr><td colspan="5">Kies filament in de opdracht om voorraad te reserveren.</td></tr>{% endfor %}
 </tbody>
 </table></div>
 {% if picklijst %}<p><a href="{% url 'opdracht_picklijst' opdracht.pk %}">Picklijst openen</a></p>{% endif %}
