@@ -197,6 +197,13 @@ class AankoopregelForm(forms.ModelForm):
 
 
 class AankoopregelsFormSet(BaseInlineFormSet):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            aantal = self.get_queryset().count()
+            self.max_num = max(self.max_num, aantal)
+            self.absolute_max = max(self.absolute_max, aantal + self.extra)
+
     def clean(self):
         super().clean()
         if self.instance.pk:

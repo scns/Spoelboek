@@ -5,8 +5,10 @@ from . import algemeen, bulklabels, opdrachten, opslag, projectbestanden, rolges
 from . import rolscanner
 
 from . import printerposities, rolreserveringen
+from . import deelontvangst
 
 urlpatterns = [
+    path("aankopen/regel/<int:pk>/ontvangen/", deelontvangst.ontvangen, name="aankoopregel_ontvangen"),
     path("aankopen/<int:pk>/labels/", bulklabels.afdrukken, {"soort": "rollen"}, name="aankoop_labels"),
     path("opslag/<int:pk>/labels/", bulklabels.afdrukken, {"soort": "vakken"}, name="opslag_labels"),
     path("vormgeving/<str:naam>", vormgeving.bestand, name="vormgeving"),

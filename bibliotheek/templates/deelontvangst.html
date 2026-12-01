@@ -1,0 +1,14 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<section class="narrow">
+<p><a href="{{ terug }}">Terug naar aankoop</a></p>
+<h1>Rollen ontvangen</h1>
+<p>{{ regel.filament }} · {{ regel.aantal }} rollen{% if regel.binnen %} binnen{% else %} onderweg{% endif %}</p>
+{% if not regel.binnen %}
+<form method="post" class="panel stack">
+{% csrf_token %}{{ form.as_div }}
+<button>Ontvangst boeken</button>
+</form>
+{% endif %}
+</section>
+{% endblock %}
