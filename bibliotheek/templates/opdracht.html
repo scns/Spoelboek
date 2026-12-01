@@ -3,6 +3,7 @@
 <p><a href="{% url 'orderboek' %}">Orderboek</a></p>
 <div class="row between"><h1>{{ opdracht.naam }}</h1><div class="actions"><a class="button" href="{% url 'opdracht_bewerken' opdracht.pk %}">Opdracht bewerken</a><a href="{% url 'opdracht_verwijderen' opdracht.pk %}">Opdracht verwijderen</a></div></div>
 {% if opdracht.ordernummer %}<p>Offerte-/ordernummer <strong>{{ opdracht.ordernummer }}</strong></p>{% endif %}
+<p><a href="{% url 'opdracht_werkbon' opdracht.pk %}">Werkbon openen</a></p>
 <p>{{ opdracht.get_status_display }} · {{ opdracht.datum }}{% if opdracht.klant %} · {{ opdracht.klant }}{% endif %}{% if opdracht.printer %} · {{ opdracht.printer }}{% endif %}{% if opdracht.leverdatum %} · Leveren op {{ opdracht.leverdatum }}{% endif %}</p>
 {% if opdracht.notities %}{{ opdracht.notities|linebreaks }}{% endif %}
 {% if opdracht.klant %}
