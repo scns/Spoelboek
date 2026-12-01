@@ -194,9 +194,35 @@ def orderboek(request):
         opdrachten = opdrachten.filter(status=status)
     if zoekterm:
         opdrachten = opdrachten.filter(Q(naam__icontains=zoekterm) | Q(ordernummer__icontains=zoekterm))
+    bord = request.GET.get("weergave") == "bord"
+    kolommen = {}
+    if bord:
+        _, reserveringen, _ = voorraadplanning()
+        kolommen = {naam: [] for naam in (
+            "Offerte", "Wacht op filament", "Planning aanvullen", "Klaar om te printen", "In uitvoering",
+            "Klaar voor verzending", "Geleverd", "Geannuleerd",
+        )}
+        eindstatus = {
+            Opdracht.Status.OFFERTE: "Offerte", Opdracht.Status.GEREED: "Klaar voor verzending",
+            Opdracht.Status.GELEVERD: "Geleverd", Opdracht.Status.GEANNULEERD: "Geannuleerd",
+        }
+        for order in opdrachten.order_by(F("leverdatum").asc(nulls_last=True), "datum", "pk"):
+            regels = reserveringen.get(order.pk, [])
+            fase = eindstatus.get(order.status)
+            if fase is None:
+                if any(regel["tekort"] for regel in regels):
+                    fase = "Wacht op filament"
+                elif order.status == Opdracht.Status.BEZIG:
+                    fase = "In uitvoering"
+                elif not order.printer_id or not regels or any(regel["onbekend"] for regel in regels):
+                    fase = "Planning aanvullen"
+                else:
+                    fase = "Klaar om te printen"
+            kolommen[fase].append(order)
     return render(request, "orderboek.html", {
         "opdrachten": opdrachten, "status": status, "statussen": Opdracht.Status.choices,
-        "klant": klant, "zoekterm": zoekterm,
+        "klant": klant, "zoekterm": zoekterm, "bord": bord, "kolommen": kolommen,
+        "filters": urlencode({"q": zoekterm, "status": status, "klant": klant}),
     })
 
 
