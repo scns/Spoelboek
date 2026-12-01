@@ -13,6 +13,11 @@
 <button>Filteren</button>
 </form>
 {% if bijgewerkt %}<p role="status">{% if bijgewerkt == "0" %}Geen rollen gewijzigd.{% elif bijgewerkt == "1" %}1 rol bijgewerkt.{% else %}{{ bijgewerkt }} rollen bijgewerkt.{% endif %}</p>{% endif %}
+<div class="rollen-met-detail{% if detailrol %} heeft-detail{% endif %}">
+{% if detailrol %}
+{% include "rol_detailpaneel.html" with rol=detailrol %}
+{% endif %}
+<div>
 {% if pagina.object_list or form.errors %}
 <form method="post" class="panel">
 {% csrf_token %}
@@ -31,7 +36,7 @@
 {% with rolnummer=rol.pk|stringformat:"s" %}
 <tr>
 <td><input type="checkbox" name="rollen" value="{{ rolnummer }}" aria-label="Selecteer rol {{ rolnummer }}" {% if rolnummer in geselecteerd %}checked{% endif %}></td>
-<td><a href="{% url 'rol_bewerken' rol.pk %}">Rol {{ rolnummer }}</a></td>
+<td><a href="?{{ filters }}&amp;pagina={{ pagina.number }}&amp;rol={{ rol.pk }}#rol-info"{% if detailrol.pk == rol.pk %} aria-current="true"{% endif %}>Rol {{ rolnummer }}</a></td>
 <td><a href="{% url 'detail' rol.filament_id %}">{{ rol.filament }}</a></td>
 <td>{% if rol.besteld %}Besteld{% elif rol.op %}Op{% else %}Op voorraad{% endif %}</td>
 <td>{% if rol.restgewicht_gram != None %}{{ rol.restgewicht_gram }} g{% else %}—{% endif %}</td>
@@ -62,6 +67,7 @@
 {% if pagina.has_next %}<a href="?{{ filters }}&amp;pagina={{ pagina.next_page_number }}">Volgende</a>{% endif %}
 </nav>
 {% endif %}
+</div></div>
 {% if pagina.object_list %}
 <script>
 {

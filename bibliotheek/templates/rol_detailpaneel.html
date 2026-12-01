@@ -1,0 +1,18 @@
+<aside class="panel rol-detailpaneel" id="rol-info" aria-labelledby="rol-info-titel">
+<div class="row between">
+<h2 id="rol-info-titel">Rol {{ rol.pk }}</h2>
+<a href="?{{ filters }}&amp;pagina={{ pagina.number }}" aria-label="Roldetails sluiten">Sluiten</a>
+</div>
+<p><a href="{% url 'detail' rol.filament_id %}">{{ rol.filament }}</a></p>
+{% for hexkleur in rol.filament.hexkleuren %}{% include "kleurvlak.html" %}{% endfor %}
+<dl>
+<dt>Restgewicht</dt><dd>{% if rol.restgewicht_gram != None %}{{ rol.restgewicht_gram }} g{% else %}Onbekend{% endif %}</dd>
+<dt>Opslagplek</dt><dd>{% include "rol_opslagplek.html" %}</dd>
+<dt>Batch</dt><dd>{{ rol.batch|default:"—" }}</dd>
+</dl>
+<ul>
+<li><a href="{% url 'rol_bewerken' rol.pk %}">Rol bewerken</a></li>
+<li><a href="{% url 'rolgeschiedenis' rol.pk %}">Gewichtsgeschiedenis</a></li>
+<li><a href="{% url 'verbruik_boeken' rol.pk %}{% if opdracht %}?opdracht={{ opdracht }}{% endif %}">Verbruik boeken</a></li>
+</ul>
+</aside>
