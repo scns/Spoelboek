@@ -10,12 +10,14 @@ from . import printerposities, rolreserveringen
 from . import materiaalposities
 from . import werkbon
 from . import voorraadfilters
+from . import werkplaats
 
 urlpatterns = [
     path("aankopen/<int:pk>/labels/", bulklabels.afdrukken, {"soort": "rollen"}, name="aankoop_labels"),
     path("opslag/<int:pk>/labels/", bulklabels.afdrukken, {"soort": "vakken"}, name="opslag_labels"),
     path("vormgeving/<str:naam>", vormgeving.bestand, name="vormgeving"),
     path("", views.collectie, name="collectie"),
+    path("werkplaats/", werkplaats.dashboard, name="dashboard"),
     path("inloggen/", LoginView.as_view(template_name="login.html"), name="login"),
     path("uitloggen/", LogoutView.as_view(), name="logout"),
     path("kleur/nieuw/", views.filament_form, name="filament_nieuw"),

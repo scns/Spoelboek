@@ -1,0 +1,27 @@
+from django.contrib.auth.decorators import login_required
+from django.db.models import F, Sum
+from django.shortcuts import render
+
+from .models import Aankoopregel, Opdracht
+from .voorraadplanning import ACTIEVE_STATUSSEN, inkoopvoorstel, voorraadplanning
+
+
+@login_required
+def dashboard(request):
+    kleuren, reserveringen, _ = voorraadplanning()
+    groep = {"klaar": [], "tekort": [], "controleren": []}
+    opdrachten = Opdracht.objects.filter(status__in=ACTIEVE_STATUSSEN).select_related(
+        "printer", "klant",
+    ).order_by(F("leverdatum").asc(nulls_last=True), "datum", "pk")
+    for opdracht in opdrachten:
+        regels = reserveringen.get(opdracht.pk, [])
+        if any(regel["tekort"] for regel in regels):
+            groep["tekort"].append(opdracht)
+        elif not opdracht.printer_id or not regels or any(regel["onbekend"] for regel in regels):
+            groep["controleren"].append(opdracht)
+        else:
+            groep["klaar"].append(opdracht)
+    onderweg = Aankoopregel.objects.filter(binnen=False).values(
+        "aankoop_id", "aankoop__leverancier__naam", "aankoop__bestelnummer", "aankoop__verwachte_leverdatum",
+    ).annotate(rollen=Sum("aantal")).order_by(F("aankoop__verwachte_leverdatum").asc(nulls_last=True), "aankoop_id")
+    return render(request, "werkplaats.html", {**groep, "leveringen": onderweg, "inkoop": inkoopvoorstel(kleuren)})

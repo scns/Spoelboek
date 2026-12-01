@@ -1,0 +1,32 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<h1>Werkplaats</h1>
+<div class="actions">
+<a class="button" href="{% url 'orderboek' %}">Orderboek</a>
+<a class="button secondary" href="{% url 'rolscanner' %}">Rol en vak scannen</a>
+<a class="button secondary" href="{% url 'voorraadplanning' %}">Voorraadplanning</a>
+</div>
+<div class="split">
+<section class="panel">
+<h2>Klaar om te printen</h2>
+{% include "werkplaats_opdrachten.html" with opdrachten=klaar leeg="Geen opdrachten klaar om te printen." %}
+</section>
+<section class="panel">
+<h2>Filament tekort</h2>
+{% include "werkplaats_opdrachten.html" with opdrachten=tekort leeg="Geen materiaaltekorten bij open opdrachten." %}
+{% if inkoop %}<ul>{% for regel in inkoop %}<li>{{ regel.filament }} · {{ regel.tekort }} g tekort{% if regel.bijbestellen %} · {{ regel.bijbestellen }} g bijbestellen{% endif %}</li>{% endfor %}</ul>{% endif %}
+</section>
+<section class="panel">
+<h2>Verwachte leveringen</h2>
+<ul>{% for levering in leveringen %}
+<li><a href="{% url 'aankopen' %}#aankoop-{{ levering.aankoop_id }}">{{ levering.aankoop__leverancier__naam }}{% if levering.aankoop__bestelnummer %} · {{ levering.aankoop__bestelnummer }}{% endif %}</a>
+ · {{ levering.rollen }} onderweg · {{ levering.aankoop__verwachte_leverdatum|date:"d-m-Y"|default:"Datum onbekend" }}</li>
+{% empty %}<li>Geen openstaande leveringen.</li>{% endfor %}</ul>
+</section>
+<section class="panel">
+<h2>Planning aanvullen</h2>
+<p>Deze opdrachten missen een printer of materiaalgegevens.</p>
+{% include "werkplaats_opdrachten.html" with opdrachten=controleren leeg="Geen ontbrekende planningsgegevens." %}
+</section>
+</div>
+{% endblock %}

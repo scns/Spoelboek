@@ -15,6 +15,7 @@
 </span>
 </summary>
 <div class="aankoop-details">
+{% if aankoop.verwachte_leverdatum %}<p>Verwachte levering {{ aankoop.verwachte_leverdatum|date:"d-m-Y" }}</p>{% endif %}
 {% if aankoop.opdracht_id %}<p>Opdracht <a href="{% url 'opdracht_detail' aankoop.opdracht_id %}">{{ aankoop.opdracht }}</a></p>{% endif %}
 <div class="table-wrap"><table><thead><tr><th>Kleur</th><th>Rollen</th><th>Prijs per rol</th><th>Prijs per kg</th><th>Ontvangst</th></tr></thead>
 <tbody>{% for regel in aankoop.regels.all %}<tr><td><a href="{% url 'detail' regel.filament_id %}">{{ regel.filament }}</a>{% if regel.gewicht_gram %}<br><small>{{ regel.gewicht_gram }} g per rol</small>{% endif %}</td><td>{{ regel.aantal }}</td><td>{% include "bedrag.html" with bedrag=regel.prijs_per_rol valuta=aankoop.valuta %}</td><td>{% include "bedrag.html" with bedrag=regel.prijs_per_kilo valuta=aankoop.valuta %}</td><td>{% if regel.binnen %}Binnen{% else %}Besteld · <a href="{% url 'aankoopregel_ontvangen' regel.pk %}">Ontvangst boeken</a>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
