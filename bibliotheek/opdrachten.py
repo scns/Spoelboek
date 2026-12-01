@@ -5,7 +5,7 @@ from uuid import uuid4
 from django import forms
 from django.contrib.auth.decorators import login_required
 from django.core import signing
-from django.db import transaction
+from django.db import OperationalError, transaction
 from django.db.models import Count, F, Q, Sum, Window
 from django.db.models.functions import RowNumber
 from django.shortcuts import get_object_or_404, redirect, render
@@ -17,6 +17,7 @@ from .kleurplanning import rolkosten, voorraadplan
 from .logboek import momentopname, registreer
 from .models import Aankoopregel, AlgemeneInstellingen, Filament, Opdracht, OpdrachtFilament, Printer, Rol, Verbruik
 from .opslag import scanplek
+from .ordernummers import geef_ordernummer
 from .stl import materiaalraming
 from .voorraadplanning import ACTIEVE_STATUSSEN, voorraadplanning
 
@@ -296,11 +297,24 @@ def opdracht_form(request, pk=None):
             opdracht.kleurplan = []
         elif nieuw_plan:
             opdracht.kleurplan = nieuw_plan
-        opdracht.save()
-        if heeft_extra_post:
-            extra.save()
-        registreer(request, opdracht, "Bewerkt" if pk else "Toegevoegd", voor)
-        return redirect("opdracht_detail", pk=opdracht.pk)
+        vorig_nummer = opdracht.ordernummer
+        try:
+            with transaction.atomic():
+                geef_ordernummer(opdracht)
+                opdracht.save()
+                if heeft_extra_post:
+                    extra.save()
+                registreer(request, opdracht, "Bewerkt" if pk else "Toegevoegd", voor)
+        except forms.ValidationError as fout:
+            form.add_error(None, fout)
+        except OperationalError as fout:
+            if "locked" not in str(fout).lower():
+                raise
+            form.add_error(None, "Een andere wijziging wordt opgeslagen. Probeer het opnieuw.")
+        else:
+            return redirect("opdracht_detail", pk=opdracht.pk)
+        opdracht.pk = pk
+        opdracht.ordernummer = vorig_nummer
     calculator = reverse("stl_calculator") + (f"?opdracht={pk}" if pk else "")
     return render(request, "opdracht_form.html", {
         "form": form, "opdracht": opdracht, "calculator": calculator,

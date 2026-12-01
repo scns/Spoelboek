@@ -226,7 +226,8 @@ class Opdracht(models.Model):
         GEANNULEERD = "geannuleerd", "Geannuleerd"
 
     naam = models.CharField(max_length=160)
-    ordernummer = models.CharField("offerte-/ordernummer", max_length=80, blank=True)
+    ordernummer = models.CharField("offerte-/ordernummer", max_length=80, blank=True, editable=False)
+    nummer_automatisch = models.BooleanField(default=False, editable=False)
     klant = models.ForeignKey(Klant, on_delete=models.PROTECT, null=True, blank=True, related_name="opdrachten")
     printer = models.ForeignKey(Printer, on_delete=models.PROTECT, null=True, blank=True, related_name="opdrachten")
     datum = models.DateField()
@@ -438,3 +439,8 @@ class Opslagplek(models.Model):
 
     def __str__(self):
         return f"{self.locatie} · {self.vaknummer}"
+
+
+class OpdrachtNummerReeks(models.Model):
+    reeks = models.CharField(max_length=10, primary_key=True)
+    laatst = models.PositiveSmallIntegerField(default=0)
