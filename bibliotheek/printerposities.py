@@ -5,6 +5,7 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
+from .creality import MAX_CFS
 from .logboek import momentopname, registreer
 from .models import Opslagplek, Printer, Printerpositie, Rol
 from .opslag import RolKeuze
@@ -15,11 +16,12 @@ class PositieForm(forms.ModelForm):
 
     class Meta:
         model = Printerpositie
-        fields = ["naam"]
+        fields = ["naam", "cfs_box", "cfs_sleuf"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         huidig = self.instance.rol_id
+        self.initial.setdefault("rol", huidig)
         self.fields["rol"].queryset = Rol.objects.filter(
             Q(pk=huidig) | (Q(op=False) & ~Q(aankoopregel__binnen=False)),
         ).select_related(
@@ -27,15 +29,34 @@ class PositieForm(forms.ModelForm):
         ).order_by("filament__kleur", "pk")
 
 
+    def clean(self):
+        gegevens = super().clean()
+        if {"cfs_box", "cfs_sleuf"} <= gegevens.keys():
+            if (gegevens["cfs_box"] is None) != (gegevens["cfs_sleuf"] is None):
+                self.add_error("cfs_sleuf", "Vul zowel het box-ID als het sleufnummer in.")
+        return gegevens
+
+
 @login_required
 @require_http_methods(["GET", "POST"])
 def posities(request, pk, positie_pk=None):
     printer = get_object_or_404(Printer, pk=pk)
     positie = get_object_or_404(printer.posities, pk=positie_pk) if positie_pk else Printerpositie(printer=printer)
-    form = PositieForm(request.POST if request.method == "POST" else None, instance=positie)
+    initieel = {}
+    if not positie_pk and request.method == "GET":
+        box, sleuf = request.GET.get("cfs_box", ""), request.GET.get("cfs_sleuf", "")
+        if box.isascii() and box.isdecimal() and len(box) <= 3 and sleuf in {"1", "2", "3", "4"}:
+            initieel = {"cfs_box": box, "cfs_sleuf": sleuf, "naam": f"CFS {box} · sleuf {sleuf}"}
+    form = PositieForm(request.POST if request.method == "POST" else None, instance=positie, initial=initieel)
     if form.is_valid():
         try:
             with transaction.atomic():
+                printer = get_object_or_404(Printer.objects.select_for_update(), pk=pk)
+                box = form.cleaned_data["cfs_box"]
+                gekoppeld = printer.posities.exclude(pk=positie_pk)
+                boxen = set(gekoppeld.exclude(cfs_box=None).values_list("cfs_box", flat=True))
+                if box is not None and len(boxen | {box}) > MAX_CFS:
+                    raise forms.ValidationError("Je kunt maximaal vier CFS-boxen per printer koppelen.")
                 oud = printer.posities.select_for_update().filter(pk=positie_pk).first() if positie_pk else None
                 if positie_pk and oud is None:
                     raise forms.ValidationError("Deze printerpositie bestaat niet meer.")
@@ -53,7 +74,7 @@ def posities(request, pk, positie_pk=None):
         except forms.ValidationError as fout:
             form.add_error(None, fout)
         except IntegrityError:
-            form.add_error(None, "Deze naam of rol is ondertussen in gebruik. Controleer de huidige posities.")
+            form.add_error(None, "Deze naam, CFS-sleuf of rol is al in gebruik. Controleer de huidige posities.")
         except OperationalError as fout:
             if "locked" not in str(fout).lower():
                 raise
