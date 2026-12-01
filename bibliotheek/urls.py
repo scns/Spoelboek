@@ -20,6 +20,7 @@ from . import spoeltypes, werkplaats
 
 urlpatterns = [
     path("api/v1/voorraad/", voorraad_api.voorraad, name="api_voorraad"),
+    path("api/v1/voorraad/live/", voorraad_api.voorraad_live, name="api_voorraad_live"),
     path("api/v1/rollen/", voorraad_api.rollen, name="api_rollen"),
     path("rol/<int:pk>/label/indeling/", bulklabels.afdrukken, {"soort": "rol"}, name="rol_label_indeling"),
     path("opslag/plek/<int:pk>/label/indeling/", bulklabels.afdrukken, {"soort": "vak"}, name="vak_label_indeling"),

@@ -51,3 +51,24 @@ Gebruik de header `Authorization: Bearer <jouw-token>`.
   `volgende_pagina` totdat de waarde `null` is.
 
 De API is alleen-lezen en staat standaard uit zolang er geen token is ingesteld.
+
+## Live updates voor externe apps
+
+Een client met een Bearer-token kan verbinden met
+`GET /api/v1/voorraad/live/`. Dit is een Server-Sent Events-stream. De eerste
+gebeurtenis heet `voorraad` en bevat dezelfde JSON als het voorraadoverzicht.
+De stream controleert elke vijf seconden op wijzigingen. Ook een wijziging
+aan een losse rol kan een gebeurtenis opleveren. Vraag dan zo nodig de
+rollen opnieuw op via de rollen-API.
+
+Gebruik een HTTP-client die de Authorization-header kan meesturen.
+Verbind na het sluiten van de stream opnieuw. Openstaande verbindingen
+worden na ongeveer één minuut afgesloten en starten bij herverbinden met
+de actuele voorraad.
+
+Draai voor deze route Spoelboek onder een ASGI-server, bijvoorbeeld met
+`uvicorn bibliotheek.asgi:application --host 127.0.0.1 --port 8000` vanuit
+de projectmap met de normale Spoelboek-omgevingsvariabelen. Installeer bij
+die opstelling ook `uvicorn` in dezelfde virtuele omgeving. Schakel buffering
+voor deze route uit als je proxy SSE buffert. Het gewone REST-pakket voor
+Home Assistant gebruikt polling en werkt ook met de bestaande WSGI-installatie.
