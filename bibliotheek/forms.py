@@ -166,13 +166,14 @@ class AankoopForm(forms.ModelForm):
 
     class Meta:
         model = Aankoop
-        fields = ["leverancier", "nieuwe_leverancier", "webshop", "datum",
+        fields = ["leverancier", "nieuwe_leverancier", "webshop", "datum", "verwachte_leverdatum",
                   "bestelnummer", "valuta", "verzending", "korting", "kortingspercentage", "factuurlink", "opdracht"]
         labels = {"korting": "Vast kortingsbedrag"}
         help_texts = {
             "korting": "In de valuta van de aankoop. Laat leeg als je een percentage gebruikt.",
             "kortingspercentage": "Berekend over het filamentbedrag vóór verzending.",
         }
+        widgets = {"verwachte_leverdatum": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
 
 
 class AankoopregelForm(forms.ModelForm):

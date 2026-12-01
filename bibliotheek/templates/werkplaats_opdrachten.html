@@ -1,0 +1,3 @@
+<ul>{% for opdracht in opdrachten %}
+<li><a href="{% url 'opdracht_detail' opdracht.pk %}">{{ opdracht }}</a>{% if opdracht.ordernummer %} · {{ opdracht.ordernummer }}{% endif %}{% if opdracht.printer %} · {{ opdracht.printer }}{% endif %}{% if opdracht.leverdatum %} · {{ opdracht.leverdatum|date:"d-m-Y" }}{% endif %}</li>
+{% empty %}<li>{{ leeg }}</li>{% endfor %}</ul>

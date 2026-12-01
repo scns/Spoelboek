@@ -48,6 +48,7 @@ class Aankoop(models.Model):
     opdracht = models.ForeignKey("Opdracht", on_delete=models.SET_NULL, null=True, blank=True, related_name="aankopen")
     leverancier = models.ForeignKey(Leverancier, on_delete=models.PROTECT)
     datum = models.DateField()
+    verwachte_leverdatum = models.DateField(null=True, blank=True)
     bestelnummer = models.CharField(max_length=100, blank=True)
     valuta = models.CharField(max_length=3, default="EUR", validators=[RegexValidator(r"^[A-Z]{3}$")])
     verzending = models.DecimalField(max_digits=9, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)])

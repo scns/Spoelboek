@@ -1,6 +1,7 @@
 <nav id="hoofdnavigatie" class="hoofdnavigatie" aria-label="Hoofdnavigatie">
 {% with route=request.resolver_match.url_name %}
 <div class="menu-groep">
+<a href="{% url 'dashboard' %}"{% if route == "dashboard" %} aria-current="page"{% endif %}>Werkplaats</a>
 <p class="menu-label">Voorraad</p>
 <a href="{% url 'collectie' %}" {% if route == "collectie" or route == "detail" or route == "catalogus" or route == "filament_nieuw" or route == "filament_bewerken" %}aria-current="page"{% endif %}>Mijn kleuren</a>
 <a href="{% url 'rollen' %}" {% if route == "rollen" or route == "rol_bewerken" or route == "verbruik_boeken" %}aria-current="page"{% endif %}>Rollen</a>
