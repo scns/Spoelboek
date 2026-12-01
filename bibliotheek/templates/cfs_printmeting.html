@@ -9,3 +9,16 @@
 </table>
 {% endif %}
 <p>{{ printmeting.onverdeeld|floatformat:2 }} mm kon niet aan een rol worden toegewezen.</p>
+{% if printmeting.onverdeeld and printmeting.oorzaken %}
+<details>
+<summary>Waarom millimeters niet zijn toegewezen</summary>
+<dl>{% for reden, mm in printmeting.oorzaken.items %}{% if mm %}<dt>{{ reden }}</dt><dd>{{ mm|floatformat:2 }} mm</dd>{% endif %}{% endfor %}</dl>
+{% if printmeting.wissels %}
+<p>De grenswaarden per wissel helpen bij handmatig boeken. Verdeel de aangegeven millimeters maar één keer. De bovengrens per rol geldt als die rol alle millimeters van deze wissel leverde.</p>
+<ul>{% for wissel in printmeting.wissels.values %}
+<li>{{ wissel.mm|floatformat:2 }} mm tussen
+{% for rol in wissel.rollen %}rol {{ rol.rol }} ({{ rol.sleuf }}{% if rol.max_gram != None %}, maximaal {{ rol.max_gram|floatformat:2 }} g extra{% endif %}){% if not forloop.last %} en {% endif %}{% endfor %}
+</li>{% endfor %}</ul>
+{% endif %}
+</details>
+{% endif %}
