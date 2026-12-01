@@ -2,44 +2,18 @@
 {% block inhoud %}
 <p><a href="{% url 'opslag' %}">Kasten en rekken</a> · <a href="{% url 'printer_posities' printer.pk %}">Geladen rollen</a></p>
 <h1>CFS-overzicht · {{ printer }}</h1>
-<section class="panel">
-<h2>Printerstatus</h2>
-{% if printinfo %}
-<p><strong>{{ printinfo.label }}</strong>{% if printinfo.bestand %} · {{ printinfo.bestand }}{% endif %}</p>
-{% if printinfo.actief and printinfo.voortgang != None %}
-<label>Laagvoortgang <progress value="{{ printinfo.voortgang }}" max="100"></progress> {{ printinfo.voortgang }}%</label>
-{% endif %}
-{% else %}<p>Printerstatus niet beschikbaar via Moonraker.</p>{% endif %}
-{% if actieve_sleuven %}<p>Actief volgens CFS · {{ actieve_sleuven|join:", " }}</p>{% endif %}
-<div class="actions">
-<a href="{% url 'creality_cfs' printer.pk %}{% if box_filter %}?box={{ box_filter }}{% endif %}">{% if automatisch %}Automatisch verversen stoppen{% else %}Nu verversen{% endif %}</a>
-{% if printer.creality_ip and not automatisch %}<a href="?{% if box_filter %}box={{ box_filter }}&amp;{% endif %}live=1">Elke 5 seconden verversen</a>{% endif %}
-{% if box_filter %}<a href="{% url 'creality_cfs' printer.pk %}">Alle boxen</a>{% endif %}
-</div>
-</section>
-{% if fout %}<p role="status">{{ fout }} <a href="{% url 'printer_bewerken' printer.pk %}">Printer bewerken</a></p>{% endif %}
-{% if onbekende_boxen %}<p>De printer meldt ook box-ID {{ onbekende_boxen|join:", " }}. Controleer het ingestelde aantal en het eerste box-ID.</p>{% endif %}
-{% for box, sleuven in boxen.items %}
-<section class="panel cfs-box">
-<h2>CFS{{ box|stringformat:"02d" }}</h2>
-<div class="cfs-sleuven">
-{% for sleuf in sleuven %}
-<article class="cfs-sleuf{% if sleuf.actief %} cfs-actief{% endif %}">
-<div class="cfs-spoel" {% if sleuf.kleur %}style="--spoelkleur:{{ sleuf.kleur }}"{% endif %} aria-hidden="true"></div>
-<h3>Sleuf {{ sleuf.sleuf|stringformat:"02d" }}{% if sleuf.actief %} · Actief{% endif %}</h3>
-{% if sleuf.positie %}
-<a href="{% url 'printer_positie_bewerken' printer.pk sleuf.positie.pk %}">{% if sleuf.positie.rol_id %}Rol {{ sleuf.positie.rol_id }} · {{ sleuf.positie.rol.filament }}{% else %}Rol kiezen{% endif %}</a>
-{% else %}
-<a href="{% url 'printer_posities' printer.pk %}?cfs_box={{ box }}&amp;cfs_sleuf={{ sleuf.sleuf }}">Printerpositie toevoegen</a>
-{% endif %}
-{% if sleuf.naam or sleuf.materiaal %}<p>{{ sleuf.naam }} {{ sleuf.materiaal }}</p>{% endif %}
-{% if sleuf.percentage != None %}<small>CFS-indicatie {{ sleuf.percentage }}%</small>{% endif %}
-</article>
-{% endfor %}
-</div>
-</section>
-{% empty %}<p>Geen CFS-boxen gevonden. <a href="{% url 'printer_bewerken' printer.pk %}">Stel het aantal CFS-boxen in</a>.</p>{% endfor %}
 {% if automatisch and printer.creality_ip %}
-<script>setTimeout(() => window.location.reload(), 5000);</script>
+<section class="panel" id="cfs-verbruik" data-interval="{{ interval }}">
+<h2>Geschat verbruik per rol</h2>
+<p>De meting loopt zolang dit tabblad openstaat. Verbruik vóór de eerste meting, rond wissels en bij gemiste metingen staat apart.</p>
+<p id="cfs-verbruik-status" role="status">Wachten op een actieve print.</p>
+<table>
+<thead><tr><th>Rol</th><th>Sleuf</th><th>Millimeters</th><th>Geschat gewicht</th></tr></thead>
+<tbody id="cfs-verbruik-regels"></tbody>
+</table>
+<p id="cfs-onverdeeld"></p>
+</section>
+<script src="{% url 'vormgeving' 'cfs-live.js' %}?v=1" defer></script>
 {% endif %}
+{% include "creality_cfs_status.html" %}
 {% endblock %}
