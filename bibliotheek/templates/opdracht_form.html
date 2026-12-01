@@ -1,12 +1,11 @@
 {% extends "basis.html" %}
 {% block inhoud %}
 <section class="narrow">
-<h1>{% if opdracht %}Opdracht bewerken{% else %}Opdracht toevoegen{% endif %}</h1>
+<h1>{% if opdracht.pk %}{{ opdracht.weergavenaam }} bewerken{% else %}Opdracht toevoegen{% endif %}</h1>
 <div class="actions"><a href="{{ calculator }}">Gramgewicht ramen op basis van een STL</a>
 <a href="{% url 'klanten' %}">Klanten beheren</a><a href="{% url 'printers' %}">Printers beheren</a></div>
 {% if planfout %}<p role="alert">De STL-raming is niet meer beschikbaar. Bereken de raming opnieuw.</p>{% endif %}
 {% if nieuw_plan %}<p>Bij opslaan wordt de STL-kleurplanning overgenomen.</p>{% endif %}
-{% if opdracht.ordernummer %}<p>Offerte-/ordernummer <strong>{{ opdracht.ordernummer }}</strong></p>{% endif %}
 <form method="post" class="panel stack">
 {% csrf_token %}
 {{ form.as_div }}

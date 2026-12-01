@@ -1,7 +1,7 @@
 {% extends "basis.html" %}
 {% block bodyclass %}app picklijst-pagina{% endblock %}
 {% block inhoud %}
-<div class="row between"><h1>Picklijst · {{ opdracht }}</h1><button class="picklijst-actie" type="button" onclick="window.print()">Picklijst printen</button></div>
-<p class="picklijst-actie"><a href="{% url 'opdracht_detail' opdracht.pk %}">Terug naar opdracht</a></p>
+<div class="row between"><h1>Picklijst · {{ opdracht.weergavenaam }}</h1><button class="picklijst-actie" type="button" onclick="window.print()">Picklijst printen</button></div>
+<p class="picklijst-actie"><a href="{% url 'opdracht_detail' opdracht.pk %}">Terug naar {{ opdracht }}</a></p>
 {% include "pickregels.html" %}
 {% endblock %}

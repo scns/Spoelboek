@@ -4,7 +4,7 @@
 {% if printinfo %}
 <p><strong class="pill">{{ printinfo.label }}</strong>{% if printinfo.bestand %} · {{ printinfo.bestand }}{% endif %}</p>
 {% if printopdracht %}
-<p>Opdracht <a href="{% url 'opdracht_detail' printopdracht.pk %}">{{ printopdracht.ordernummer }} · {{ printopdracht.naam }}</a></p>
+<p>Opdracht <a href="{% url 'opdracht_detail' printopdracht.pk %}">{{ printopdracht }}</a> · {{ printopdracht.naam }}</p>
 {% endif %}
 {% if printinfo.actief and printinfo.voortgang != None %}
 <label>{% if printinfo.laagvoortgang %}Laagvoortgang{% else %}Voortgang{% endif %}

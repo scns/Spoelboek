@@ -68,7 +68,7 @@ def registreer(request, record, actie, voor=None):
     elif isinstance(record, (Klant, Opslaglocatie, Printer, Printerpositie, Spoeltype, VasteRolreservering)):
         naam = f"{record._meta.verbose_name.capitalize()} #{record.pk} · {record}"
     elif isinstance(record, Opdracht):
-        naam = f"Opdracht #{record.pk} · {record.naam}"
+        naam = f"Opdracht · {record.weergavenaam}"
     elif isinstance(record, Verbruik):
         naam = f"Verbruik #{record.pk} · {record}"
     elif isinstance(record, Proefprint):

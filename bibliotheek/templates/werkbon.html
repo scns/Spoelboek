@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Werkbon · {{ opdracht }}</title>
+<title>Werkbon · {{ opdracht.weergavenaam }}</title>
 <style>
 body { max-width: 46rem; margin: 1.5rem auto; padding: 0 1rem; font: 1rem system-ui, sans-serif }
 img { max-width: 100%; max-height: 55mm }
@@ -13,9 +13,9 @@ tr { break-inside: avoid }
 </style>
 </head>
 <body>
-<p class="scherm"><a href="{% url 'opdracht_detail' opdracht.pk %}">Terug naar opdracht</a> · <button type="button" onclick="window.print()">Werkbon printen</button></p>
-<h1>{{ opdracht.naam }}</h1>
-<p>{{ opdracht.ordernummer|default:"" }} · {{ opdracht.get_status_display }}{% if opdracht.leverdatum %} · Leverdatum {{ opdracht.leverdatum }}{% endif %}</p>
+<p class="scherm"><a href="{% url 'opdracht_detail' opdracht.pk %}">Terug naar {{ opdracht }}</a> · <button type="button" onclick="window.print()">Werkbon printen</button></p>
+<h1>{{ opdracht.weergavenaam }}</h1>
+<p>{{ opdracht.get_status_display }}{% if opdracht.leverdatum %} · Leverdatum {{ opdracht.leverdatum }}{% endif %}</p>
 <dl>
 <dt>Printer</dt><dd>{{ opdracht.printer|default:"Nog te kiezen" }}</dd>
 {% if opdracht.klant %}<dt>Klant</dt><dd>{{ opdracht.klant }}</dd>{% endif %}

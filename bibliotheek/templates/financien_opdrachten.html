@@ -46,7 +46,7 @@
 <thead><tr><th scope="col">Opdracht</th><th scope="col">Klant</th><th scope="col">Status</th><th scope="col">Verkoopprijs</th><th scope="col">Kostprijs</th><th scope="col">Marge</th></tr></thead>
 <tbody>{% for rij in regels %}{% with opdracht=rij.opdracht %}
 <tr>
-<th scope="row"><a href="{% url 'opdracht_detail' opdracht.pk %}">{{ opdracht.naam }}</a></th>
+<th scope="row"><a href="{% url 'opdracht_detail' opdracht.pk %}">{{ opdracht }}</a></th>
 <td>{{ opdracht.klant|default:"—" }}</td><td>{{ opdracht.get_status_display }}</td>
 <td>{% include "bedrag.html" with bedrag=opdracht.verkoopprijs valuta=opdracht.valuta %}</td>
 <td>{% include "bedrag.html" with bedrag=rij.kosten valuta=opdracht.valuta %}{% if rij.bron %}<br><small>{{ rij.bron }}</small>{% endif %}</td>
