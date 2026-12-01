@@ -13,7 +13,8 @@ from django.urls import reverse
 from django.utils.timezone import localdate, now
 from django.views.decorators.http import require_http_methods
 
-from .kleurplanning import rolkosten, voorraadplan
+from .kleurplanning import voorraadplan
+from .verbruiksboeking import boek_verbruik
 from .logboek import momentopname, registreer
 from .models import Aankoopregel, AlgemeneInstellingen, Berekening3MF, Filament, Opdracht, OpdrachtFilament, Printer, Rol, Verbruik
 from .opslag import scanplek
@@ -407,20 +408,9 @@ def verbruik_boeken(request, pk):
             if geraakt and bevestigd != controle:
                 bevestiging = signing.dumps(controle, salt="voorraadwaarschuwing", compress=True)
             else:
-                kosten, valuta = rolkosten(rol, gram)
-
-                boeking = Verbruik.objects.create(
-                    rol=rol, rolnummer=rol.pk, filament=rol.filament, filamentnaam=str(rol.filament), opdracht=invoer["opdracht"],
-                    mislukte_print=invoer["mislukte_print"],
-                    projectnaam=invoer["projectnaam"], gram=gram, restgewicht_voor=rest,
-                    restgewicht_na=None if rest is None else rest - gram,
-                    kosten=kosten, valuta=valuta, boekingscode=invoer["boekingscode"],
-                )
-                if rest is not None:
-                    rol.restgewicht_gram = boeking.restgewicht_na
-                    rol.op = rol.restgewicht_gram == 0
-                    rol.save(update_fields=["restgewicht_gram", "op"])
-                registreer(request, boeking, "Toegevoegd")
+                boek_verbruik(request, rol, gram=gram, opdracht=invoer["opdracht"],
+                               mislukte_print=invoer["mislukte_print"], projectnaam=invoer["projectnaam"],
+                               boekingscode=invoer["boekingscode"])
                 return redirect("verbruik_boeken", pk=rol.pk)
 
     return render(request, "verbruik.html", {
