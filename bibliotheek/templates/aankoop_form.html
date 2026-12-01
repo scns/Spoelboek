@@ -39,8 +39,8 @@
   werkLeveranciersveldenBij();
 }
 </script>
-<script>
 {{ barcodes|json_script:"aankoop-barcodes" }}
+<script>
 const barcodes = JSON.parse(document.getElementById("aankoop-barcodes").textContent);
 const lijst = document.getElementById('regels');
 const teller = document.getElementById('id_regels-TOTAL_FORMS');
