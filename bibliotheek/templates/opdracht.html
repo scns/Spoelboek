@@ -52,7 +52,7 @@
 <dt>Printuren</dt><dd>{{ opdracht.printuren }} uur geraamd · {{ opdracht.werkelijke_printuren|default_if_none:"—" }} werkelijk</dd>
 <dt>Materiaalkosten</dt><dd>{% include "bedrag.html" with bedrag=materiaal valuta=opdracht.valuta %}</dd>
 <dt>Werkelijke kostprijs</dt><dd>{% include "bedrag.html" with bedrag=geboekte_kostprijs valuta=opdracht.valuta %}</dd>
-<dt>Verschil met geraamde kostprijs</dt><dd>{% include "bedrag.html" with bedrag=verschil_kostprijs valuta=opdracht.valuta %}</dd>
+<dt>Verschil met {% if opdracht.offerte_bij_akkoord %}vastgelegde offerte{% else %}geraamde kostprijs{% endif %}</dt><dd>{% include "bedrag.html" with bedrag=verschil_kostprijs valuta=opdracht.valuta %}</dd>
 <dt>Werkelijke marge</dt><dd>{% include "bedrag.html" with bedrag=geboekte_marge valuta=opdracht.valuta %}</dd>
 </dl>
 {% if opdracht.werkelijke_printuren == None %}<p>Vul de werkelijke printuren in bij Opdracht bewerken om de nacalculatie af te ronden.</p>{% endif %}
@@ -62,6 +62,22 @@
 
 </section>
 </div>
+{% if opdracht.offerte_bij_akkoord %}
+{% with offerte=opdracht.offerte_bij_akkoord %}
+<section class="panel">
+<h2>Offerte bij akkoord{% if offerte.nummer %} · {{ offerte.nummer }}{% endif %}</h2>
+<dl>
+<dt>Printuren</dt><dd>{{ offerte.printuren }} uur</dd>
+<dt>Uurtarief</dt><dd>{{ offerte.uurtarief }} {{ offerte.valuta }}</dd>
+<dt>Kostprijs</dt><dd>{{ offerte.kostprijs|default_if_none:"—" }} {{ offerte.valuta }}</dd>
+<dt>Verkoopprijs</dt><dd>{{ offerte.verkoopprijs|default_if_none:"—" }} {{ offerte.valuta }}</dd>
+</dl>
+{% if offerte.regels %}<ul>{% for regel in offerte.regels %}
+<li>{{ regel.filament }} · {{ regel.gram|default_if_none:"onbekend" }} g · {{ regel.prijs_per_kg|default_if_none:"—" }} {{ offerte.valuta }}/kg</li>
+{% endfor %}</ul>{% endif %}
+</section>
+{% endwith %}
+{% endif %}
 {% include "reserveringen.html" %}
 <section class="panel">
 <h2>Inkoop voor deze opdracht</h2>
