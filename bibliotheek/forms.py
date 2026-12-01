@@ -145,6 +145,10 @@ class RollenBewerkenForm(forms.Form):
             wijzigingen["restgewicht_gram"] = gegevens["restgewicht_gram"]
         if gegevens["batch"]:
             wijzigingen["batch"] = gegevens["batch"]
+        if self.cleaned_data["status"] == "voorraad":
+            wijzigingen["gearchiveerd"] = False
+        elif self.cleaned_data["status"] == "op":
+            wijzigingen["verzegeld"] = False
         return wijzigingen
 
 
