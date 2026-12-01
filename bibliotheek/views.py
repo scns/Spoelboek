@@ -57,13 +57,17 @@ def _met_restgewicht(kleuren):
     )
 
 
-def _opdrachten_bij_kleuren(kleuren):
+def _opdrachten_bij_kleuren(kleuren, alleen_open=False):
     ids = {kleur.pk for kleur in kleuren}
     gevonden = defaultdict(list)
     if ids:
         opdrachten = Opdracht.objects.filter(
             Q(filament_id__in=ids) | Q(extra_filamenten__filament_id__in=ids) | ~Q(kleurplan=[]),
-        ).only("naam", "filament", "kleurplan", "datum").prefetch_related("extra_filamenten").distinct()
+        ).only("naam", "ordernummer", "filament", "kleurplan", "datum").prefetch_related("extra_filamenten").distinct()
+        if alleen_open:
+            opdrachten = opdrachten.filter(status__in=[
+                Opdracht.Status.OFFERTE, Opdracht.Status.GEPLAND, Opdracht.Status.BEZIG,
+            ])
         for opdracht in opdrachten:
             varianten = {opdracht.filament_id}
             varianten.update(regel.filament_id for regel in opdracht.extra_filamenten.all())
@@ -111,7 +115,7 @@ def collectie(request):
     kleuren = list(kleuren.order_by("kleur", "merk", "pk"))
     if sortering == "tint":
         kleuren.sort(key=_tintvolgorde)
-    _opdrachten_bij_kleuren(kleuren)
+    _opdrachten_bij_kleuren(kleuren, alleen_open=True)
     return render(request, "collectie.html", {
         "kleuren": kleuren, "q": q, "status": status, "materiaal": materiaal, "sortering": sortering,
         "weergave": weergave, "weergavelinks": urlencode({"q": q, "status": status, "materiaal": materiaal, "sortering": sortering}),
