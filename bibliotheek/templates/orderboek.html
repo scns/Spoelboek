@@ -1,13 +1,13 @@
 {% extends "basis.html" %}
 {% block inhoud %}
-<div class="row between"><h1>Orderboek</h1><div class="actions">
+<div class="row between pagina-kop"><h1>Orderboek</h1><div class="actions">
 <a class="button secondary" href="{% url 'projecten3mf' %}">3MF-projecten</a>
 <a class="button secondary" href="{% url 'stl_calculator' %}">STL-calculator</a>
 <a class="button" href="{% url 'opdracht_nieuw' %}">Opdracht toevoegen</a>
 </div></div>
-<nav class="actions" aria-label="Weergave orderboek">
-<a class="button{% if bord %} secondary{% endif %}" href="?{{ filters }}">Tabel</a>
-<a class="button{% if not bord %} secondary{% endif %}" href="?{{ filters }}&amp;weergave=bord">Orderbord</a>
+<nav class="weergavekeuze" aria-label="Weergave orderboek">
+<a class="button{% if bord %} secondary{% endif %}"{% if not bord %} aria-current="true"{% endif %} href="?{{ filters }}">Tabel</a>
+<a class="button{% if not bord %} secondary{% endif %}"{% if bord %} aria-current="true"{% endif %} href="?{{ filters }}&amp;weergave=bord">Orderbord</a>
 </nav>
 <form class="panel row filters">
 {% if bord %}<input type="hidden" name="weergave" value="bord">{% endif %}

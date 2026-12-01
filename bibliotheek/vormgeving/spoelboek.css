@@ -231,3 +231,26 @@ legend { font-weight: 700; margin-bottom: .5rem }
 .printer-metrieken dt { font-weight: 600 }
 .printer-metrieken dd { margin: .25rem 0 0; font-variant-numeric: tabular-nums }
 .printer-metrieken small { display: block }
+
+.pagina-kop { gap: .75rem 1.25rem; margin-bottom: 1rem }
+.pagina-kop h1 { margin-bottom: 0 }
+.weergavekeuze { display: inline-flex; flex-wrap: wrap; gap: .25rem; padding: .25rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface) }
+.weergavekeuze .button { min-height: 36px; border-color: transparent; border-radius: 8px; padding: .35rem .85rem }
+.menu-groep .menu-label { margin-bottom: .35rem }
+.werkplaats-link a { font-weight: 720; background: #ffffff13 }
+.werkplaats-panelen > .panel { margin-block: 0 }
+.voorraad-waarschuwing { border-inline-start: 4px solid var(--accent) }
+.kleurkaart-link h2 { font-size: 1.1rem; margin-bottom: .35rem }
+.kleurkaart-link:hover h2 { text-decoration: underline; text-underline-offset: .2em }
+.kleur-opdrachten { border-top: 1px solid var(--line); margin-top: .65rem; padding-top: .55rem }
+@media (max-width: 680px) {
+    .app .zijbalk { position: sticky; z-index: 4 }
+    .hoofdnavigatie { max-height: 65vh; overflow-y: auto }
+    .werkplaats-link, .menu-hulp { grid-column: 1 / -1 }
+    .pagina-kop { align-items: flex-start }
+    .filters label { flex: 1 1 9rem; min-width: 0 }
+    .panel.table-wrap { padding: .7rem }
+}
+@media print {
+    .app .zijbalk { position: static }
+}
