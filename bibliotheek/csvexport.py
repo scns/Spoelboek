@@ -20,7 +20,7 @@ def _csv(naam, kop, rijen):
 def rollen(lijst):
     return _csv("spoelboek-rollen", ["Rol", "Filament", "Barcode", "Batch", "Netto restgewicht (g)", "Status", "Gebruik", "Opslagplek"], (
         (rol.pk, str(rol.filament), rol.filament.barcode, rol.batch, rol.restgewicht_gram,
-         "Besteld" if rol.besteld else "Op" if rol.op else "Op voorraad", rol.gebruiksstatus,
+         "Besteld" if rol.besteld else "Leeg" if rol.op else "Op voorraad", rol.gebruiksstatus,
          str(getattr(rol, "opslagplek", None) or getattr(rol, "printerpositie", None) or ""))
         for rol in lijst.iterator()
     ))

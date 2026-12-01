@@ -90,7 +90,7 @@ class RolForm(forms.ModelForm):
         model = Rol
         fields = ["op", "verzegeld", "gearchiveerd", "batch", "geopend_op", "leeggewicht_gram", "restgewicht_gram"]
         widgets = {"geopend_op": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})}
-        labels = {"restgewicht_gram": "Netto restgewicht (g)"}
+        labels = {"op": "Rol is leeg", "restgewicht_gram": "Netto restgewicht (g)"}
         help_texts = {"restgewicht_gram": "Als je een gemeten gewicht inclusief spoel invult, krijgt de berekening voorrang."}
 
     def clean(self):
@@ -119,7 +119,7 @@ class RollenBewerkenForm(forms.Form):
     rollen = forms.ModelMultipleChoiceField(queryset=Rol.objects.select_related("filament").select_for_update())
     status = forms.ChoiceField(
         required=False, label="Voorraadstatus",
-        choices=[("", "Ongewijzigd"), ("voorraad", "Op voorraad"), ("op", "Op")],
+        choices=[("", "Ongewijzigd"), ("voorraad", "Op voorraad"), ("op", "Leeg")],
     )
     restgewicht_gram = forms.IntegerField(required=False, min_value=0, max_value=2147483647, label="Restgewicht (g)")
     batch = forms.CharField(required=False, max_length=80, label="Batch")

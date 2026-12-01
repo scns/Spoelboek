@@ -444,7 +444,7 @@ def verbruik_boeken(request, pk):
         if rol.besteld:
             form.add_error("gram", "Deze rol is nog niet binnen. Registreer eerst de ontvangst bij de aankoopregel.")
         elif rol.op or rol.gearchiveerd:
-            form.add_error("gram", "Deze rol staat op Op. Corrigeer eerst de rolstatus als er nog filament op zit.")
+            form.add_error("gram", "Deze rol is leeg of gearchiveerd. Pas de rolstatus aan als de rol weer beschikbaar is.")
         elif rest is not None and gram > rest:
             form.add_error("gram", "Het verbruik is hoger dan het geregistreerde restgewicht.")
         elif Verbruik.objects.filter(boekingscode=invoer["boekingscode"]).exists():
