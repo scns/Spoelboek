@@ -78,6 +78,9 @@
 </section>
 {% endwith %}
 {% endif %}
+{% if opdracht.project_3mf_id %}
+<p><a href="{% url 'project3mf' opdracht.project_3mf_id %}">Gekoppeld 3MF-project</a> · <a href="{% url 'opdracht_materiaalposities' opdracht.pk %}">3MF-materiaalposities</a></p>
+{% endif %}
 {% include "reserveringen.html" %}
 <section class="panel">
 <h2>Inkoop voor deze opdracht</h2>

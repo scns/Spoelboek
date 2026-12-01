@@ -195,12 +195,12 @@ def project_detail(request, pk):
             "kleurplan": [{"filament": rij["filament"], "gram": rij["gram"]} for rij in plan],
         }
         token = signing.dumps(gegevens, salt=PLAN_SALT, compress=True)
-        opdracht_url = f"{url}?{urlencode({'plan': token})}"
+        opdracht_url = f"{url}?{urlencode({'plan': token, 'project': project.pk})}"
         if project.stl_raming:
             token = signing.dumps(dict(gegevens, materiaal_gram=project.stl_raming["gram"]), salt=PLAN_SALT, compress=True)
-            stl_opdracht_url = f"{url}?{urlencode({'plan': token})}"
+            stl_opdracht_url = f"{url}?{urlencode({'plan': token, 'project': project.pk})}"
     elif project.stl_raming:
-        stl_opdracht_url = f"{url}?{urlencode({'gram': project.stl_raming['gram']})}"
+        stl_opdracht_url = f"{url}?{urlencode({'gram': project.stl_raming['gram'], 'project': project.pk})}"
     return render(request, "project3mf.html", {
         "project": project, "form": form, "sleufvelden": form.sleufvelden(project.sleuven),
         "opdracht_url": opdracht_url, "stl_opdracht_url": stl_opdracht_url,

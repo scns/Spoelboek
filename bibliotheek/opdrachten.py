@@ -270,6 +270,7 @@ def opdracht_form(request, pk=None):
     opdracht = get_object_or_404(Opdracht.objects.select_for_update(), pk=pk) if pk else None
     data = request.POST if request.method == "POST" else None
     voor = momentopname(opdracht) if opdracht and data is not None else None
+    oude_configuratie = (opdracht.project_3mf_id, opdracht.printer_id) if opdracht else (None, None)
     offerte_bij_akkoord = (
         _offerte_momentopname(opdracht)
         if opdracht and data is not None and opdracht.status == Opdracht.Status.OFFERTE
@@ -280,6 +281,7 @@ def opdracht_form(request, pk=None):
         standaard = AlgemeneInstellingen.huidig()
         initial = {
             "klant": request.GET.get("klant"),
+            "project_3mf": request.GET.get("project"),
             "printer": request.GET.get("printer") or standaard.standaard_printer_id,
             "machine_uurtarief": None,
             "valuta": standaard.valuta,
@@ -332,6 +334,8 @@ def opdracht_form(request, pk=None):
             with transaction.atomic():
                 if offerte_bij_akkoord and opdracht.status not in {Opdracht.Status.OFFERTE, Opdracht.Status.GEANNULEERD}:
                     opdracht.offerte_bij_akkoord = offerte_bij_akkoord
+                if oude_configuratie != (opdracht.project_3mf_id, opdracht.printer_id):
+                    opdracht.materiaalposities = {}
                 geef_ordernummer(opdracht)
                 opdracht.save()
                 if heeft_extra_post:
