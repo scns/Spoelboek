@@ -5,14 +5,34 @@
 <a class="button secondary" href="{% url 'stl_calculator' %}">STL-calculator</a>
 <a class="button" href="{% url 'opdracht_nieuw' %}">Opdracht toevoegen</a>
 </div></div>
+<nav class="actions" aria-label="Weergave orderboek">
+<a class="button{% if bord %} secondary{% endif %}" href="?{{ filters }}">Tabel</a>
+<a class="button{% if not bord %} secondary{% endif %}" href="?{{ filters }}&amp;weergave=bord">Orderbord</a>
+</nav>
 <form class="panel row filters">
+{% if bord %}<input type="hidden" name="weergave" value="bord">{% endif %}
 {% if klant %}<input type="hidden" name="klant" value="{{ klant }}">{% endif %}
 <label class="search">Zoeken<input type="search" name="q" value="{{ zoekterm }}" placeholder="Opdrachtnaam of offerte-/ordernummer"></label>
 <label>Status<select name="status"><option value="">Alle statussen</option>
 {% for code, label in statussen %}<option value="{{ code }}" {% if code == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
 </select></label><button>Toepassen</button>
 </form>
-{% if opdrachten %}
+{% if bord %}
+<div class="order-fases">
+{% for fase, orders in kolommen.items %}
+<section class="panel"><h2>{{ fase }} <small>({{ orders|length }})</small></h2>
+{% for opdracht in orders %}
+<article class="order-fase-kaart">
+<a href="{% url 'opdracht_detail' opdracht.pk %}"><strong>{{ opdracht.naam }}</strong></a>
+{% if opdracht.ordernummer %}<div>{{ opdracht.ordernummer }}</div>{% endif %}
+{% if opdracht.klant %}<div>{{ opdracht.klant }}</div>{% endif %}
+{% if opdracht.leverdatum %}<small>Leveren {{ opdracht.leverdatum|date:"d-m-Y" }}</small>{% endif %}
+</article>
+{% empty %}<p class="muted">Geen opdrachten.</p>{% endfor %}
+</section>
+{% endfor %}
+</div>
+{% elif opdrachten %}
 <div class="panel table-wrap">
 <table>
 <thead><tr><th>Opdracht</th><th>Offerte-/ordernummer</th><th>Klant</th><th>Printer</th><th>Status</th><th>Leverdatum</th><th>Verkoopprijs</th></tr></thead>
