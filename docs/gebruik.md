@@ -11,6 +11,7 @@ v0.0.23 met fictieve gegevens. Zie [install.md](../install.md) voor installatie,
 - [3MF-projecten en STL-ramingen](#3mf-projecten-en-stl-ramingen)
 - [Financiën](#financiën)
 - [Logboek en verwijderen](#logboek-en-verwijderen)
+- [Home Assistant](#home-assistant)
 
 ## Beginnen
 
@@ -288,3 +289,16 @@ Openstaande rollen vervallen. Het verwijderen van een opdracht behoudt de
 gekoppelde inkopen en verbruiksboekingen. Een kleur of leverancier met
 beschermde koppelingen kun je verwijderen nadat die koppelingen zijn
 opgeruimd.
+
+## Home Assistant
+
+Gebruik de Spoelboek-sensoren om je voorraad op een dashboard te tonen of
+een melding te sturen als er weinig vrije kastplekken zijn. De sensoren lezen
+elke minuut de voorraad uit. Het bekende restgewicht telt alleen rollen
+waarvan het netto restgewicht is ingevuld. Rollen met onbekend gewicht tellen
+wel mee bij het aantal rollen op voorraad.
+
+De sensor Vrije opslagplekken bevat ook de bezetting per kast, rek of losse
+opslaglocatie in het attribuut `opslaglocaties`. Zie de
+[Home Assistant-handleiding](../integrations/home-assistant/README.md) voor de
+installatie en API.

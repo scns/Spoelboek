@@ -85,3 +85,7 @@ Maak eerst een back-up van de datamap.
 Spoelboek is beschikbaar onder de [MIT-licentie](LICENSE).
 Ondersteunde gegevensbronnen zijn de [SpoolmanDB-filamentcatalogus](https://github.com/Donkie/SpoolmanDB)
 en de [PDOK Locatieserver](https://www.pdok.nl/pdok-locatieserver) voor Nederlandse adresgegevens.
+
+## Home Assistant
+
+Lees voorraad, restgewicht en vrije opslagplekken uit met de ingebouwde REST-integratie. Zie de [Home Assistant-handleiding](integrations/home-assistant/README.md).

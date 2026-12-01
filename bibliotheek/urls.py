@@ -3,6 +3,7 @@ from django.urls import path
 
 from . import verbruikscorrectie
 from . import deelontvangst
+from . import voorraad_api
 from . import cfs_boeken
 from . import algemeen, bulklabels, opdrachten, opslag, projectbestanden, rolgeschiedenis, stamgegevens, views, voorraadplanning, vormgeving
 
@@ -18,6 +19,8 @@ from . import catalogusvergelijking, voorraadimport
 from . import spoeltypes, werkplaats
 
 urlpatterns = [
+    path("api/v1/voorraad/", voorraad_api.voorraad, name="api_voorraad"),
+    path("api/v1/rollen/", voorraad_api.rollen, name="api_rollen"),
     path("rol/<int:pk>/label/indeling/", bulklabels.afdrukken, {"soort": "rol"}, name="rol_label_indeling"),
     path("opslag/plek/<int:pk>/label/indeling/", bulklabels.afdrukken, {"soort": "vak"}, name="vak_label_indeling"),
     path("aankopen/<int:pk>/labels/", bulklabels.afdrukken, {"soort": "rollen"}, name="aankoop_labels"),

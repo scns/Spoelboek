@@ -10,6 +10,7 @@
 <a href="#projecten">3MF en STL</a>
 <a href="#printers">Printers en CFS</a>
 <a href="#financien">Financiën</a>
+<a href="#home-assistant">Home Assistant</a>
 </nav>
 <section id="kleuren" class="panel">
 <h2>Kleuren en proefprints</h2>
@@ -47,5 +48,10 @@
 <section id="financien" class="panel">
 <h2>Financiën en wijzigingen</h2>
 <p>Bekijk in <a href="{% url 'financien' %}">Financiën</a> de aankopen en opdrachten. Filter op periode, filament of leverancier waar beschikbaar. Het <a href="{% url 'logboek' %}">Logboek</a> toont wijzigingen en voorraadcorrecties.</p>
+</section>
+<section id="home-assistant" class="panel">
+<h2>Home Assistant</h2>
+<p>Met het Spoelboek-pakket voor Home Assistant zie je je voorraad, het bekende restgewicht en vrije opslagplekken op je dashboard. De sensoren verversen elke minuut. In het attribuut <code>opslaglocaties</code> zie je de bezetting per locatie.</p>
+<p>Stel op de Spoelboek-server een apart API-token in en bewaar het ook in <code>secrets.yaml</code> van Home Assistant. Volg de <a href="https://github.com/scns/Spoelboek/tree/main/integrations/home-assistant">installatiestappen voor Home Assistant</a>.</p>
 </section>
 {% endblock %}

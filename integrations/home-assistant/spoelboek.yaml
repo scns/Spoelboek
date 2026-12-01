@@ -1,0 +1,30 @@
+rest:
+  - resource: !secret spoelboek_voorraad_url
+    headers:
+      Authorization: !secret spoelboek_authorization
+    scan_interval: 60
+    timeout: 10
+    sensor:
+      - name: Spoelboek rollen op voorraad
+        unique_id: spoelboek_rollen_op_voorraad
+        value_template: "{{ value_json.rollen_op_voorraad }}"
+      - name: Spoelboek bekend restgewicht
+        unique_id: spoelboek_bekend_restgewicht
+        unit_of_measurement: g
+        device_class: weight
+        state_class: measurement
+        value_template: "{{ value_json.restgewicht_gram }}"
+      - name: Spoelboek rollen met onbekend gewicht
+        unique_id: spoelboek_rollen_onbekend_gewicht
+        value_template: "{{ value_json.rollen_onbekend_gewicht }}"
+      - name: Spoelboek rollen onderweg
+        unique_id: spoelboek_rollen_onderweg
+        value_template: "{{ value_json.rollen_besteld }}"
+      - name: Spoelboek lege rollen
+        unique_id: spoelboek_rollen_leeg
+        value_template: "{{ value_json.rollen_leeg }}"
+      - name: Spoelboek vrije opslagplekken
+        unique_id: spoelboek_vrije_opslagplekken
+        value_template: "{{ value_json.vrije_opslagplekken }}"
+        json_attributes:
+          - opslaglocaties
