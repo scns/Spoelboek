@@ -12,7 +12,7 @@ from django.db.models.functions import RowNumber
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.timezone import localdate, now
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
 from .kleurplanning import voorraadplan
 from .verbruiksboeking import boek_verbruik
@@ -300,6 +300,7 @@ def opdracht_detail(request, pk):
         if werkelijke_kostprijs is not None and vergelijkingsprijs is not None else None,
         "marge": marge, "geboekte_marge": geboekte_marge, "voorraad": voorraad, "tekort": tekort,
         "aankopen": aankopen, "planning": voorraadplan(opdracht.kleurplan),
+        "statussen": Opdracht.Status.choices,
     })
 
 
@@ -321,6 +322,42 @@ def _offerte_momentopname(opdracht):
         "kostprijs": bedrag(opdracht.geraamde_kostprijs), "verkoopprijs": bedrag(opdracht.verkoopprijs),
         "regels": regels,
     }
+
+
+class OpdrachtStatusForm(forms.Form):
+    status = forms.ChoiceField(choices=Opdracht.Status.choices)
+
+
+@login_required
+@require_POST
+def opdracht_status(request, pk):
+    form = OpdrachtStatusForm(request.POST)
+    if form.is_valid():
+        try:
+            with transaction.atomic():
+                opdracht = get_object_or_404(Opdracht.objects.select_for_update(), pk=pk)
+                status = form.cleaned_data["status"]
+                if opdracht.status != status:
+                    voor = momentopname(opdracht)
+                    if (opdracht.status == Opdracht.Status.OFFERTE and not opdracht.offerte_bij_akkoord
+                            and status != Opdracht.Status.GEANNULEERD):
+                        opdracht.offerte_bij_akkoord = _offerte_momentopname(opdracht)
+                    opdracht.status = status
+                    geef_ordernummer(opdracht)
+                    opdracht.save(update_fields=["status", "offerte_bij_akkoord", "ordernummer", "nummer_automatisch"])
+                    registreer(request, opdracht, "Bewerkt", voor)
+        except forms.ValidationError as fout:
+            form.add_error(None, fout)
+        except OperationalError as fout:
+            if "locked" not in str(fout).lower():
+                raise
+            form.add_error(None, "Een andere wijziging wordt opgeslagen. Probeer het opnieuw.")
+        else:
+            if request.GET.get("overzicht") == "1":
+                filters = {veld: request.GET[veld] for veld in ("q", "status", "klant", "weergave") if veld in request.GET}
+                return redirect(f"{reverse('orderboek')}?{urlencode(filters)}")
+            return redirect("opdracht_detail", pk=pk)
+    return render(request, "formulier.html", {"form": form, "title": "Orderstatus wijzigen"})
 
 
 @login_required
