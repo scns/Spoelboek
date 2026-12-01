@@ -15,7 +15,14 @@
 {% endif %}
 <form method="post" class="panel stack">
 {% csrf_token %}{{ form.as_div }}
-<div class="actions"><button>{% if verplaatsen %}Verplaats{% else %}Verwijder{% endif %} boeking</button>
+{% if bevestiging %}
+<div role="alert">
+<p>Door deze verplaatsing neemt het filamenttekort bij deze opdrachten toe:</p>
+<ul>{% for order in geraakt %}<li><a href="{% url 'opdracht_detail' order.pk %}">{{ order }}</a></li>{% endfor %}</ul>
+</div>
+<input type="hidden" name="bevestiging" value="{{ bevestiging }}">
+{% endif %}
+<div class="actions"><button>{% if bevestiging %}Verplaats toch{% elif verplaatsen %}Verplaats{% else %}Verwijder{% endif %} boeking</button>
 <a href="{% url 'verbruik_boeken' boeking.rol_id %}#verbruikslog">Annuleren</a></div>
 </form>
 </section>

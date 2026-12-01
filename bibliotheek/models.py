@@ -380,6 +380,7 @@ class OpdrachtFilament(models.Model):
 
 class Verbruik(models.Model):
     tijdstip = models.DateTimeField(auto_now_add=True)
+    verplaatst_op = models.DateTimeField(null=True, editable=False)
     rol = models.ForeignKey(Rol, on_delete=models.SET_NULL, null=True, related_name="verbruik")
     filament = models.ForeignKey(Filament, on_delete=models.SET_NULL, null=True, editable=False)
     mislukte_print = models.BooleanField(default=False)

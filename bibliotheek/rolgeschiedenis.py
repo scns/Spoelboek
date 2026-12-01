@@ -24,7 +24,7 @@ def geschiedenis(request, pk):
     metingen = list(islice(handmatige_gewichten(rol), 100))
     metingen.extend(
         (boeking.tijdstip, boeking.restgewicht_na, "Berekend na verbruik")
-        for boeking in rol.verbruik.all()[:100]
+        for boeking in rol.verbruik.filter(verplaatst_op__isnull=True)[:100]
     )
     metingen.sort(key=lambda meting: meting[0], reverse=True)
     metingen = metingen[:100]

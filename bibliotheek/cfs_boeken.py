@@ -12,7 +12,7 @@ from django.views.decorators.http import require_http_methods
 from .models import CFSPrintmeting, Opdracht, Rol
 from .opslag import RolKeuze
 from .verbruiksboeking import boek_verbruik
-from .voorraadplanning import voorraadplanning
+from .voorraadplanning import reserveringstekorten
 
 
 class BoekingForm(forms.Form):
@@ -54,11 +54,6 @@ class BoekingForm(forms.Form):
         return data
 
 
-def _tekorten():
-    _, reserveringen, _ = voorraadplanning()
-    return {(pk, regel["filament"].pk): regel["tekort"] for pk, regels in reserveringen.items() for regel in regels}
-
-
 @login_required
 @require_http_methods(["GET", "POST"])
 def bevestigen(request, pk):
@@ -79,7 +74,7 @@ def bevestigen(request, pk):
                     return redirect("cfs_boeking", pk=pk)
                 rollen = Rol.objects.select_for_update().select_related("filament", "aankoopregel__aankoop").in_bulk(form.gewichten)
                 opdracht = form.cleaned_data["opdracht"]
-                voor = _tekorten()
+                voor = reserveringstekorten()
                 for rol_pk, gram in form.gewichten.items():
                     rol = rollen.get(rol_pk)
                     if not rol or rol.besteld or rol.op or rol.gearchiveerd or (rol.restgewicht_gram is not None and gram > rol.restgewicht_gram):
@@ -89,7 +84,7 @@ def bevestigen(request, pk):
                         projectnaam=f"CFS-print {pk} · {actueel.gegevens.get('job', '')}"[:160],
                         boekingscode=uuid5(NAMESPACE_URL, f"spoelboek:cfs-print:{pk}:rol:{rol_pk}"),
                     )
-                geraakt = sorted({order_pk for (order_pk, kleur), gram in _tekorten().items()
+                geraakt = sorted({order_pk for (order_pk, kleur), gram in reserveringstekorten().items()
                                  if order_pk != getattr(opdracht, "pk", None) and gram > voor.get((order_pk, kleur), 0)})
                 if geraakt and not form.cleaned_data["tekort_akkoord"]:
                     raise forms.ValidationError("Deze boeking veroorzaakt extra materiaaltekort. Controleer de opdrachten hieronder.")

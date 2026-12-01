@@ -1,15 +1,21 @@
 from django import forms
 from django.contrib.auth.decorators import login_required
+from django.core import signing
 from django.db import OperationalError, transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils.timezone import localdate
+from django.utils.timezone import localdate, now
 from django.views.decorators.http import require_http_methods
 
 from .kleurplanning import rolkosten
 from .logboek import momentopname, registreer
-from .models import Rol, Verbruik
+from .models import Opdracht, Rol, Verbruik
 from .opslag import RolKeuze
+from .voorraadplanning import reserveringstekorten
+
+
+class ReserveringsbevestigingNodig(Exception):
+    pass
 
 
 def recente_boekingen(rol):
@@ -39,6 +45,7 @@ def _voorraad_corrigeren(request, boeking, bron, doel):
 
     voor_doel = momentopname(doel)
     rest = doel.restgewicht_gram
+    boeking.verplaatst_op = now()
     boeking.rol = doel
     boeking.rolnummer = doel.pk
     boeking.filament = doel.filament
@@ -47,7 +54,7 @@ def _voorraad_corrigeren(request, boeking, bron, doel):
     boeking.restgewicht_na = None if rest is None else rest - boeking.gram
     boeking.kosten, boeking.valuta = rolkosten(doel, boeking.gram)
     boeking.save(update_fields=[
-        "rol", "rolnummer", "filament", "filamentnaam", "restgewicht_voor", "restgewicht_na", "kosten", "valuta",
+        "verplaatst_op", "rol", "rolnummer", "filament", "filamentnaam", "restgewicht_voor", "restgewicht_na", "kosten", "valuta",
     ])
     doel.geopend_op = doel.geopend_op or localdate()
     doel.verzegeld = False
@@ -71,6 +78,8 @@ def corrigeren(request, pk, boeking_pk, verplaatsen=False):
             Q(restgewicht_gram__isnull=True) | Q(restgewicht_gram__gte=boeking.gram),
         ).select_related("filament", "opslagplek__locatie", "printerpositie__printer").order_by("filament__kleur", "pk")
         form.fields["doel"] = RolKeuze(queryset=kandidaten, label="Juiste rol")
+    geraakt = []
+    bevestiging = ""
     if form.is_valid():
         doel = form.cleaned_data.get("doel")
         try:
@@ -83,12 +92,34 @@ def corrigeren(request, pk, boeking_pk, verplaatsen=False):
                 actueel = get_object_or_404(Verbruik.objects.select_for_update(), pk=boeking_pk, rol_id=pk)
                 if doel and doel.pk not in per_id:
                     raise forms.ValidationError("De gekozen rol is intussen verwijderd.")
+                voor = reserveringstekorten() if doel else {}
                 _voorraad_corrigeren(request, actueel, per_id[pk], per_id[doel.pk] if doel else None)
+                if doel:
+                    extra_tekort = [
+                        [order_pk, kleur, gram - voor.get((order_pk, kleur), 0)]
+                        for (order_pk, kleur), gram in sorted(reserveringstekorten().items())
+                        if order_pk != actueel.opdracht_id and gram > voor.get((order_pk, kleur), 0)
+                    ]
+                    if extra_tekort:
+                        controle = [request.user.pk, pk, actueel.pk, doel.pk, extra_tekort]
+                        try:
+                            akkoord = signing.loads(request.POST.get("bevestiging", ""), salt="verbruik-verplaatsen", max_age=900)
+                        except signing.BadSignature:
+                            akkoord = None
+                        if akkoord != controle:
+                            geraakt = sorted({order_pk for order_pk, _, _ in extra_tekort})
+                            bevestiging = signing.dumps(controle, salt="verbruik-verplaatsen", compress=True)
+                            raise ReserveringsbevestigingNodig
             return redirect("verbruik_boeken", pk=doel.pk if doel else pk)
+        except ReserveringsbevestigingNodig:
+            pass
         except forms.ValidationError as fout:
             form.add_error(None, fout)
         except OperationalError as fout:
             if "locked" not in str(fout).lower():
                 raise
             form.add_error(None, "De voorraad wordt tegelijk bijgewerkt. Probeer het opnieuw.")
-    return render(request, "verbruik_correctie.html", {"boeking": boeking, "form": form, "verplaatsen": verplaatsen})
+    return render(request, "verbruik_correctie.html", {
+        "boeking": boeking, "form": form, "verplaatsen": verplaatsen, "bevestiging": bevestiging,
+        "geraakt": Opdracht.objects.filter(pk__in=geraakt),
+    })

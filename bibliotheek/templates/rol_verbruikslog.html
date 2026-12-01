@@ -5,7 +5,8 @@
 {% for boeking in boekingen %}
 <li>
 {{ boeking.tijdstip|date:"d-m-Y H:i" }} · <strong>{{ boeking.gram }} g afgeschreven</strong>
-{% if boeking.restgewicht_na != None %}· Restgewicht van {{ boeking.restgewicht_voor }} naar {{ boeking.restgewicht_na }} g{% endif %}
+{% if boeking.verplaatst_op %}· Verplaatst op {{ boeking.verplaatst_op|date:"d-m-Y H:i" }}{% endif %}
+{% if boeking.restgewicht_na != None %}· Restgewicht {% if boeking.verplaatst_op %}bij verplaatsen {% endif %}van {{ boeking.restgewicht_voor }} naar {{ boeking.restgewicht_na }} g{% endif %}
 {% if boeking.mislukte_print %}· Mislukte print{% endif %}
 {% if boeking.opdracht_id %}· <a href="{% url 'opdracht_detail' boeking.opdracht_id %}">{{ boeking.opdracht }}</a>{% endif %}
 {% if boeking.projectnaam %}· {{ boeking.projectnaam }}{% endif %}

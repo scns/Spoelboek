@@ -114,6 +114,11 @@ def voorraadplanning(verbruik=None):
     return kleuren, opdrachten, picklijsten
 
 
+def reserveringstekorten():
+    _, reserveringen, _ = voorraadplanning()
+    return {(pk, regel["filament"].pk): regel["tekort"] for pk, regels in reserveringen.items() for regel in regels}
+
+
 def geraakte_opdrachten(rol, boeking):
     if rol.restgewicht_gram is None:
         return []
