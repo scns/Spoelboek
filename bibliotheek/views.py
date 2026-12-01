@@ -191,7 +191,7 @@ def proefprint(request, pk):
             with transaction.atomic():
                 proef.save()
                 registreer(request, proef, "Toegevoegd")
-            return redirect("detail", kleur.pk)
+            return redirect(f"{reverse('detail', args=[kleur.pk])}?tab=proefprints")
     return render(request, "formulier.html", {"form": form, "title": "Proefprint toevoegen", "kleur": kleur})
 
 
@@ -515,6 +515,8 @@ def record_verwijderen(request, soort, pk):
         records = records.defer("foto")
     record = get_object_or_404(records, pk=pk)
     terug = reverse(overzicht, args=[record.filament_id] if overzicht == "detail" else [])
+    if model is Proefprint:
+        terug += "?tab=proefprints"
     uitleg = ""
     if model is Filament:
         naam = str(record)
