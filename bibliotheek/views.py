@@ -450,8 +450,12 @@ def aankoop_form(request, pk=None, bron_pk=None):
 
     form = AankoopForm(data, instance=aankoop, initial=beginwaarden)
     regels = Regels(data, instance=form.instance, initial=beginregels)
-    if origineel and beginregels:
-        regels.extra = max(0, len(beginregels) - regels.min_num)
+    if origineel:
+        bronregels = origineel.regels.count() if data is not None else len(beginregels)
+        regels.max_num = max(regels.max_num, bronregels)
+        regels.absolute_max = max(regels.absolute_max, bronregels)
+        if data is None:
+            regels.extra = max(0, bronregels - regels.min_num)
     vorige_regels = {
         regel_pk: (aantal, binnen) for regel_pk, aantal, binnen in aankoop.regels.values_list("pk", "aantal", "binnen")
     } if aankoop and data is not None else {}

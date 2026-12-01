@@ -1,5 +1,7 @@
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
+
+from . import deelontvangst
 from . import algemeen, bulklabels, opdrachten, opslag, projectbestanden, rolgeschiedenis, stamgegevens, views, voorraadplanning, vormgeving
 
 from . import rolscanner
@@ -71,6 +73,7 @@ urlpatterns = [
     path("financien/", views.financien, name="financien"),
     path("aankopen/", views.aankopen, name="aankopen"),
     path("aankopen/nieuw/", views.aankoop_form, name="aankoop_nieuw"),
+    path("aankopen/regel/<int:pk>/ontvangen/", deelontvangst.ontvangen, name="aankoopregel_ontvangen"),
     path("aankopen/<int:pk>/bewerken/", views.aankoop_form, name="aankoop_bewerken"),
     path("aankopen/<int:bron_pk>/dupliceren/", views.aankoop_form, name="aankoop_dupliceren"),
     path("leveranciers/", views.leveranciers, name="leveranciers"),
