@@ -12,7 +12,7 @@ from .models import AlgemeneInstellingen
 class InstellingenForm(forms.ModelForm):
     class Meta:
         model = AlgemeneInstellingen
-        fields = ["valuta", "standaard_printer", "overige_kosten", "opslag"]
+        fields = ["valuta", "standaard_printer", "overige_kosten", "opslag", "rolvoorkeur"]
         help_texts = {
             "valuta": "Drie hoofdletters, bijvoorbeeld EUR. Het tarief van de printer wordt overgenomen als de valuta overeenkomt.",
             "overige_kosten": "Bedrag per opdracht, in de standaardvaluta.",

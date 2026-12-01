@@ -51,11 +51,12 @@ class RolForm(forms.ModelForm):
         label="Gemeten gewicht inclusief spoel (g)", required=False, min_value=0, max_value=2147483647,
         help_text="Vul dit samen met het leeggewicht in om het netto restgewicht te berekenen.",
     )
-    field_order = ["op", "batch", "leeggewicht_gram", "brutogewicht_gram", "restgewicht_gram"]
+    field_order = ["op", "batch", "geopend_op", "leeggewicht_gram", "brutogewicht_gram", "restgewicht_gram"]
 
     class Meta:
         model = Rol
-        fields = ["op", "batch", "leeggewicht_gram", "restgewicht_gram"]
+        fields = ["op", "batch", "geopend_op", "leeggewicht_gram", "restgewicht_gram"]
+        widgets = {"geopend_op": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})}
         labels = {"restgewicht_gram": "Netto restgewicht (g)"}
         help_texts = {"restgewicht_gram": "Als je een gemeten gewicht inclusief spoel invult, krijgt de berekening voorrang."}
 

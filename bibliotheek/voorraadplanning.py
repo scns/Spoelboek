@@ -1,9 +1,10 @@
-from collections import defaultdict, deque
+from collections import defaultdict
+from datetime import date
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.shortcuts import get_object_or_404, render
 
-from .models import Aankoopregel, Filament, Opdracht, Rol
+from .models import Aankoopregel, AlgemeneInstellingen, Filament, Opdracht, Rol
 
 
 ACTIEVE_STATUSSEN = (Opdracht.Status.GEPLAND, Opdracht.Status.BEZIG)
@@ -14,7 +15,7 @@ def voorraadplanning(verbruik=None):
     """Verdeel bekend restgewicht in volgorde van leverdatum en opdracht."""
     kleuren = defaultdict(lambda: {"fysiek": 0, "gereserveerd": 0, "vrij": 0, "tekort": 0,
                                     "onderweg": 0, "onbekend": 0, "onderweg_onbekend": 0, "vast_tekort": 0})
-    voorraadrollen = defaultdict(deque)
+    voorraadrollen = defaultdict(list)
     picklijsten = defaultdict(list)
     opdrachten = defaultdict(list)
     rollen_op_id = {}
@@ -64,6 +65,7 @@ def voorraadplanning(verbruik=None):
             aanvragen.append((order.pk, filament, vraag, None in gewichten, vaste_rollen.get(filament.pk)))
 
     # De sortering houdt de levervolgorde binnen de vaste en automatische aanvragen gelijk.
+    voorkeur = AlgemeneInstellingen.huidig().rolvoorkeur
     for order_pk, filament, vraag, onbekend, vast in sorted(aanvragen, key=lambda aanvraag: aanvraag[4] is None):
         kleur = kleuren[filament.pk]
         ontbreekt = vraag
@@ -77,17 +79,20 @@ def voorraadplanning(verbruik=None):
                     gewicht[1] -= gereserveerd
                     ontbreekt -= gereserveerd
         else:
-            rollen = voorraadrollen[filament.pk]
-            while ontbreekt and rollen:
-                rol, vrij = rollen[0]
+            rollen = [gewicht for gewicht in voorraadrollen[filament.pk] if gewicht[1]]
+            if voorkeur == AlgemeneInstellingen.Rolvoorkeur.OUDSTE:
+                rollen.sort(key=lambda gewicht: (gewicht[0].geopend_op or date.max, gewicht[0].pk))
+            elif voorkeur == AlgemeneInstellingen.Rolvoorkeur.KLEINSTE:
+                rollen.sort(key=lambda gewicht: (gewicht[1], gewicht[0].pk))
+            passende_rol = next((gewicht for gewicht in rollen if gewicht[1] >= vraag), None)
+            for gewicht in [passende_rol] if passende_rol else rollen:
+                if not ontbreekt:
+                    break
+                rol, vrij = gewicht
                 toewijzing = min(ontbreekt, vrij)
-                if toewijzing:
-                    picklijsten[order_pk].append((rol, toewijzing))
+                picklijsten[order_pk].append((rol, toewijzing))
+                gewicht[1] -= toewijzing
                 ontbreekt -= toewijzing
-                if toewijzing == vrij:
-                    rollen.popleft()
-                else:
-                    rollen[0][1] -= toewijzing
         kleur["gereserveerd"] += vraag - ontbreekt
         kleur["tekort"] += ontbreekt
         if vast:
