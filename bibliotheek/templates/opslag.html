@@ -20,6 +20,64 @@
 {% elif request.GET.vakken == "bezet" %}<p role="status">Maak de plekken buiten de indeling eerst vrij.</p>
 {% elif request.GET.vakken == "opnieuw" %}<p role="status">De voorraad wordt tegelijk bijgewerkt. Probeer het opnieuw.</p>{% endif %}
 <p class="muted">Rij 1 is bovenaan. Plaatsen tellen van links naar rechts.</p>
+{% if request.GET.verplaatsing == "verplaatst" %}<p role="status">Rol verplaatst.</p>
+{% elif request.GET.verplaatsing %}<p role="status">De plekken zijn gewijzigd of de bestemming is bezet. Probeer het opnieuw.</p>{% endif %}
+<form id="verplaats-rol" method="post" action="{% url 'opslag_verplaatsen' locatie.pk %}" hidden>
+    {% csrf_token %}
+    <input type="hidden" name="bron"><input type="hidden" name="doel"><input type="hidden" name="rol">
+    <button type="button" class="secondary" aria-pressed="false">Rol verplaatsen</button>
+    <span role="status">Sleep een bezette plek naar een vrije plek, of tik op Rol verplaatsen.</span>
+</form>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const form = document.getElementById('verplaats-rol');
+    const knop = form.querySelector('button');
+    const status = form.querySelector('[role="status"]');
+    const rooster = document.querySelector('.opslagrooster');
+    const vak = event => event.target.closest('[data-plek]');
+    let bron = null;
+    let slepen = null;
+    form.hidden = false;
+    function verplaats(van, naar) {
+        form.elements.bron.value = van.dataset.plek;
+        form.elements.rol.value = van.dataset.rol;
+        form.elements.doel.value = naar.dataset.plek;
+        form.requestSubmit();
+    }
+    knop.addEventListener('click', () => {
+        const actief = knop.getAttribute('aria-pressed') !== 'true';
+        knop.setAttribute('aria-pressed', actief);
+        bron = null;
+        status.textContent = actief ? 'Kies een bezette plek.' : 'Sleep een bezette plek naar een vrije plek, of tik op Rol verplaatsen.';
+    });
+    rooster.addEventListener('click', event => {
+        const plek = vak(event);
+        if (!plek || knop.getAttribute('aria-pressed') !== 'true') return;
+        event.preventDefault();
+        if (plek.dataset.rol) {
+            bron = plek;
+            status.textContent = 'Rol ' + bron.dataset.rol + ' geselecteerd. Kies een vrije plek.';
+        } else if (bron) {
+            verplaats(bron, plek);
+        }
+    });
+    rooster.addEventListener('dragstart', event => {
+        slepen = vak(event);
+        if (slepen?.dataset.rol) event.dataTransfer.setData('text/plain', slepen.dataset.plek);
+    });
+    rooster.addEventListener('dragend', () => { slepen = null; });
+    rooster.addEventListener('dragover', event => {
+        const plek = vak(event);
+        if (slepen?.dataset.rol && plek && !plek.dataset.rol) event.preventDefault();
+    });
+    rooster.addEventListener('drop', event => {
+        const plek = vak(event);
+        if (!slepen?.dataset.rol || !plek || plek.dataset.rol) return;
+        event.preventDefault();
+        verplaats(slepen, plek);
+    });
+});
+</script>
 {% regroup plekken by rij as rijen %}
 <div class="panel table-wrap">
 <table class="opslagrooster" aria-label="Indeling van {{ locatie }}">
@@ -29,7 +87,7 @@
     <th scope="row">Rij {{ rij.grouper|stringformat:"02d" }}</th>
     {% for plek in rij.list %}
     <td>
-        <a class="opslagvak{% if plek.rol_id %} bezet{% endif %}" href="{% url 'opslag_plek' plek.pk %}">
+        <a class="opslagvak{% if plek.rol_id %} bezet{% endif %}" href="{% url 'opslag_plek' plek.pk %}" data-plek="{{ plek.pk }}" data-rol="{{ plek.rol_id|default_if_none:'' }}" draggable="{% if plek.rol_id %}true{% else %}false{% endif %}">
             <small>{{ plek.vaknummer }}</small>
             {% if plek.rol_id %}
             <strong>Rol {{ plek.rol_id }}</strong>

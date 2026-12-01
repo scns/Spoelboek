@@ -75,6 +75,7 @@ urlpatterns = [
     path("opslag/<int:pk>/", opslag.detail, name="opslag_detail"),
     path("opslag/<int:pk>/controle/", voorraadcontrole.controleren, name="voorraadcontrole"),
     path("opslag/<int:pk>/bewerken/", opslag.locatie_form, name="opslag_bewerken"),
+    path("opslag/<int:pk>/verplaatsen/", opslag.verplaatsen, name="opslag_verplaatsen"),
     path("opslag/<int:pk>/hergenereren/", opslag.locatie_hergenereren, name="opslag_hergenereren"),
     path("opslag/<int:pk>/verwijderen/", opslag.locatie_verwijderen, name="opslag_verwijderen"),
     path("opslag/plek/<int:pk>/", opslag.plek_form, name="opslag_plek"),
