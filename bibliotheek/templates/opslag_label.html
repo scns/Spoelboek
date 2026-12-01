@@ -5,6 +5,7 @@
 <nav class="scherm" aria-label="Labelacties">
 <button type="button" onclick="window.print()">Label printen</button>
 <a href="{% url 'opslag_plek' plek.pk %}">Terug naar het vak</a>
+<a href="{% url 'vak_label_indeling' plek.pk %}">Labelindeling aanpassen</a>
 </nav>
 <div class="label label-inhoud"><div>
 <strong class="rolnummer">{{ plek.vaknummer }}</strong>
