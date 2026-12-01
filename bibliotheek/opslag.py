@@ -19,8 +19,23 @@ from .opslagzoeken import zoek_vakken
 class LocatieForm(forms.ModelForm):
     class Meta:
         model = Opslaglocatie
-        fields = ["naam", "locatiecode", "rijen", "plaatsen_per_rij"]
-        labels = {"rijen": "Aantal rijen", "plaatsen_per_rij": "Plaatsen per rij"}
+        fields = ["naam", "locatiecode", "soort", "rijen", "plaatsen_per_rij"]
+        labels = {"rijen": "Aantal rijen", "plaatsen_per_rij": "Plekken (per rij bij een kast of rek)"}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["rijen"].required = False
+        self.fields["rijen"].help_text = "Alleen voor een kast of rek. Losse opslag wordt als lijst getoond."
+
+    def clean(self):
+        data = super().clean()
+        if data.get("soort") == "los":
+            if "rijen" in self.errors:
+                self.errors.pop("rijen")
+            data["rijen"] = 1
+        elif not data.get("rijen") and "rijen" not in self.errors:
+            self.add_error("rijen", "Vul het aantal rijen in.")
+        return data
 
     def clean_locatiecode(self):
         code = self.cleaned_data["locatiecode"]
@@ -176,7 +191,10 @@ def locatie_verwijderen(request, pk):
 @require_http_methods(["GET", "POST"])
 def locatie_form(request, pk=None):
     locatie = get_object_or_404(Opslaglocatie, pk=pk) if pk is not None else None
-    form = LocatieForm(request.POST if request.method == "POST" else None, instance=locatie)
+    data = request.POST.copy() if request.method == "POST" else None
+    if data is not None and "soort" not in data:
+        data["soort"] = locatie.soort if locatie else "rooster"
+    form = LocatieForm(data, instance=locatie)
     if form.is_valid():
         try:
             with transaction.atomic():
