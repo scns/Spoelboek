@@ -3,6 +3,7 @@
 <p><a href="{% url 'opdracht_detail' opdracht.pk %}">Terug naar {{ opdracht }}</a></p>
 <h1>Printer controleren · {{ opdracht }}</h1>
 <p>Vergelijk de geplande 3MF-materiaalposities met de rollen die in Spoelboek bij de printer zijn geladen.</p>
+{% if afwijkend %}<p role="alert">De opdracht vraagt meer filament dan de gekoppelde 3MF-materiaalposities aangeven. Controleer de ramingen voordat je start.</p>{% endif %}
 {% if regels %}
 <p role="status">{% if klaar %}Alle geplande posities komen overeen.{% else %}Controleer de gemarkeerde posities.{% endif %}</p>
 <div class="panel table-wrap"><table>

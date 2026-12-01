@@ -1,3 +1,4 @@
+from collections import defaultdict
 from decimal import Decimal, InvalidOperation
 
 from django.contrib.auth.decorators import login_required
@@ -24,6 +25,7 @@ def overzicht(request, pk):
     koppelingen = opdracht.materiaalposities if project else {}
     gewenste_rollen = Rol.objects.select_related("filament").in_bulk(rij["rol"] for rij in koppelingen.values())
     invoer = {item["nummer"]: item for item in project.berekening.get("invoer", [])} if project else {}
+    gewicht_per_kleur = defaultdict(Decimal)
     regels = []
     for sleuf in project.sleuven if project else []:
         nummer = sleuf["nummer"]
@@ -34,6 +36,8 @@ def overzicht(request, pk):
         raming = invoer.get(nummer, {})
         gram = _gram(raming.get("gram", sleuf.get("gram")))
         kleur = raming.get("filament") or (gewenst.filament_id if gewenst else None)
+        if kleur and gram is not None:
+            gewicht_per_kleur[kleur] += gram
         fouten = []
         if not positie or not gewenst:
             fouten.append("Rol of printerpositie ontbreekt in de planning.")
@@ -51,6 +55,16 @@ def overzicht(request, pk):
             elif geladen.restgewicht_gram < gram:
                 fouten.append("Te weinig restgewicht.")
         regels.append((nummer, positie, gewenst, geladen, gram, fouten))
+    ordergewichten = defaultdict(Decimal)
+    if opdracht.filament_id and opdracht.materiaal_gram is not None:
+        ordergewichten[opdracht.filament_id] += opdracht.materiaal_gram
+    elif opdracht.materiaal_gram is not None and opdracht.materiaal_gram > sum(gewicht_per_kleur.values()):
+        ordergewichten[None] = opdracht.materiaal_gram
+    for extra in opdracht.extra_filamenten.all():
+        if extra.gram is not None:
+            ordergewichten[extra.filament_id] += extra.gram
+    afwijkend = any(gewicht > gewicht_per_kleur[kleur] for kleur, gewicht in ordergewichten.items())
     return render(request, "printvoorcontrole.html", {
-        "opdracht": opdracht, "regels": regels, "klaar": bool(regels) and not any(regel[-1] for regel in regels),
+        "opdracht": opdracht, "regels": regels, "klaar": bool(regels) and not afwijkend and not any(regel[-1] for regel in regels),
+        "afwijkend": afwijkend,
     })
