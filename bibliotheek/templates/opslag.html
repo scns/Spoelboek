@@ -28,34 +28,8 @@
     <button type="button" class="secondary" aria-pressed="false">Rol verplaatsen</button>
     <span role="status">Sleep een bezette plek naar een vrije plek, of tik op Rol verplaatsen.</span>
 </form>
-{% regroup plekken by rij as rijen %}
-<div class="panel table-wrap">
-<table class="opslagrooster" aria-label="Indeling van {{ locatie }}">
-<tbody>
-{% for rij in rijen %}
-<tr>
-    <th scope="row">Rij {{ rij.grouper|stringformat:"02d" }}</th>
-    {% for plek in rij.list %}
-    <td>
-        <a class="opslagvak{% if plek.rol_id %} bezet{% endif %}" href="{% url 'opslag_plek' plek.pk %}" data-plek="{{ plek.pk }}" data-rol="{{ plek.rol_id|default_if_none:'' }}" draggable="{% if plek.rol_id %}true{% else %}false{% endif %}">
-            <small>{{ plek.vaknummer }}</small>
-            {% if plek.rol_id %}
-            <strong>Rol {{ plek.rol_id }}</strong>
-            <span>{{ plek.rol.filament }}</span>
-            <span aria-hidden="true">{% for hex in plek.rol.filament.hexkleuren %}<span class="kleurvlak" style="background-color:{{ hex }}"></span>{% endfor %}</span>
-            {% else %}
-            <strong>Vrij</strong>
-            {% endif %}
-        </a>
-    </td>
-    {% endfor %}
-</tr>
-{% endfor %}
-</tbody>
-</table>
-</div>
 <script>
-{
+document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById('verplaats-rol');
     const knop = form.querySelector('button');
     const status = form.querySelector('[role="status"]');
@@ -102,8 +76,34 @@
         event.preventDefault();
         verplaats(slepen, plek);
     });
-}
+});
 </script>
+{% regroup plekken by rij as rijen %}
+<div class="panel table-wrap">
+<table class="opslagrooster" aria-label="Indeling van {{ locatie }}">
+<tbody>
+{% for rij in rijen %}
+<tr>
+    <th scope="row">Rij {{ rij.grouper|stringformat:"02d" }}</th>
+    {% for plek in rij.list %}
+    <td>
+        <a class="opslagvak{% if plek.rol_id %} bezet{% endif %}" href="{% url 'opslag_plek' plek.pk %}" data-plek="{{ plek.pk }}" data-rol="{{ plek.rol_id|default_if_none:'' }}" draggable="{% if plek.rol_id %}true{% else %}false{% endif %}">
+            <small>{{ plek.vaknummer }}</small>
+            {% if plek.rol_id %}
+            <strong>Rol {{ plek.rol_id }}</strong>
+            <span>{{ plek.rol.filament }}</span>
+            <span aria-hidden="true">{% for hex in plek.rol.filament.hexkleuren %}<span class="kleurvlak" style="background-color:{{ hex }}"></span>{% endfor %}</span>
+            {% else %}
+            <strong>Vrij</strong>
+            {% endif %}
+        </a>
+    </td>
+    {% endfor %}
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
 {% else %}
 <div class="row between">
     <h1>Kasten en rekken</h1>
