@@ -20,6 +20,15 @@ class PositieForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        if self.instance.printer.aantal_cfs is not None:
+            self.fields["cfs_box"].disabled = True
+            self.fields["cfs_sleuf"].disabled = True
+            if self.instance.cfs_code:
+                self.fields["cfs_box"].widget = forms.HiddenInput()
+                self.fields["cfs_sleuf"].widget = forms.HiddenInput()
+            else:
+                self.fields.pop("cfs_box")
+                self.fields.pop("cfs_sleuf")
         huidig = self.instance.rol_id
         self.initial.setdefault("rol", huidig)
         self.fields["rol"].queryset = Rol.objects.filter(
@@ -41,9 +50,9 @@ class PositieForm(forms.ModelForm):
 @require_http_methods(["GET", "POST"])
 def posities(request, pk, positie_pk=None):
     printer = get_object_or_404(Printer, pk=pk)
-    positie = get_object_or_404(printer.posities, pk=positie_pk) if positie_pk else Printerpositie(printer=printer)
+    positie = get_object_or_404(printer.actieve_posities(), pk=positie_pk) if positie_pk else Printerpositie(printer=printer)
     initieel = {}
-    if not positie_pk and request.method == "GET":
+    if printer.aantal_cfs is None and not positie_pk and request.method == "GET":
         box, sleuf = request.GET.get("cfs_box", ""), request.GET.get("cfs_sleuf", "")
         if box.isascii() and box.isdecimal() and len(box) <= 3 and sleuf in {"1", "2", "3", "4"}:
             initieel = {"cfs_box": box, "cfs_sleuf": sleuf, "naam": f"CFS {box} · sleuf {sleuf}"}
@@ -52,10 +61,12 @@ def posities(request, pk, positie_pk=None):
         try:
             with transaction.atomic():
                 printer = get_object_or_404(Printer.objects.select_for_update(), pk=pk)
-                box = form.cleaned_data["cfs_box"]
+                if positie_pk and not printer.actieve_posities().filter(pk=positie_pk).exists():
+                    raise forms.ValidationError("Deze printerpositie is niet meer actief.")
+                box = form.cleaned_data.get("cfs_box")
                 gekoppeld = printer.posities.exclude(pk=positie_pk)
                 boxen = set(gekoppeld.exclude(cfs_box=None).values_list("cfs_box", flat=True))
-                if box is not None and len(boxen | {box}) > MAX_CFS:
+                if printer.aantal_cfs is None and box is not None and len(boxen | {box}) > MAX_CFS:
                     raise forms.ValidationError("Je kunt maximaal vier CFS-boxen per printer koppelen.")
                 oud = printer.posities.select_for_update().filter(pk=positie_pk).first() if positie_pk else None
                 if positie_pk and oud is None:
@@ -80,6 +91,6 @@ def posities(request, pk, positie_pk=None):
                 raise
             form.add_error(None, "De voorraad wordt tegelijk bijgewerkt. Probeer het opnieuw.")
     return render(request, "printerposities.html", {
-        "printer": printer, "posities": printer.posities.select_related("rol__filament"),
+        "printer": printer, "posities": printer.actieve_posities().select_related("rol__filament"),
         "form": form, "bewerken": positie_pk is not None,
     })

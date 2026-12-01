@@ -163,11 +163,27 @@ class Printer(models.Model):
     kostprijs_per_uur = models.DecimalField(max_digits=9, decimal_places=2, validators=[MinValueValidator(0)])
     valuta = models.CharField(max_length=3, default="EUR", validators=[RegexValidator(r"^[A-Z]{3}$")])
     creality_ip = models.GenericIPAddressField("Creality-IP-adres", protocol="IPv4", blank=True, null=True)
+    aantal_cfs = models.PositiveSmallIntegerField(
+        "aantal CFS-boxen", null=True, blank=True, validators=[MaxValueValidator(4)],
+        help_text="Kies 0 t/m 4 om de sleuven automatisch aan te maken. Laat leeg voor handmatig beheerde posities.",
+    )
+    eerste_cfs_box = models.PositiveSmallIntegerField(
+        "eerste CFS-box-ID", default=1, validators=[MaxValueValidator(252)],
+        help_text="Meestal 1. Gebruik het eerste box-ID dat je printer meldt.",
+    )
     notities = models.TextField(blank=True)
 
     class Meta:
         ordering = ["naam"]
         verbose_name_plural = "printers"
+
+    def cfs_boxen(self):
+        return range(self.eerste_cfs_box, self.eerste_cfs_box + (self.aantal_cfs or 0))
+
+    def actieve_posities(self):
+        if self.aantal_cfs is None:
+            return self.posities.all()
+        return self.posities.filter(models.Q(cfs_box__isnull=True) | models.Q(cfs_box__in=self.cfs_boxen()))
 
     def __str__(self):
         return self.naam
@@ -478,6 +494,12 @@ class Printerpositie(models.Model):
             models.UniqueConstraint(fields=["printer", "naam"], name="unieke_printerpositie"),
             models.UniqueConstraint(fields=["printer", "cfs_box", "cfs_sleuf"], name="unieke_cfs_printerpositie"),
         ]
+
+    @property
+    def cfs_code(self):
+        if self.cfs_box is not None and self.cfs_sleuf is not None:
+            return f"CFS{self.cfs_box:02d}-S{self.cfs_sleuf:02d}"
+        return ""
 
     def __str__(self):
         return f"{self.printer} · {self.naam}"

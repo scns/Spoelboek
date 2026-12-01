@@ -97,5 +97,18 @@
 {% endif %}
 </div>
 {% endif %}
+{% if cfs_boxen %}
+<section class="panel">
+<h2>CFS-kasten</h2>
+<div class="grid">
+{% for printer, box, code, bezet in cfs_boxen %}
+<a class="tile" href="{% url 'creality_cfs' printer.pk %}?box={{ box }}">
+<strong>{{ code }} · {{ printer }}</strong>
+<p>{{ bezet }} van 4 sleuven gekoppeld</p>
+</a>
+{% endfor %}
+</div>
+</section>
+{% endif %}
 {% endif %}
 {% endblock %}
