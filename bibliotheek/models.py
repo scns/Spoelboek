@@ -119,6 +119,7 @@ class Rol(models.Model):
     aankoopregel = models.ForeignKey(Aankoopregel, on_delete=models.PROTECT, null=True, blank=True)
     op = models.BooleanField(default=False)
     batch = models.CharField(max_length=80, blank=True)
+    geopend_op = models.DateField("geopend op", null=True, blank=True)
     leeggewicht_gram = models.PositiveIntegerField("leeggewicht van de spoel (g)", null=True, blank=True)
     restgewicht_gram = models.PositiveIntegerField(null=True, blank=True)
 
@@ -381,6 +382,13 @@ class Berekening3MF(models.Model):
 
 
 class AlgemeneInstellingen(models.Model):
+    class Rolvoorkeur(models.TextChoices):
+        OUDSTE = "oudste", "Oudste geopende rol eerst"
+        KLEINSTE = "kleinste", "Kleinste restrol eerst"
+        ROLNUMMER = "rolnummer", "Laagste rolnummer eerst"
+
+    rolvoorkeur = models.CharField(max_length=12, choices=Rolvoorkeur.choices, default=Rolvoorkeur.ROLNUMMER)
+
     overige_kosten = models.DecimalField(
         "standaard overige kosten", max_digits=9, decimal_places=2, default=0,
         validators=[MinValueValidator(0)],
