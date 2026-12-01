@@ -1,3 +1,4 @@
+import re
 from urllib.parse import urlencode
 
 from django import forms
@@ -39,7 +40,11 @@ def opslaan(request):
 @login_required
 def openen(request, pk):
     filter_keuze = get_object_or_404(Voorraadfilter, gebruiker=request.user, pk=pk)
-    return redirect(f"{reverse('rollen')}?{urlencode(filter_keuze.parameters)}")
+    parameters = dict(filter_keuze.parameters)
+    opdracht = request.GET.get("opdracht", "")
+    if re.fullmatch(r"[0-9]{1,18}", opdracht):
+        parameters["opdracht"] = opdracht
+    return redirect(f"{reverse('rollen')}?{urlencode(parameters)}")
 
 
 @login_required

@@ -17,15 +17,15 @@
 <a href="{% url 'voorraadfilter_opslaan' %}?{{ filters }}">Huidig filter opslaan</a>
 </form>
 <div class="actions">
-<a href="{% url 'rollen' %}?plek=zonder">Zonder plek</a>
-<a href="{% url 'rollen' %}?status=besteld">Onderweg</a>
-<a href="{% url 'rollen' %}?plek=printer">Geladen op printer</a>
+<a href="{% url 'rollen' %}?plek=zonder{% if opdracht %}&amp;opdracht={{ opdracht }}{% endif %}">Zonder plek</a>
+<a href="{% url 'rollen' %}?status=besteld{% if opdracht %}&amp;opdracht={{ opdracht }}{% endif %}">Onderweg</a>
+<a href="{% url 'rollen' %}?plek=printer{% if opdracht %}&amp;opdracht={{ opdracht }}{% endif %}">Geladen op printer</a>
 </div>
 {% if opgeslagen_filters %}
 <details class="panel">
 <summary>Opgeslagen filters</summary>
 <ul>{% for opgeslagen in opgeslagen_filters %}
-<li class="actions"><a href="{% url 'voorraadfilter_openen' opgeslagen.pk %}">{{ opgeslagen.naam }}</a>
+<li class="actions"><a href="{% url 'voorraadfilter_openen' opgeslagen.pk %}{% if opdracht %}?opdracht={{ opdracht }}{% endif %}">{{ opgeslagen.naam }}</a>
 <form method="post" action="{% url 'voorraadfilter_verwijderen' opgeslagen.pk %}">{% csrf_token %}<button class="secondary" aria-label="Filter {{ opgeslagen.naam }} verwijderen">Verwijderen</button></form></li>
 {% endfor %}</ul>
 </details>
