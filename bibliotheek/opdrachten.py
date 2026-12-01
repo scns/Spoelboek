@@ -15,7 +15,7 @@ from django.views.decorators.http import require_http_methods
 
 from .kleurplanning import rolkosten, voorraadplan
 from .logboek import momentopname, registreer
-from .models import Aankoopregel, AlgemeneInstellingen, Filament, Opdracht, OpdrachtFilament, Printer, Rol, Verbruik
+from .models import Aankoopregel, AlgemeneInstellingen, Berekening3MF, Filament, Opdracht, OpdrachtFilament, Printer, Rol, Verbruik
 from .opslag import scanplek
 from .ordernummers import geef_ordernummer
 from .stl import materiaalraming
@@ -55,6 +55,9 @@ def _filamentprijzen():
 
 
 class OpdrachtForm(forms.ModelForm):
+    project_3mf = forms.ModelChoiceField(
+        queryset=Berekening3MF.objects.only("naam"), required=False, label="3MF-project",
+    )
     machine_uurtarief = forms.DecimalField(
         label="Machine-uurtarief", min_value=0, decimal_places=2, max_digits=9, required=False,
         help_text="Laat leeg om het tarief van de gekozen printer te gebruiken.",
