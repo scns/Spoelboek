@@ -48,3 +48,8 @@ def instellingen(request):
     return render(request, "algemene_instellingen.html", {
         "form": form, "opgeslagen": request.GET.get("opgeslagen") == "1" and data is None,
     })
+
+
+@login_required
+def handleiding(request):
+    return render(request, "handleiding.html")
