@@ -11,6 +11,7 @@ from . import printerposities, rolreserveringen
 from . import materiaalposities
 from . import werkbon
 from . import voorraadfilters
+from . import voorraadimport
 from . import spoeltypes, werkplaats
 
 urlpatterns = [
@@ -74,6 +75,7 @@ urlpatterns = [
     path("rollen/filters/<int:pk>/verwijderen/", voorraadfilters.verwijderen, name="voorraadfilter_verwijderen"),
     path("spoeltypes/", spoeltypes.beheren, name="spoeltypes"),
     path("spoeltypes/<int:pk>/", spoeltypes.beheren, name="spoeltype_bewerken"),
+    path("rollen/importeren/", voorraadimport.importeren, name="voorraadimport"),
     path("rollen/scannen/", rolscanner.scannen, name="rolscanner"),
     path("rollen/", views.rollen, name="rollen"),
     path("rol/<int:pk>/gewichtsgeschiedenis/", rolgeschiedenis.geschiedenis, name="rolgeschiedenis"),

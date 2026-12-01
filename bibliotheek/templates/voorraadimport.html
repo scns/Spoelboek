@@ -1,0 +1,27 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<h1>Rollen importeren</h1>
+<p><a href="{% url 'rollen' %}">Terug naar rollen</a></p>
+<p>Gebruik voor CSV de velden <code>id,merk,kleur,materiaal</code> en eventueel <code>diameter,restgewicht,batch,locatie</code>. Voor Spoolman kun je de JSON-uitvoer van <code>/api/v1/spool</code> uploaden.</p>
+<p>De combinatie van bronnaam en extern rolnummer bepaalt of een rollabel bekend is. Een vrije bestaande vakcode kan worden gekoppeld. Andere bronlocaties worden bewaard bij de importgegevens.</p>
+<form method="post" enctype="multipart/form-data" class="panel stack">
+{% csrf_token %}{{ form.as_div }}<button>Voorbeeld bekijken</button>
+</form>
+{% if fouten %}<ul class="errorlist">{% for fout in fouten %}<li>{{ fout }}</li>{% endfor %}</ul>{% endif %}
+{% if melding %}<p role="alert">{{ melding }}</p>{% endif %}
+{% if voorstellen %}
+<div class="panel table-wrap">
+<table>
+<thead><tr><th>Extern nummer</th><th>Filament</th><th>Huidig restgewicht</th><th>Nieuw restgewicht</th><th>Bronlocatie</th><th>Vak koppelen</th><th>Actie</th></tr></thead>
+<tbody>{% for rij, record, variant, actie, plek in voorstellen %}
+<tr><td>{{ rij.id }}</td><td>{{ rij.kleur }} · {{ rij.merk }} · {{ rij.materiaal }}</td>
+<td>{{ record.rol.restgewicht_gram|default_if_none:"—" }}</td><td>{{ rij.restgewicht|default_if_none:"Onbekend" }}</td>
+<td>{{ rij.locatie|default:"—" }}</td><td>{{ plek|default:"—" }}</td><td>{{ actie }}</td></tr>
+{% endfor %}</tbody>
+</table>
+{% if bevestiging %}
+<form method="post">{% csrf_token %}<button name="bevestig" value="{{ bevestiging }}">Import toepassen</button></form>
+{% endif %}
+</div>
+{% endif %}
+{% endblock %}
