@@ -1,0 +1,20 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<p><a href="{% url 'opdracht_detail' opdracht.pk %}">Terug naar {{ opdracht }}</a></p>
+<h1>Printer controleren · {{ opdracht }}</h1>
+<p>Vergelijk de geplande 3MF-materiaalposities met de rollen die in Spoelboek bij de printer zijn geladen.</p>
+{% if regels %}
+<p role="status">{% if klaar %}Alle geplande posities komen overeen.{% else %}Controleer de gemarkeerde posities.{% endif %}</p>
+<div class="panel table-wrap"><table>
+<thead><tr><th>Materiaal</th><th>Positie</th><th>Verwachte rol</th><th>Geladen rol</th><th>Nodig</th><th>Controle</th></tr></thead>
+<tbody>{% for nummer, positie, gewenst, geladen, gram, fouten in regels %}
+<tr><th scope="row">{{ nummer }}</th><td>{{ positie.cfs_code|default:positie|default:"—" }}</td>
+<td>{% if gewenst %}Rol {{ gewenst.pk }} · {{ gewenst.filament }}{% else %}—{% endif %}</td>
+<td>{% if geladen %}Rol {{ geladen.pk }} · {{ geladen.filament }} · {{ geladen.restgewicht_gram|default_if_none:"Onbekend" }} g{% else %}—{% endif %}</td>
+<td>{{ gram|default_if_none:"Onbekend" }} g</td>
+<td>{% if fouten %}<ul>{% for fout in fouten %}<li>{{ fout }}</li>{% endfor %}</ul>{% else %}Komt overeen{% endif %}</td></tr>
+{% endfor %}</tbody></table></div>
+{% else %}<p>Er zijn geen leesbare 3MF-materiaalposities om te controleren.</p>{% endif %}
+{% if opdracht.project_3mf_id %}<p><a href="{% url 'opdracht_materiaalposities' opdracht.pk %}">Geplande materiaalposities bewerken</a></p>{% endif %}
+{% if opdracht.printer_id %}<p><a href="{% url 'printer_posities' opdracht.printer_id %}">Geladen rollen beheren</a></p>{% endif %}
+{% endblock %}
