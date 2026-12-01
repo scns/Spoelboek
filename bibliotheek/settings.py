@@ -1,9 +1,11 @@
+import json
 import os
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent
 DATA = Path(os.environ.get("FILAMENT_DATA", BASE / "data"))
 DATA.mkdir(parents=True, exist_ok=True)
+PRINTERIMPORT = json.loads(os.environ.get("SPOELBOEK_PRINTERIMPORT", "{}"))
 SECRET_KEY = os.environ["FILAMENT_SECRET_KEY"]
 HTTPS = os.environ.get("FILAMENT_HTTPS") == "1"
 ALLOWED_HOSTS = os.environ.get("FILAMENT_HOSTS", "localhost,127.0.0.1").split(",")

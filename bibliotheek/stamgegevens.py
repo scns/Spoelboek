@@ -10,6 +10,7 @@ from .adreszoeker import zoek_nederlands_adres
 from .creality import lan_adres, maak_cfs_posities
 from .logboek import momentopname, registreer
 from .models import Klant, Printer
+from .printerimport import configuratie
 
 
 class KlantForm(forms.ModelForm):
@@ -71,6 +72,9 @@ STAMGEGEVENS = {
 def overzicht(request, soort):
     model, _, _, titel = STAMGEGEVENS[soort]
     records = model.objects.annotate(aantal=Count("opdrachten"))
+    if soort == "printer":
+        for printer in records:
+            printer.printimport = bool(configuratie(printer.pk))
     return render(request, "stamgegevens.html", {"records": records, "soort": soort, "titel": titel})
 
 
