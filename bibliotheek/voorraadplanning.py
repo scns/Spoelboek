@@ -102,8 +102,13 @@ def voorraadplanning(verbruik=None):
             "tekort": ontbreekt, "onbekend": onbekend, "vast": vast,
         })
 
-    for kleur in kleuren.values():
+    minima = dict(Filament.objects.filter(minimumvoorraad_gram__gt=0).values_list("pk", "minimumvoorraad_gram"))
+    for pk in minima:
+        kleuren[pk]
+    for pk, kleur in kleuren.items():
         kleur["vrij"] = kleur["fysiek"] - kleur["gereserveerd"]
+        kleur["minimum"] = minima.get(pk, 0)
+        kleur["onder_minimum"] = max(0, kleur["minimum"] - kleur["vrij"])
     return kleuren, opdrachten, picklijsten
 
 
@@ -130,7 +135,7 @@ def geraakte_opdrachten(rol, boeking):
 
 
 def inkoopvoorstel(kleuren):
-    tekorten = {pk for pk, kleur in kleuren.items() if kleur["tekort"]}
+    tekorten = {pk for pk, kleur in kleuren.items() if kleur["tekort"] or kleur["onder_minimum"]}
     leveranciers = {}
     for regel in Aankoopregel.objects.filter(filament_id__in=tekorten).select_related(
         "aankoop__leverancier",
@@ -138,7 +143,7 @@ def inkoopvoorstel(kleuren):
         leveranciers.setdefault(regel.filament_id, regel.aankoop.leverancier)
     return [
         {"filament": filament, **kleuren[filament.pk], "leverancier": leveranciers.get(filament.pk),
-         "bijbestellen": max(0, kleuren[filament.pk]["tekort"] - kleuren[filament.pk]["vast_tekort"] - kleuren[filament.pk]["onderweg"])}
+         "bijbestellen": max(0, kleuren[filament.pk]["tekort"] - kleuren[filament.pk]["vast_tekort"] + kleuren[filament.pk]["onder_minimum"] - kleuren[filament.pk]["onderweg"])}
         for filament in Filament.objects.filter(pk__in=tekorten)
     ]
 

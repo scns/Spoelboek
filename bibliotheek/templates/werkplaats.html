@@ -14,7 +14,7 @@
 <section class="panel">
 <h2>Filament tekort</h2>
 {% include "werkplaats_opdrachten.html" with opdrachten=tekort leeg="Geen materiaaltekorten bij open opdrachten." %}
-{% if inkoop %}<ul>{% for regel in inkoop %}<li>{{ regel.filament }} · {{ regel.tekort }} g tekort{% if regel.bijbestellen %} · {{ regel.bijbestellen }} g bijbestellen{% endif %}</li>{% endfor %}</ul>{% endif %}
+{% if inkoop %}<ul>{% for regel in inkoop %}<li>{{ regel.filament }} · {{ regel.tekort }} g ordertekort{% if regel.onder_minimum %} · {{ regel.onder_minimum }} g onder minimum{% endif %}{% if regel.bijbestellen %} · {{ regel.bijbestellen }} g bijbestellen{% endif %}</li>{% endfor %}</ul>{% endif %}
 </section>
 <section class="panel">
 <h2>Verwachte leveringen</h2>
