@@ -1,5 +1,12 @@
 # Versielogboek van Spoelboek
 
+## v0.0.37
+
+- Bekijk per rol de afgeschreven grammen, datum en gekoppelde opdracht in het verbruikslog.
+- Verwijder een foutieve boeking of verplaats die naar een andere rol. Spoelboek corrigeert bekende restgewichten en waarschuwt voor extra tekorten bij andere opdrachten.
+- Open de handleiding via **Beheer → Handleiding**. Bij veelgebruikte formuliervelden en vinkjes staat korte uitleg.
+- De voorraadstatus **Op** heet nu **Leeg**.
+
 ## v0.0.35
 
 - Bekijk de live printerstatus met temperaturen, printvoortgang, looptijd en actieve CFS-sleuf.
