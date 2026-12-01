@@ -12,6 +12,7 @@
         <button class="secondary">Vaknummers opnieuw genereren</button>
     </form>
     <a href="{% url 'opslag_labels' locatie.pk %}">Vaklabels in bulk printen</a>
+    <a href="{% url 'voorraadcontrole' locatie.pk %}">Voorraad controleren</a>
     <a href="{% url 'opslag_verwijderen' locatie.pk %}">Locatie verwijderen</a>
 </div>
 {% if request.GET.vakken == "hersteld" %}<p role="status">De vaknummers zijn opnieuw gegenereerd.</p>

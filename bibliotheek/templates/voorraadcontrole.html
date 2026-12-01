@@ -1,0 +1,32 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<p><a href="{% url 'opslag_detail' locatie.pk %}">Terug naar {{ locatie }}</a></p>
+<h1>Voorraadcontrole · {{ locatie }}</h1>
+<p>Scan de aanwezige rol en het vak waarin die ligt. Laat de rollink leeg om een leeg vak af te vinken. De controle bewaart je waarnemingen in deze sessie.</p>
+<div class="actions">
+<button type="button" id="start-scanner" hidden>Camera starten</button>
+<button type="button" id="stop-scanner" class="secondary" hidden>Camera stoppen</button>
+</div>
+<video id="scannerbeeld" playsinline muted hidden style="width:100%;max-height:18rem"></video>
+<p id="scannerstatus" role="status"></p>
+<form method="post" class="panel stack">
+{% csrf_token %}{{ form.as_div }}
+<button>Waarneming vastleggen</button>
+</form>
+<p role="status">{{ gecontroleerd }} van {{ regels|length }} gecontroleerd · {{ afwijkingen }} afwijkend</p>
+<div class="panel table-wrap">
+<table>
+<thead><tr><th>Vak</th><th>Volgens Spoelboek</th><th>Waargenomen</th><th>Uitkomst</th></tr></thead>
+<tbody>{% for plek, gedaan, gezien, rol, afwijking in regels %}
+<tr><th scope="row"><a href="{% url 'opslag_plek' plek.pk %}">{{ plek.vaknummer }}</a></th>
+<td>{% if plek.rol_id %}Rol {{ plek.rol_id }} · {{ plek.rol.filament }}{% else %}Leeg{% endif %}</td>
+<td>{% if gedaan %}{% if gezien %}Rol {{ gezien }}{% if rol %} · {{ rol.filament }}{% endif %}{% else %}Leeg{% endif %}{% else %}—{% endif %}</td>
+<td>{% if afwijking %}Afwijkend{% elif gedaan %}Klopt{% else %}Nog controleren{% endif %}</td></tr>
+{% endfor %}</tbody>
+</table>
+</div>
+{% if gecontroleerd %}
+<form method="post">{% csrf_token %}<button class="secondary" name="actie" value="wissen">Nieuwe controle starten</button></form>
+{% endif %}
+<script src="{% url 'vormgeving' 'rolscanner.js' %}" defer></script>
+{% endblock %}
