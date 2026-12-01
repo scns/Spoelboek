@@ -14,10 +14,11 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 from . import catalogus as bron
+from . import csvexport
 from .forms import AankoopForm, FilamentForm, FinancieelfilterForm, LeverancierForm, ProefprintForm, Regels, RolForm, RollenBewerkenForm
 from .financien import overzicht, verkoopoverzicht
 from .logboek import momentopname, registreer
-from .models import Aankoop, Aankoopregel, Filament, Klant, Leverancier, Logboekregel, Opdracht, Printer, Proefprint, Rol, Voorraadfilter
+from .models import Aankoop, Aankoopregel, Filament, Klant, Leverancier, Logboekregel, Opdracht, Printer, Proefprint, Rol, Verbruik, Voorraadfilter
 from .opslagzoeken import zoek_vakken
 from .voorraadfilters import PLEKKEN
 from .prijsgrafiek import prijsgrafieken
@@ -267,6 +268,15 @@ def rollen(request):
     if not re.fullmatch(r"[0-9]{1,18}", opdracht):
         opdracht = ""
     filters = {"q": q, "status": status, "plek": plek, "opdracht": opdracht}
+    if request.method == "GET" and request.GET.get("export") == "rollen":
+        return csvexport.rollen(lijst)
+    if request.method == "GET" and request.GET.get("export") == "verbruik":
+        boekingen = Verbruik.objects.all()
+        if q or status or plek:
+            boekingen = boekingen.filter(rol__in=lijst)
+        if opdracht:
+            boekingen = boekingen.filter(opdracht_id=int(opdracht))
+        return csvexport.verbruik(boekingen)
     pagina = Paginator(lijst, 50).get_page(request.GET.get("pagina"))
     form = RollenBewerkenForm(request.POST if request.method == "POST" else None)
     if form.is_valid():
@@ -364,8 +374,11 @@ def aankopen(request):
         lijst = lijst.filter(regels__filament_id=int(kleur)).distinct()
     if periode.isdecimal() and 1 <= int(periode) <= 9999:
         lijst = lijst.filter(datum__year=int(periode))
+    if request.GET.get("export") == "csv":
+        return csvexport.aankopen(lijst, int(kleur) if kleur.isdecimal() else None)
     return render(request, "aankopen.html", {"aankopen": lijst, "leveranciers": Leverancier.objects.all(),
-                  "kleuren": Filament.objects.all(), "leverancier": leverancier, "kleur_id": kleur, "jaar": periode})
+                  "kleuren": Filament.objects.all(), "leverancier": leverancier, "kleur_id": kleur, "jaar": periode,
+                  "exportfilters": urlencode({"leverancier": leverancier, "kleur": kleur, "jaar": periode})})
 
 
 @login_required
