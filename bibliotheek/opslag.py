@@ -78,6 +78,44 @@ def detail(request, pk):
     return render(request, "opslag.html", {"locatie": locatie, "plekken": plekken})
 
 
+class VerplaatsForm(forms.Form):
+    bron = forms.IntegerField(min_value=1)
+    doel = forms.IntegerField(min_value=1)
+    rol = forms.IntegerField(min_value=1)
+
+
+@login_required
+@require_POST
+def verplaatsen(request, pk):
+    locatie = get_object_or_404(Opslaglocatie, pk=pk)
+    form = VerplaatsForm(request.POST)
+    status = "gewijzigd"
+    if form.is_valid():
+        gegevens = form.cleaned_data
+        try:
+            with transaction.atomic():
+                plekken = locatie.plekken.select_for_update().filter(pk__in=[gegevens["bron"], gegevens["doel"]])
+                gevonden = {plek.pk: plek for plek in plekken.order_by("pk")}
+                bron = gevonden.get(gegevens["bron"])
+                doel = gevonden.get(gegevens["doel"])
+                if bron and doel and bron.rol_id == gegevens["rol"] and doel.rol_id is None:
+                    rol = bron.rol
+                    voor = momentopname(rol)
+                    bron.rol = None
+                    bron.save(update_fields=["rol"])
+                    doel.rol = rol
+                    doel.save(update_fields=["rol"])
+                    registreer(request, Rol.objects.get(pk=rol.pk), "Bewerkt", voor)
+                    status = "verplaatst"
+        except IntegrityError:
+            status = "gewijzigd"
+        except OperationalError as fout:
+            if "locked" not in str(fout).lower():
+                raise
+            status = "gewijzigd"
+    return redirect(f"{reverse('opslag_detail', args=[pk])}?verplaatsing={status}")
+
+
 def herstel_vakken(locatie):
     buiten = locatie.plekken.filter(
         Q(rij__lt=1) | Q(plaats__lt=1) | Q(rij__gt=locatie.rijen) | Q(plaats__gt=locatie.plaatsen_per_rij)
