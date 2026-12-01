@@ -17,8 +17,9 @@ from . import catalogus as bron
 from .forms import AankoopForm, FilamentForm, FinancieelfilterForm, LeverancierForm, ProefprintForm, Regels, RolForm, RollenBewerkenForm
 from .financien import overzicht, verkoopoverzicht
 from .logboek import momentopname, registreer
-from .models import Aankoop, Aankoopregel, Filament, Klant, Leverancier, Logboekregel, Opdracht, Printer, Proefprint, Rol
+from .models import Aankoop, Aankoopregel, Filament, Klant, Leverancier, Logboekregel, Opdracht, Printer, Proefprint, Rol, Voorraadfilter
 from .opslagzoeken import zoek_vakken
+from .voorraadfilters import PLEKKEN
 from .prijsgrafiek import prijsgrafieken
 
 
@@ -234,6 +235,15 @@ def rollen(request):
         lijst = lijst.filter(aankoopregel__binnen=False)
     else:
         status = ""
+    plek = request.GET.get("plek", "")
+    if plek == "kast":
+        lijst = lijst.filter(opslagplek__isnull=False)
+    elif plek == "printer":
+        lijst = lijst.filter(printerpositie__isnull=False)
+    elif plek == "zonder":
+        lijst = lijst.filter(opslagplek__isnull=True, printerpositie__isnull=True)
+    else:
+        plek = ""
     if q:
         zoektermen = (Q(filament__kleur__icontains=q) | Q(filament__merk__icontains=q) |
                       Q(filament__materiaal__icontains=q) | Q(batch__icontains=q) |
@@ -246,7 +256,7 @@ def rollen(request):
     opdracht = request.GET.get("opdracht", "")
     if not re.fullmatch(r"[0-9]{1,18}", opdracht):
         opdracht = ""
-    filters = {"q": q, "status": status, "opdracht": opdracht}
+    filters = {"q": q, "status": status, "plek": plek, "opdracht": opdracht}
     pagina = Paginator(lijst, 50).get_page(request.GET.get("pagina"))
     form = RollenBewerkenForm(request.POST if request.method == "POST" else None)
     if form.is_valid():
@@ -272,6 +282,7 @@ def rollen(request):
     return render(request, "rollen.html", {
         **filters, "filters": urlencode(filters), "pagina": pagina, "form": form,
         "geselecteerd": request.POST.getlist("rollen"), "detailrol": detailrol,
+        "plekken": PLEKKEN, "opgeslagen_filters": Voorraadfilter.objects.filter(gebruiker=request.user),
         "bijgewerkt": bijgewerkt if re.fullmatch(r"[0-9]{1,2}", bijgewerkt) else "",
     })
 

@@ -10,8 +10,26 @@
 <option value="besteld" {% if status == 'besteld' %}selected{% endif %}>Besteld</option>
 <option value="op" {% if status == 'op' %}selected{% endif %}>Op</option>
 </select></label>
+<label>Opslag<select name="plek"><option value="">Alle plekken</option>
+{% for waarde, titel in plekken %}<option value="{{ waarde }}"{% if plek == waarde %} selected{% endif %}>{{ titel }}</option>{% endfor %}
+</select></label>
 <button>Filteren</button>
+<a href="{% url 'voorraadfilter_opslaan' %}?{{ filters }}">Huidig filter opslaan</a>
 </form>
+<div class="actions">
+<a href="{% url 'rollen' %}?plek=zonder{% if opdracht %}&amp;opdracht={{ opdracht }}{% endif %}">Zonder plek</a>
+<a href="{% url 'rollen' %}?status=besteld{% if opdracht %}&amp;opdracht={{ opdracht }}{% endif %}">Onderweg</a>
+<a href="{% url 'rollen' %}?plek=printer{% if opdracht %}&amp;opdracht={{ opdracht }}{% endif %}">Geladen op printer</a>
+</div>
+{% if opgeslagen_filters %}
+<details class="panel">
+<summary>Opgeslagen filters</summary>
+<ul>{% for opgeslagen in opgeslagen_filters %}
+<li class="actions"><a href="{% url 'voorraadfilter_openen' opgeslagen.pk %}{% if opdracht %}?opdracht={{ opdracht }}{% endif %}">{{ opgeslagen.naam }}</a>
+<form method="post" action="{% url 'voorraadfilter_verwijderen' opgeslagen.pk %}">{% csrf_token %}<button class="secondary" aria-label="Filter {{ opgeslagen.naam }} verwijderen">Verwijderen</button></form></li>
+{% endfor %}</ul>
+</details>
+{% endif %}
 {% if bijgewerkt %}<p role="status">{% if bijgewerkt == "0" %}Geen rollen gewijzigd.{% elif bijgewerkt == "1" %}1 rol bijgewerkt.{% else %}{{ bijgewerkt }} rollen bijgewerkt.{% endif %}</p>{% endif %}
 <div class="rollen-met-detail{% if detailrol %} heeft-detail{% endif %}">
 {% if detailrol %}

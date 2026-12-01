@@ -1,5 +1,6 @@
 from decimal import Decimal, ROUND_HALF_UP
 from django.db import models
+from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 
 
@@ -481,3 +482,13 @@ class VasteRolreservering(models.Model):
 
     def __str__(self):
         return f"{self.opdracht} · {self.filament}"
+
+
+class Voorraadfilter(models.Model):
+    gebruiker = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    naam = models.CharField(max_length=60)
+    parameters = models.JSONField(default=dict)
+
+    class Meta:
+        ordering = ["naam"]
+        constraints = [models.UniqueConstraint(fields=["gebruiker", "naam"], name="voorraadfilter_naam_per_gebruiker")]
