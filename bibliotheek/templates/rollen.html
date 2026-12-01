@@ -18,6 +18,7 @@
 </form>
 <div class="actions">
 <a href="{% url 'spoeltypes' %}">Spoeltypes beheren</a>
+<a href="{% url 'voorraadimport' %}">Rollen importeren</a>
 <a href="{% url 'rollen' %}?plek=zonder{% if opdracht %}&amp;opdracht={{ opdracht }}{% endif %}">Zonder plek</a>
 <a href="{% url 'rollen' %}?status=besteld{% if opdracht %}&amp;opdracht={{ opdracht }}{% endif %}">Onderweg</a>
 <a href="{% url 'rollen' %}?plek=printer{% if opdracht %}&amp;opdracht={{ opdracht }}{% endif %}">Geladen op printer</a>

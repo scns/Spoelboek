@@ -506,3 +506,13 @@ class Spoeltype(models.Model):
 
     def __str__(self):
         return f"{self.naam} · {self.leeggewicht_gram} g"
+
+
+class GeimporteerdeRol(models.Model):
+    bron = models.CharField(max_length=60)
+    extern_nummer = models.CharField(max_length=80)
+    bronlocatie = models.CharField(max_length=120, blank=True)
+    rol = models.OneToOneField(Rol, on_delete=models.CASCADE)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["bron", "extern_nummer"], name="uniek_geimporteerd_rolnummer")]
