@@ -6,5 +6,5 @@
 {% for opdracht in item.opdrachten_bij_kleur %}<li><a href="{% url 'opdracht_detail' opdracht.pk %}">{{ opdracht.naam }}</a></li>{% endfor %}
 {% endif %}
 </ul>
-{% if beperkt and item.opdrachten_bij_kleur|length > 3 %}<a href="{% url 'detail' item.pk %}#opdrachten">Alle opdrachten</a>{% endif %}
+{% if beperkt and item.opdrachten_bij_kleur|length > 3 %}<a href="{% url 'detail' item.pk %}?tab=orders#opdrachten">Alle opdrachten</a>{% endif %}
 {% endif %}
