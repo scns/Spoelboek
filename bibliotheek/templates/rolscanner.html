@@ -1,0 +1,19 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<section class="narrow">
+<h1>Rol en vak scannen</h1>
+<p>Scan eerst het rollabel en daarna het vaklabel. Als je browser geen QR-camera ondersteunt, plak dan de links van de labels.</p>
+<div class="actions">
+<button type="button" id="start-scanner" hidden>Camera starten</button>
+<button type="button" id="stop-scanner" class="secondary" hidden>Camera stoppen</button>
+</div>
+<video id="scannerbeeld" playsinline muted hidden style="width:100%;max-height:18rem"></video>
+<p id="scannerstatus" role="status"></p>
+<form method="post" class="panel stack">
+{% csrf_token %}
+{{ form.as_div }}
+<button>Plaatsing controleren</button>
+</form>
+</section>
+<script src="{% url 'vormgeving' 'rolscanner.js' %}" defer></script>
+{% endblock %}

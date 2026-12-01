@@ -1,6 +1,6 @@
 {% extends "basis.html" %}
 {% block inhoud %}
-<h1>Rollen</h1>
+<div class="row between"><h1>Rollen</h1><a class="button secondary" href="{% url 'rolscanner' %}">Rol en vak scannen</a></div>
 <form class="panel row filters" method="get">
 {% if opdracht %}<input type="hidden" name="opdracht" value="{{ opdracht }}">{% endif %}
 <label class="search">Zoeken<input name="q" type="search" value="{{ q }}" placeholder="Rolnummer, kleur, merk, materiaal, batch of vakcode"></label>
