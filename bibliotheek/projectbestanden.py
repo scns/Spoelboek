@@ -265,6 +265,30 @@ def project_berekening_wissen(request, pk, soort):
 
 @login_required
 @require_http_methods(["GET", "POST"])
+def project_verwijderen(request, pk):
+    projecten = Berekening3MF.objects.defer("origineel", "stl_origineel", "preview")
+    if request.method == "POST":
+        with transaction.atomic():
+            project = get_object_or_404(projecten.select_for_update(), pk=pk)
+            registreer(request, project, "Verwijderd", momentopname(project))
+            project.delete()
+        return redirect("projecten3mf")
+
+    project = get_object_or_404(projecten, pk=pk)
+    return render(request, "verwijderen.html", {
+        "soort": "3MF-project",
+        "naam": project.naam,
+        "uitleg": (
+            "Het originele 3MF-bestand, de voorbeeldafbeelding, de berekeningen en een eventueel "
+            "gekoppeld STL-bestand worden verwijderd. Gekoppelde opdrachten blijven bestaan "
+            "en worden losgekoppeld van dit project."
+        ),
+        "annuleren": reverse("project3mf", args=[pk]),
+    })
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
 @transaction.atomic
 def project_stl(request, pk):
     project = get_object_or_404(_projecten().select_for_update(), pk=pk)

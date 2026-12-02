@@ -3,7 +3,7 @@
 <p><a href="{% url 'projecten3mf' %}">3MF-projecten</a></p>
 <div class="row between"><h1>{{ project.naam }}</h1><a class="button secondary" href="{% url 'project3mf_download' project.pk %}">Origineel downloaden</a></div>
 {% include "project_categorieen.html" %}
-<p><a href="{% url 'project3mf_categorie' project.pk %}">Categorieën wijzigen</a> · <a href="{% url 'project3mf_naam' project.pk %}">Naam wijzigen</a></p>
+<p><a href="{% url 'project3mf_categorie' project.pk %}">Categorieën wijzigen</a> · <a href="{% url 'project3mf_naam' project.pk %}">Naam wijzigen</a> · <a href="{% url 'project3mf_verwijderen' project.pk %}">Project verwijderen</a></p>
 <div class="split">
 <section class="panel">
 <h2>Voorbeeld</h2>
