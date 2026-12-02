@@ -11,6 +11,7 @@ from . import voorraadcontrole
 
 from . import creality, printerposities, rolreserveringen
 from . import materiaalposities
+from . import verkoopdocumenten
 from . import werkbon
 from . import printvoorcontrole
 from . import voorraadfilters
@@ -71,6 +72,9 @@ urlpatterns = [
     path("rol/<int:pk>/qr/", views.rol_qr, name="rol_qr"),
     path("voorraadplanning/", voorraadplanning.overzicht, name="voorraadplanning"),
     path("orderboek/<int:pk>/werkbon/", werkbon.afdrukken, name="opdracht_werkbon"),
+    path("orderboek/<int:pk>/offerte/", verkoopdocumenten.document, name="opdracht_offerte"),
+    path("orderboek/<int:pk>/factuur/", verkoopdocumenten.document, {"factuur": True}, name="opdracht_factuur"),
+    path("orderboek/<int:pk>/factuur/betaalstatus/", verkoopdocumenten.betaalstatus, name="factuur_betaalstatus"),
     path("orderboek/<int:pk>/printer-controle/", printvoorcontrole.overzicht, name="opdracht_printer_controle"),
     path("orderboek/<int:pk>/picklijst/", voorraadplanning.picklijst, name="opdracht_picklijst"),
     path("opslag/plek/<int:pk>/label/", bulklabels.afdrukken, {"soort": "vak"}, name="opslag_plek_label"),

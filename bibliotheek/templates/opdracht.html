@@ -3,6 +3,12 @@
 <p><a href="{% url 'orderboek' %}">Orderboek</a></p>
 <div class="row between"><h1>{{ opdracht.weergavenaam }}</h1><div class="actions"><a class="button" href="{% url 'opdracht_bewerken' opdracht.pk %}">Opdracht bewerken</a><a href="{% url 'opdracht_verwijderen' opdracht.pk %}">Opdracht verwijderen</a></div></div>
 <p><a href="{% url 'opdracht_werkbon' opdracht.pk %}">Werkbon openen</a></p>
+<div class="actions"><a href="{% url 'opdracht_offerte' opdracht.pk %}">Offerte als PDF</a>
+{% if opdracht.factuur %}
+<a href="{% url 'opdracht_factuur' opdracht.pk %}">Factuur {{ opdracht.factuur.nummer }} downloaden</a>
+<span>{% if opdracht.factuur.betaald_op %}Betaald op {{ opdracht.factuur.betaald_op|date:"d-m-Y" }}{% else %}Openstaand{% endif %}</span>
+<form method="post" action="{% url 'factuur_betaalstatus' opdracht.pk %}">{% csrf_token %}<button class="secondary" name="betaald" value="{% if opdracht.factuur.betaald_op %}0{% else %}1{% endif %}">{% if opdracht.factuur.betaald_op %}Markeer als openstaand{% else %}Markeer als betaald{% endif %}</button></form>
+{% elif opdracht.klant_id and opdracht.status != "offerte" and opdracht.status != "geannuleerd" %}<a href="{% url 'opdracht_factuur' opdracht.pk %}">Factuur uitreiken</a>{% endif %}</div>
 {% if opdracht.project_3mf_id and opdracht.printer_id %}<p><a href="{% url 'opdracht_printer_controle' opdracht.pk %}">Printer en geladen rollen controleren</a></p>{% endif %}
 {% include "opdracht_status.html" %}
 <p>{{ opdracht.datum }}{% if opdracht.klant %} · {{ opdracht.klant }}{% endif %}{% if opdracht.printer %} · {{ opdracht.printer }}{% endif %}{% if opdracht.leverdatum %} · Leveren op {{ opdracht.leverdatum }}{% endif %}</p>

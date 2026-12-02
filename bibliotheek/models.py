@@ -607,3 +607,17 @@ class CFSPrintmeting(models.Model):
 
     class Meta:
         ordering = ["-opgeslagen", "-pk"]
+
+
+class Factuur(models.Model):
+    opdracht = models.OneToOneField(Opdracht, on_delete=models.PROTECT, related_name="factuur")
+    uitgereikt_op = models.DateField()
+    gegevens = models.JSONField()
+    betaald_op = models.DateField(null=True, blank=True)
+
+    @property
+    def nummer(self):
+        return f"FAC-{self.uitgereikt_op:%Y}-{self.pk:05d}"
+
+    def __str__(self):
+        return self.nummer
