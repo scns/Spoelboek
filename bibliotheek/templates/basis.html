@@ -16,7 +16,7 @@
 {% include "beeldmerk.html" %}
 <button type="button" id="menu-knop" class="menu-knop secondary" aria-expanded="false" aria-controls="hoofdnavigatie" hidden>Menu</button>
 </div>
-{% include "navigatie.html" %}
+{% if request.werkplaats_gebruiker %}{% include "navigatie_werkplaats.html" %}{% else %}{% include "navigatie.html" %}{% endif %}
 </header>
 <script>
 {

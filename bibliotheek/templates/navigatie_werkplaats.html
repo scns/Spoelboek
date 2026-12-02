@@ -1,0 +1,11 @@
+<nav id="hoofdnavigatie" class="hoofdnavigatie" aria-label="Hoofdnavigatie">
+<div class="menu-groep">
+<p class="menu-label">Voorraad</p>
+<a href="{% url 'collectie' %}">Mijn kleuren</a>
+<a href="{% url 'rollen' %}">Rollen</a>
+<a href="{% url 'rolscanner' %}">Rol en vak scannen</a>
+<a href="{% url 'opslag' %}">Kasten en rekken</a>
+<a href="{% url 'handleiding' %}">Handleiding</a>
+</div>
+<form class="afmelden" method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Uitloggen</button></form>
+</nav>

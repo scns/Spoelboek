@@ -127,6 +127,8 @@ def collectie(request):
 def detail(request, pk):
     kleur = get_object_or_404(_met_restgewicht(Filament.objects.all()), pk=pk)
     tabs = {"rollen": "Rollen", "proefprints": "Proefprints", "aankopen": "Aankopen", "orders": "Orders"}
+    if request.werkplaats_gebruiker:
+        tabs = {"rollen": "Rollen", "proefprints": "Proefprints"}
     tab = request.GET.get("tab", "rollen")
     if tab not in tabs:
         tab = "rollen"

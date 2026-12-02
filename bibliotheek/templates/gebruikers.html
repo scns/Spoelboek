@@ -1,0 +1,18 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<h1>Gebruikers en rechten</h1>
+<p>Werkplaatsgebruikers kunnen rollen en opslag beheren en verbruik boeken. Volledige app-toegang geeft ook toegang tot orders, prijzen, klantgegevens en instellingen.</p>
+<div class="panel table-wrap">
+<table><thead><tr><th>Gebruiker</th><th>Toegang</th></tr></thead><tbody>
+{% for account, beperkt in accounts %}
+<tr><th scope="row">{{ account.username }}</th><td>
+<form method="post" class="actions" action="{% url 'gebruikers_rol' account.pk %}">{% csrf_token %}
+<select name="rol" aria-label="Toegang voor {{ account.username }}"><option value="werkplaats"{% if beperkt %} selected{% endif %}>Werkplaats</option><option value="volledig"{% if not beperkt %} selected{% endif %}>Volledige app-toegang</option></select>
+<button class="secondary">Opslaan</button></form></td></tr>
+{% empty %}<tr><td colspan="2">Geen extra gebruikers.</td></tr>{% endfor %}
+</tbody></table>
+</div>
+<section class="panel narrow"><h2>Werkplaatsgebruiker toevoegen</h2>
+<form method="post" class="stack">{% csrf_token %}{{ form.as_div }}<button>Account toevoegen</button></form>
+</section>
+{% endblock %}
