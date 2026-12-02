@@ -115,7 +115,8 @@ def collectie(request):
     kleuren = list(kleuren.order_by("kleur", "merk", "pk"))
     if sortering == "tint":
         kleuren.sort(key=_tintvolgorde)
-    _opdrachten_bij_kleuren(kleuren, alleen_open=True)
+    if not request.werkplaats_gebruiker:
+        _opdrachten_bij_kleuren(kleuren, alleen_open=True)
     return render(request, "collectie.html", {
         "kleuren": kleuren, "q": q, "status": status, "materiaal": materiaal, "sortering": sortering,
         "weergave": weergave, "weergavelinks": urlencode({"q": q, "status": status, "materiaal": materiaal, "sortering": sortering}),
