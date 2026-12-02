@@ -109,7 +109,7 @@ ZIP-bestand downloaden en de inhoud van een back-up vooraf controleren.
 De ZIP bevat de SQLite-database met foto’s en originele projectbestanden.
 De omgevingsconfiguratie en geheime sleutels bewaar je afzonderlijk.
 
-Stop vóór herstel Spoelboek en de eventuele CFS-monitor. Gebruik op de server
+Herstel alleen een back-up die je vertrouwt. Stop vóór herstel Spoelboek en de eventuele CFS-monitor. Gebruik op de server
 dezelfde virtuele omgeving en gegevensmap als voor Spoelboek:
 
 ```bash

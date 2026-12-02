@@ -1,3 +1,5 @@
+import os
+import sqlite3
 from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -28,7 +30,7 @@ class Command(BaseCommand):
                 bestaand = databasepad()
                 if bestaand.exists():
                     veiligheid = bestaand.with_name(f"voor-herstel-{now():%Y%m%d-%H%M%S-%f}.zip")
-                    with veiligheid.open("xb") as uitvoer:
+                    with open(veiligheid, "xb", opener=lambda pad, vlaggen: os.open(pad, vlaggen, 0o600)) as uitvoer:
                         maak_backup(uitvoer)
                     self.stdout.write(f"Veiligheidsback-up: {veiligheid}")
                 with closing(sqlite_open(database, "rw")) as bron:
@@ -38,5 +40,5 @@ class Command(BaseCommand):
                     with closing(sqlite_open(bestaand, "rwc")) as doel:
                         bron.backup(doel)
                 self.stdout.write(self.style.SUCCESS("Hersteld. Voer migrate uit voordat je Spoelboek start."))
-        except (ValueError, OSError) as fout:
+        except (ValueError, OSError, sqlite3.Error) as fout:
             raise CommandError(str(fout)) from fout
