@@ -1,0 +1,9 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<p><a href="{% url 'opdracht_detail' opdracht.pk %}">Terug naar {{ opdracht }}</a></p>
+<h1>{% if factuur %}Factuur uitreiken{% else %}Offerte downloaden{% endif %}</h1>
+<p>{{ opdracht.weergavenaam }} · De verkoopprijs uit de opdracht is het bedrag exclusief btw.</p>
+{% if factuur %}<p>Controleer afzender, klantadres en btw. Bij uitreiken wordt een factuurnummer toegekend en worden de documentgegevens vastgelegd.</p>{% endif %}
+<form method="post" class="panel stack narrow">{% csrf_token %}{{ form.as_div }}
+<button>{% if factuur %}Factuur uitreiken{% else %}Offerte als PDF downloaden{% endif %}</button></form>
+{% endblock %}
