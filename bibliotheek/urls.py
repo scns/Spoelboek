@@ -12,12 +12,15 @@ from . import voorraadcontrole
 from . import creality, printerposities, rolreserveringen
 from . import materiaalposities
 from . import werkbon
+from . import backups
 from . import printvoorcontrole
 from . import voorraadfilters
 from . import catalogusvergelijking, voorraadimport
 from . import spoeltypes, werkplaats
 
 urlpatterns = [
+    path("backups/", backups.overzicht, name="backups"),
+    path("backups/download/", backups.downloaden, name="backup_download"),
     path("rol/<int:pk>/label/indeling/", bulklabels.afdrukken, {"soort": "rol"}, name="rol_label_indeling"),
     path("opslag/plek/<int:pk>/label/indeling/", bulklabels.afdrukken, {"soort": "vak"}, name="vak_label_indeling"),
     path("aankopen/<int:pk>/labels/", bulklabels.afdrukken, {"soort": "rollen"}, name="aankoop_labels"),
