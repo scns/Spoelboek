@@ -5,6 +5,7 @@ BASE = Path(__file__).resolve().parent.parent
 DATA = Path(os.environ.get("FILAMENT_DATA", BASE / "data"))
 DATA.mkdir(parents=True, exist_ok=True)
 SECRET_KEY = os.environ["FILAMENT_SECRET_KEY"]
+VOORRAAD_API_TOKEN = os.environ.get("SPOELBOEK_API_TOKEN", "")
 HTTPS = os.environ.get("FILAMENT_HTTPS") == "1"
 ALLOWED_HOSTS = os.environ.get("FILAMENT_HOSTS", "localhost,127.0.0.1").split(",")
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = HTTPS

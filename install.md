@@ -389,3 +389,13 @@ met `sudo journalctl -u spoelboek -n 50 --no-pager`.
 | `FILAMENT_SECRET_KEY` ontbreekt | Start via het Windows-script of laad je sleutel in het huidige venster. |
 | `DisallowedHost` | Voeg de hostnaam of het IP-adres toe aan `FILAMENT_HOSTS` en herstart. |
 | QR-code opent niets op de telefoon | Open Spoelboek op de pc via zijn LAN-adres en druk het label opnieuw af. |
+
+## Home Assistant koppelen
+
+De voorraad-API is standaard uitgeschakeld. Genereer een apart API-token
+en stel `SPOELBOEK_API_TOKEN` in voor de Spoelboek-dienst. Voor de systemd-installatie
+hoort dit in `/etc/spoelboek.env`. Herstart de dienst nadat je het token hebt
+ingesteld of gewijzigd.
+
+Volg de [Home Assistant-handleiding](integrations/home-assistant/README.md)
+om het meegeleverde REST-pakket en de bijbehorende geheimen te configureren.
