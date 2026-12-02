@@ -2,7 +2,6 @@
 {% block inhoud %}
 <section class="narrow">
 <h1>Algemene instellingen</h1>
-{% if user.is_superuser %}<p><a href="{% url 'gebruikers' %}">Gebruikers en rechten</a></p>{% endif %}
 <p>Deze waarden worden vooraf ingevuld bij nieuwe opdrachten. Je kunt ze per opdracht aanpassen.</p>
 {% if opgeslagen %}<p class="pill" role="status">Instellingen opgeslagen</p>{% endif %}
 <form method="post" class="panel stack">
@@ -19,4 +18,5 @@
 <button>Instellingen opslaan</button>
 </form>
 </section>
+{% if user.is_superuser %}<p><a href="{% url 'gebruikers' %}">Gebruikers en rechten</a></p>{% endif %}
 {% endblock %}
