@@ -1,14 +1,32 @@
+import asyncio
+import json
 from functools import wraps
 from secrets import compare_digest
 
+from asgiref.sync import sync_to_async
 from django.conf import settings
+from django.core.handlers.asgi import ASGIRequest
 from django.core.paginator import Paginator
+from django.db import close_old_connections
 from django.db.models import Count, Q, Sum
-from django.http import JsonResponse
+from django.http import JsonResponse, StreamingHttpResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
 from .models import Opslaglocatie, Rol
+
+
+def _tokenfout(request):
+    token = settings.VOORRAAD_API_TOKEN
+    if not token:
+        return JsonResponse({"fout": "Voorraad-API is uitgeschakeld."}, status=404)
+    schema, _, waarde = request.headers.get("Authorization", "").partition(" ")
+    if schema.lower() != "bearer" or not compare_digest(waarde.encode(), token.encode()):
+        return JsonResponse(
+            {"fout": "Geldig API-token vereist."}, status=401,
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return None
 
 
 def voorraad_token(view):
@@ -16,21 +34,12 @@ def voorraad_token(view):
     @never_cache
     @require_safe
     def beveiligd(request):
-        token = settings.VOORRAAD_API_TOKEN
-        if not token:
-            return JsonResponse({"fout": "Voorraad-API is uitgeschakeld."}, status=404)
-        schema, _, waarde = request.headers.get("Authorization", "").partition(" ")
-        if schema.lower() != "bearer" or not compare_digest(waarde.encode(), token.encode()):
-            return JsonResponse(
-                {"fout": "Geldig API-token vereist."}, status=401,
-                headers={"WWW-Authenticate": "Bearer"},
-            )
-        return view(request)
+        fout = _tokenfout(request)
+        return fout if fout is not None else view(request)
     return beveiligd
 
 
-@voorraad_token
-def voorraad(request):
+def _voorraadgegevens():
     rollen = Rol.objects.filter(gearchiveerd=False)
     beschikbaar = rollen.op_voorraad()
     cijfers = beschikbaar.aggregate(
@@ -50,7 +59,54 @@ def voorraad(request):
         cijfers["vrije_opslagplekken"] += vrij
         locaties.append({"id": locatie.pk, "naam": locatie.naam, "totaal": locatie.plekken_totaal,
                          "bezet": locatie.bezet, "vrij": vrij})
-    return JsonResponse({**cijfers, "opslaglocaties": locaties})
+    return {**cijfers, "opslaglocaties": locaties}
+
+
+@voorraad_token
+def voorraad(request):
+    return JsonResponse(_voorraadgegevens())
+
+
+def _momentopname():
+    close_old_connections()
+    try:
+        # Vergelijk ook individuele rollen: een ruil van twee rollen kan de totalen gelijk houden.
+        rollen = list(Rol.objects.filter(gearchiveerd=False).order_by("pk").values_list(
+            "pk", "restgewicht_gram", "op", "aankoopregel__binnen", "opslagplek__pk", "printerpositie__pk",
+            "opslagplek__locatie__naam", "opslagplek__locatie__locatiecode", "opslagplek__rij", "opslagplek__plaats",
+            "printerpositie__naam", "printerpositie__printer__naam",
+            "filament__kleur", "filament__materiaal", "filament__merk", "filament__hexkleur",
+        ))
+        return _voorraadgegevens(), rollen
+    finally:
+        close_old_connections()
+
+
+async def _gebeurtenissen():
+    vorig = None
+    for _ in range(12):
+        gegevens, rollen = await sync_to_async(_momentopname)()
+        momentopname = gegevens, rollen
+        if momentopname == vorig:
+            yield ": heartbeat\n\n"
+        else:
+            yield f"event: voorraad\ndata: {json.dumps(gegevens)}\n\n"
+            vorig = momentopname
+        await asyncio.sleep(5)
+
+
+@never_cache
+@require_safe
+async def voorraad_live(request):
+    fout = _tokenfout(request)
+    if fout is not None:
+        return fout
+    if not isinstance(request, ASGIRequest):
+        return JsonResponse({"fout": "Live voorraad vereist een ASGI-server."}, status=503)
+    return StreamingHttpResponse(
+        _gebeurtenissen(), content_type="text/event-stream",
+        headers={"X-Accel-Buffering": "no"},
+    )
 
 
 @voorraad_token

@@ -302,3 +302,8 @@ De sensor Vrije opslagplekken bevat ook de bezetting per kast, rek of losse
 opslaglocatie in het attribuut `opslaglocaties`. Zie de
 [Home Assistant-handleiding](../integrations/home-assistant/README.md) voor de
 installatie en API.
+
+Voor eigen dashboards en automatiseringen met een SSE-cliënt is er ook een
+live voorraadstream. Die controleert elke vijf seconden of de voorraad,
+rolgegevens of opslagtoewijzingen zijn gewijzigd. Zie de
+[instructies voor live updates](../integrations/home-assistant/README.md#live-updates-voor-externe-apps).

@@ -399,3 +399,10 @@ ingesteld of gewijzigd.
 
 Volg de [Home Assistant-handleiding](integrations/home-assistant/README.md)
 om het meegeleverde REST-pakket en de bijbehorende geheimen te configureren.
+
+### Live voorraadstream voor externe apps
+
+De optionele SSE-route `/api/v1/voorraad/live/` gebruikt hetzelfde Bearer-token.
+Draai Spoelboek voor die route onder ASGI. Het Home Assistant-pakket blijft
+ook werken met de bestaande Gunicorn/WSGI-configuratie. Zie de
+[ASGI- en cliëntinstructies](integrations/home-assistant/README.md#live-updates-voor-externe-apps).
