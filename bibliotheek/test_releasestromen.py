@@ -1,0 +1,54 @@
+from datetime import date
+from uuid import uuid4
+
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.urls import reverse
+
+from .models import Aankoop, Filament, Leverancier, Opdracht, Rol, Verbruik
+
+
+class Releasestromen(TestCase):
+    def setUp(self):
+        self.client.force_login(get_user_model().objects.create_user("test"))
+        self.kleur = Filament.objects.create(merk="Testmerk", kleur="Rood", materiaal="PLA")
+
+    def test_aankoop_maakt_ontvangen_rollen(self):
+        leverancier = Leverancier.objects.create(naam="Leverancier")
+        antwoord = self.client.post(reverse("aankoop_nieuw"), {
+            "leverancier": leverancier.pk, "datum": "2026-01-01", "valuta": "EUR",
+            "regels-TOTAL_FORMS": 1, "regels-INITIAL_FORMS": 0, "regels-MIN_NUM_FORMS": 1,
+            "regels-0-filament": self.kleur.pk, "regels-0-aantal": 2, "regels-0-gewicht_gram": 1000,
+            "regels-0-prijs_per_rol": "20.00", "regels-0-binnen": "True",
+        })
+        self.assertEqual(antwoord.status_code, 302)
+        regel = Aankoop.objects.get().regels.get()
+        self.assertEqual(Rol.objects.op_voorraad().filter(aankoopregel=regel).count(), 2)
+
+    def test_verbruik_boeken_verplaatsen_en_verwijderen(self):
+        bron = Rol.objects.create(filament=self.kleur, restgewicht_gram=100)
+        doel = Rol.objects.create(filament=self.kleur, restgewicht_gram=200)
+        boeken = reverse("verbruik_boeken", args=[bron.pk])
+        self.assertEqual(self.client.post(boeken, {"gram": 20, "boekingscode": uuid4()}).status_code, 302)
+        verbruik = Verbruik.objects.get()
+        verplaatsen = reverse("verbruik_verplaatsen", args=[bron.pk, verbruik.pk])
+        self.assertEqual(self.client.post(verplaatsen, {"doel": doel.pk}).status_code, 302)
+        bron.refresh_from_db()
+        doel.refresh_from_db()
+        self.assertEqual((bron.restgewicht_gram, doel.restgewicht_gram), (100, 180))
+        verwijderen = reverse("verbruik_verwijderen", args=[doel.pk, verbruik.pk])
+        self.assertEqual(self.client.post(verwijderen).status_code, 302)
+        doel.refresh_from_db()
+        self.assertEqual(doel.restgewicht_gram, 200)
+        self.assertFalse(Verbruik.objects.exists())
+
+    def test_geleverde_order_blijft_alleen_in_kleurhistorie(self):
+        order = Opdracht.objects.create(
+            naam="Testorder", datum=date.today(), filament=self.kleur, ordernummer="ORD-TEST",
+            status=Opdracht.Status.BEZIG,
+        )
+        self.assertContains(self.client.get(reverse("collectie")), "ORD-TEST")
+        status = reverse("opdracht_status", args=[order.pk])
+        self.assertEqual(self.client.post(status, {"status": Opdracht.Status.GELEVERD}).status_code, 302)
+        self.assertNotContains(self.client.get(reverse("collectie")), "ORD-TEST")
+        self.assertContains(self.client.get(reverse("detail", args=[self.kleur.pk]), {"tab": "orders"}), "ORD-TEST")
