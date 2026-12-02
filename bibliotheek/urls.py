@@ -19,8 +19,6 @@ from . import catalogusvergelijking, voorraadimport
 from . import spoeltypes, werkplaats
 
 urlpatterns = [
-    path("backups/", backups.overzicht, name="backups"),
-    path("backups/download/", backups.downloaden, name="backup_download"),
     path("rol/<int:pk>/label/indeling/", bulklabels.afdrukken, {"soort": "rol"}, name="rol_label_indeling"),
     path("opslag/plek/<int:pk>/label/indeling/", bulklabels.afdrukken, {"soort": "vak"}, name="vak_label_indeling"),
     path("aankopen/<int:pk>/labels/", bulklabels.afdrukken, {"soort": "rollen"}, name="aankoop_labels"),
@@ -101,6 +99,8 @@ urlpatterns = [
     path("rol/<int:pk>/label/", bulklabels.afdrukken, {"soort": "rol"}, name="rol_label"),
     path("foto/<int:pk>/", views.foto, name="foto"),
     path("import/", views.catalogus, name="catalogus"),
+    path("backups/", backups.overzicht, name="backups"),
+    path("backups/download/", backups.downloaden, name="backup_download"),
     path("logboek/", views.logboek, name="logboek"),
     path("financien/opdrachten/", views.financien_opdrachten, name="financien_opdrachten"),
     path("handleiding/", algemeen.handleiding, name="handleiding"),
