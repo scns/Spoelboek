@@ -13,15 +13,27 @@
 {% csrf_token %}{{ form.as_div }}
 <button>Waarneming vastleggen</button>
 </form>
+{% if fout %}<p role="alert">{{ fout }}</p>{% endif %}
 <p role="status">{{ gecontroleerd }} van {{ regels|length }} gecontroleerd · {{ afwijkingen }} afwijkend</p>
 <div class="panel table-wrap">
 <table>
-<thead><tr><th>Vak</th><th>Volgens Spoelboek</th><th>Waargenomen</th><th>Uitkomst</th></tr></thead>
-<tbody>{% for plek, gedaan, gezien, rol, afwijking in regels %}
+<thead><tr><th>Vak</th><th>Volgens Spoelboek</th><th>Waargenomen</th><th>Uitkomst en correctie</th></tr></thead>
+<tbody>{% for plek, gedaan, gezien, rol, afwijking, gewicht, gewichtsverschil, token in regels %}
 <tr><th scope="row"><a href="{% url 'opslag_plek' plek.pk %}">{{ plek.vaknummer }}</a></th>
 <td>{% if plek.rol_id %}Rol {{ plek.rol_id }} · {{ plek.rol.filament }}{% else %}Leeg{% endif %}</td>
 <td>{% if gedaan %}{% if gezien %}Rol {{ gezien }}{% if rol %} · {{ rol.filament }}{% endif %}{% else %}Leeg{% endif %}{% else %}—{% endif %}</td>
-<td>{% if afwijking %}Afwijkend{% elif gedaan %}Klopt{% else %}Nog controleren{% endif %}</td></tr>
+<td>
+{% if afwijking %}{% if plek.rol_id %}Rol {{ plek.rol_id }} ontbreekt in dit vak.{% endif %}{% if gezien %} Rol {{ gezien }} ligt op een afwijkende plek.{% endif %}
+{% elif gedaan and not gewichtsverschil %}Klopt{% elif not gedaan %}Nog controleren{% endif %}
+{% if gewichtsverschil %}<p>Gewicht {{ rol.restgewicht_gram|default_if_none:"onbekend" }} → {{ gewicht }} g</p>{% endif %}
+{% if token %}
+<details><summary>Correctie bekijken</summary>
+{% if afwijking and plek.rol_id %}<p>Rol {{ plek.rol_id }} wordt losgekoppeld van dit vak.</p>{% endif %}
+{% if afwijking and rol %}<p>Rol {{ rol.pk }} wordt aan {{ plek.vaknummer }} gekoppeld{% if rol.opslagplek %} en verlaat {{ rol.opslagplek.vaknummer }}{% endif %}.</p>{% endif %}
+<form method="post">{% csrf_token %}<input type="hidden" name="correctie" value="{{ token }}"><button name="actie" value="corrigeren">Correctie bevestigen</button></form>
+</details>
+{% endif %}
+</td></tr>
 {% endfor %}</tbody>
 </table>
 </div>
