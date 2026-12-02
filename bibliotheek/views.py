@@ -115,7 +115,8 @@ def collectie(request):
     kleuren = list(kleuren.order_by("kleur", "merk", "pk"))
     if sortering == "tint":
         kleuren.sort(key=_tintvolgorde)
-    _opdrachten_bij_kleuren(kleuren, alleen_open=True)
+    if not request.werkplaats_gebruiker:
+        _opdrachten_bij_kleuren(kleuren, alleen_open=True)
     return render(request, "collectie.html", {
         "kleuren": kleuren, "q": q, "status": status, "materiaal": materiaal, "sortering": sortering,
         "weergave": weergave, "weergavelinks": urlencode({"q": q, "status": status, "materiaal": materiaal, "sortering": sortering}),
@@ -127,6 +128,8 @@ def collectie(request):
 def detail(request, pk):
     kleur = get_object_or_404(_met_restgewicht(Filament.objects.all()), pk=pk)
     tabs = {"rollen": "Rollen", "proefprints": "Proefprints", "aankopen": "Aankopen", "orders": "Orders"}
+    if request.werkplaats_gebruiker:
+        tabs = {"rollen": "Rollen", "proefprints": "Proefprints"}
     tab = request.GET.get("tab", "rollen")
     if tab not in tabs:
         tab = "rollen"

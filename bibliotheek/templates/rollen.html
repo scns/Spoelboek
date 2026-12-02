@@ -17,7 +17,7 @@
 <button>Filteren</button>
 <a href="{% url 'voorraadfilter_opslaan' %}?{{ filters }}">Huidig filter opslaan</a>
 <a href="?{{ filters }}&amp;export=rollen">Rollen als CSV</a>
-<a href="?{{ filters }}&amp;export=verbruik">Verbruik als CSV</a>
+{% if not request.werkplaats_gebruiker %}<a href="?{{ filters }}&amp;export=verbruik">Verbruik als CSV</a>{% endif %}
 </form>
 <details class="panel">
 <summary>Weergave aanpassen</summary>

@@ -2,6 +2,7 @@ from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
 
 from . import verbruikscorrectie
+from . import toegang
 from . import deelontvangst
 from . import voorraad_api
 from . import cfs_boeken
@@ -113,6 +114,8 @@ urlpatterns = [
     path("logboek/", views.logboek, name="logboek"),
     path("financien/opdrachten/", views.financien_opdrachten, name="financien_opdrachten"),
     path("handleiding/", algemeen.handleiding, name="handleiding"),
+    path("gebruikers/", toegang.gebruikers, name="gebruikers"),
+    path("gebruikers/<int:pk>/rol/", toegang.rol_wijzigen, name="gebruikers_rol"),
     path("instellingen/", algemeen.instellingen, name="algemene_instellingen"),
     path("financien/", views.financien, name="financien"),
     path("aankopen/", views.aankopen, name="aankopen"),

@@ -19,4 +19,5 @@
 <button>Instellingen opslaan</button>
 </form>
 </section>
+{% if user.is_superuser %}<p><a href="{% url 'gebruikers' %}">Gebruikers en rechten</a></p>{% endif %}
 {% endblock %}
