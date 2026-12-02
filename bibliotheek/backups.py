@@ -44,6 +44,8 @@ def lees_backup(bestand, doel):
                     uitvoer.write(blok)
         with closing(sqlite_open(doel)) as db:
             db.execute("PRAGMA trusted_schema = OFF")
+            # Validate SQLite pages without evaluating CHECK expressions from the archive.
+            db.execute("PRAGMA ignore_check_constraints = ON")
             if db.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
                 raise ValueError("De databasecontrole is mislukt.")
             if not db.execute("SELECT 1 FROM django_migrations WHERE app='bibliotheek' AND name='0001_initial'").fetchone():
