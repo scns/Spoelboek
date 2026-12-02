@@ -13,6 +13,7 @@ from . import voorraadcontrole
 from . import creality, printerposities, rolreserveringen
 from . import materiaalposities
 from . import werkbon
+from . import backups
 from . import printvoorcontrole
 from . import voorraadfilters
 from . import catalogusvergelijking, voorraadimport
@@ -103,6 +104,8 @@ urlpatterns = [
     path("rol/<int:pk>/label/", bulklabels.afdrukken, {"soort": "rol"}, name="rol_label"),
     path("foto/<int:pk>/", views.foto, name="foto"),
     path("import/", views.catalogus, name="catalogus"),
+    path("backups/", backups.overzicht, name="backups"),
+    path("backups/download/", backups.downloaden, name="backup_download"),
     path("logboek/", views.logboek, name="logboek"),
     path("financien/opdrachten/", views.financien_opdrachten, name="financien_opdrachten"),
     path("handleiding/", algemeen.handleiding, name="handleiding"),

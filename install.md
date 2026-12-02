@@ -102,6 +102,26 @@ je de database en bijbehorende sleutel terug terwijl de app uit staat. Open je
 een oude database met een nieuwere versie, voer dan eerst de migraties uit.
 Een gewijzigde sleutel maakt bestaande sessies ongeldig.
 
+### Back-up downloaden en terugzetten
+
+Een beheerder kan onder **Algemene instellingen → Back-up en herstel** een
+ZIP-bestand downloaden en de inhoud van een back-up vooraf controleren.
+De ZIP bevat de SQLite-database met foto’s en originele projectbestanden.
+De omgevingsconfiguratie en geheime sleutels bewaar je afzonderlijk.
+
+Herstel alleen een back-up die je vertrouwt. Stop vóór herstel Spoelboek en de eventuele CFS-monitor. Gebruik op de server
+dezelfde virtuele omgeving en gegevensmap als voor Spoelboek:
+
+```bash
+python manage.py herstel_backup bestand.zip
+python manage.py herstel_backup bestand.zip --herstellen
+python manage.py migrate
+```
+
+De tweede opdracht vervangt de database, bewaart eerst een veiligheidsback-up
+van de aanwezige database en trekt de herstelde sessies in. Start de diensten
+na de migratie opnieuw.
+
 ## Optionele configuratie
 
 | Instelling | Gebruik |

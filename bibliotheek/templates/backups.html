@@ -1,0 +1,15 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<h1>Back-up en herstel</h1>
+<section class="panel narrow">
+<h2>Back-up downloaden</h2>
+<p>De back-up bevat de database, inclusief klantgegevens, foto’s en originele projectbestanden.</p>
+<form method="post" action="{% url 'backup_download' %}">{% csrf_token %}<button>Back-up downloaden</button></form>
+</section>
+<section class="panel narrow">
+<h2>Back-up controleren</h2>
+<form method="post" enctype="multipart/form-data" class="stack">{% csrf_token %}{{ form.as_div }}<button>Controleer inhoud</button></form>
+{% if inhoud %}<dl>{% for naam, aantal in inhoud.items %}<dt>{{ naam }}</dt><dd>{{ aantal }}</dd>{% endfor %}</dl>{% endif %}
+<p>Stop Spoelboek en de eventuele CFS-monitor vóór herstel. Gebruik daarna <code>python manage.py herstel_backup bestand.zip --herstellen</code> en <code>python manage.py migrate</code>. Herstel vervangt de database.</p>
+</section>
+{% endblock %}
