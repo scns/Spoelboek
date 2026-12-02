@@ -380,6 +380,14 @@ migratiecommando uit stap 2 opnieuw uit en start met
 `sudo systemctl start spoelboek`. Bekijk bij een fout de laatste meldingen
 met `sudo journalctl -u spoelboek -n 50 --no-pager`.
 
+### Moonraker en OctoPrint koppelen
+
+Voeg de printer eerst toe in Spoelboek. Stel daarna `SPOELBOEK_PRINTERIMPORT`
+in als JSON-object met het Spoelboek-printer-ID, het type, het adres en zo nodig
+de API-sleutel. Herstart de Spoelboek-dienst en controleer bij de printer of
+**Printverbruik ophalen** verschijnt. Zie de
+[configuratievoorbeelden en voorwaarden](integrations/printersoftware/README.md).
+
 ## Veelvoorkomende meldingen
 
 | Melding | Wat je doet |

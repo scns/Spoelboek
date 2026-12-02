@@ -7,7 +7,7 @@ from . import voorraad_api
 from . import cfs_boeken
 from . import algemeen, bulklabels, opdrachten, opslag, projectbestanden, rolgeschiedenis, stamgegevens, views, voorraadplanning, vormgeving
 
-from . import rolscanner
+from . import printerimport, rolscanner
 from . import voorraadcontrole
 
 from . import creality, printerposities, rolreserveringen
@@ -42,6 +42,7 @@ urlpatterns = [
     path("klanten/nieuw/", stamgegevens.bewerken, {"soort": "klant"}, name="klant_nieuw"),
     path("klanten/<int:pk>/bewerken/", stamgegevens.bewerken, {"soort": "klant"}, name="klant_bewerken"),
     path("klanten/<int:pk>/verzendlabel/", stamgegevens.verzendlabel, name="klant_verzendlabel"),
+    path("printers/<int:pk>/printimport/", printerimport.overzicht, name="printer_import"),
     path("printers/", stamgegevens.overzicht, {"soort": "printer"}, name="printers"),
     path("printers/<int:pk>/cfs/", creality.overzicht, name="creality_cfs"),
     path("cfs/metingen/<int:pk>/boeken/", cfs_boeken.bevestigen, name="cfs_boeking"),

@@ -1,0 +1,38 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<p><a href="{% url 'printers' %}">Printers</a></p>
+<h1>{{ bron }} · {{ printer }}</h1>
+{% if bron == "OctoPrint" %}<p>OctoPrint toont hier de schatting uit het geselecteerde G-code-bestand. Vul waar mogelijk het werkelijke verbruik in voordat je boekt.</p>{% endif %}
+{% if bronfout %}<p role="alert">De printergegevens zijn niet bereikbaar of hebben een onbekend formaat. Controleer het adres en de API-sleutel.</p>{% endif %}
+{% if verlopen %}<p role="alert">Dit voorstel is verlopen. Selecteer de print opnieuw.</p>{% endif %}
+{% if form %}
+<section class="panel">
+<h2>{{ voorstel.naam }}</h2>
+<p>{{ voorstel.mm|floatformat:1 }} mm filament</p>
+<form method="post" class="stack">
+{% csrf_token %}{{ form.voorstel }}{{ form.voorstel.errors }}{{ form.non_field_errors }}
+{% for veld in form.visible_fields %}{{ veld.as_field_group }}{% endfor %}
+{% if bevestiging %}
+<div role="alert">
+<p>Door deze boeking neemt het filamenttekort bij deze opdrachten toe.</p>
+<ul>{% for order, gram in geraakt %}<li><a href="{% url 'opdracht_detail' order.pk %}">{{ order }}</a> · {{ gram }} g</li>{% endfor %}</ul>
+</div>
+<input type="hidden" name="tekort_akkoord" value="{{ bevestiging }}">
+{% endif %}
+<button name="boeken" value="1">{% if bevestiging %}Toch boeken{% else %}Verbruik boeken{% endif %}</button>
+</form>
+</section>
+{% elif voorstellen %}
+<ul>{% for item in voorstellen %}
+<li><form class="actions" method="post">{% csrf_token %}
+<span>{{ item.naam }} · {{ item.mm|floatformat:1 }} mm</span>
+{% if item.geboekt %}<span>Al geboekt</span>{% else %}
+<button class="secondary" name="voorstel" value="{{ item.token }}">Voorstel openen</button>
+{% endif %}
+</form></li>
+{% endfor %}</ul>
+{% elif not bronfout and not verlopen %}
+<p>Geen print met filamentgegevens gevonden.</p>
+{% endif %}
+<p><a href="{% url 'printer_import' printer.pk %}">Printgegevens opnieuw ophalen</a></p>
+{% endblock %}

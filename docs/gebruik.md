@@ -133,6 +133,22 @@ zijn, legt Spoelboek de materiaalkosten van de boeking vast. Die kosten
 gebruiken de betaalde prijs per rol op dat moment, vóór bestelkorting en
 verzending.
 
+### Printverbruik ophalen uit Moonraker of OctoPrint
+
+1. Open **Printers → Printverbruik ophalen** bij een
+   [gekoppelde printer](../integrations/printersoftware/README.md).
+2. Open een voorstel en kies de gebruikte rol. Koppel eventueel een opdracht.
+3. Vul het werkelijke gewicht in of laat Spoelboek de lengte omrekenen met
+   de diameter van het filament en de opgegeven dichtheid.
+4. Controleer het voorstel en boek het verbruik. Bij een mislukte print
+   blijft het materiaalverbruik meetellen en krijgt de boeking een markering.
+
+Moonraker gebruikt de gemeten filamentlengte uit de printhistorie. OctoPrint
+geeft de geplande lengte uit de geselecteerde G-code. Controleer bij
+OctoPrint ook of de print al is geboekt. Gebruik deze import voor verbruik
+dat je aan één rol kunt toewijzen. Gebruik voor meerdere CFS-kleuren de
+Creality CFS-meting.
+
 ### Nacalculatie
 
 Vul bij **Opdracht bewerken** de werkelijke printuren en eventueel de werkelijke
