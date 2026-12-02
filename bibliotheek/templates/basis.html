@@ -24,8 +24,16 @@
     const menu = document.getElementById('hoofdnavigatie');
     knop.hidden = false;
     menu.classList.add('inklapbaar');
-    knop.addEventListener('click', () => {
-        knop.setAttribute('aria-expanded', String(menu.classList.toggle('geopend')));
+    function toonMenu(open) {
+        menu.classList.toggle('geopend', open);
+        knop.setAttribute('aria-expanded', String(open));
+    }
+    knop.addEventListener('click', () => toonMenu(knop.getAttribute('aria-expanded') === 'false'));
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && knop.getAttribute('aria-expanded') === 'true' && knop.offsetWidth) {
+            toonMenu(false);
+            knop.focus();
+        }
     });
 }
 </script>

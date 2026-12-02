@@ -1,17 +1,17 @@
 {% extends "basis.html" %}
 {% block inhoud %}
-<h1>Werkplaats</h1>
+<div class="row between pagina-kop"><h1>Werkplaats</h1>
 <div class="actions">
 <a class="button" href="{% url 'orderboek' %}">Orderboek</a>
 <a class="button secondary" href="{% url 'rolscanner' %}">Rol en vak scannen</a>
 <a class="button secondary" href="{% url 'voorraadplanning' %}">Voorraadplanning</a>
-</div>
-<div class="split">
+</div></div>
+<div class="split werkplaats-panelen">
 <section class="panel">
 <h2>Klaar om te printen</h2>
 {% include "werkplaats_opdrachten.html" with opdrachten=klaar leeg="Geen opdrachten klaar om te printen." %}
 </section>
-<section class="panel">
+<section class="panel{% if tekort or inkoop %} voorraad-waarschuwing{% endif %}">
 <h2>Filament tekort</h2>
 {% include "werkplaats_opdrachten.html" with opdrachten=tekort leeg="Geen materiaaltekorten bij open opdrachten." %}
 {% if inkoop %}<ul>{% for regel in inkoop %}<li>{{ regel.filament }} · {{ regel.tekort }} g ordertekort{% if regel.onder_minimum %} · {{ regel.onder_minimum }} g onder minimum{% endif %}{% if regel.bijbestellen %} · {{ regel.bijbestellen }} g bijbestellen{% endif %}</li>{% endfor %}</ul>{% endif %}

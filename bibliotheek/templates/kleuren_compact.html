@@ -10,7 +10,7 @@
 </th>
 <td>{{ item.merk }}{% if item.productlijn %}<br><small>{{ item.productlijn }}</small>{% endif %}</td>
 <td>{{ item.materiaal }}</td>
-<td>{% if item.voorraad %}{{ item.voorraad }} op voorraad{% elif item.totaal_rollen %}Op{% elif not item.besteld %}Geen rollen{% endif %}{% if item.besteld %}{% if item.totaal_rollen %}<br>{% endif %}{{ item.besteld }} in bestelling{% endif %}<br><small>{% include "restvoorraad.html" %}</small></td>
+<td>{% if item.voorraad %}{{ item.voorraad }} op voorraad{% elif item.totaal_rollen %}Leeg{% elif not item.besteld %}Geen rollen{% endif %}{% if item.besteld %}{% if item.totaal_rollen %}<br>{% endif %}{{ item.besteld }} in bestelling{% endif %}<br><small>{% include "restvoorraad.html" %}</small></td>
 <td>{% if proef %}{{ proef.code }}{% else %}—{% endif %}</td>
 <td>{% include "opdrachten_bij_kleur.html" with item=item beperkt=True only %}</td>
 </tr>

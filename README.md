@@ -26,9 +26,17 @@ staan in je eigen installatie.
 | Bestanden | STL-ramingen en opgeslagen Creality Print-3MF-projecten met preview, kleurplanning en meerdere categorieën |
 | Financiën | Uitgaven- en verkoopoverzichten per valuta met filters, grafieken voor inkoop en inzicht in ontbrekende prijzen |
 
+## Wegwijs in Spoelboek
+
+Start in **Werkplaats** voor orders die klaar zijn om te printen, tekorten
+en verwachte leveringen. Onder **Voorraad** vind je kleuren, rollen en
+opslag. Onder **Printen** staan printers en 3MF-projecten bij elkaar.
+Gebruik **Verkoop → Orderboek** voor offertes en orders. Op een klein scherm
+open je deze onderdelen met **Menu** bovenaan.
+
 ## Printer toevoegen
 
-1. Ga naar **Beheer → Printers → Printer toevoegen**. Vul de naam, het type,
+1. Ga naar **Printen → Printers → Printer toevoegen**. Vul de naam, het type,
    de valuta en de kostprijs per uur in. Daarna kun je de printer aan opdrachten koppelen.
 2. Gebruik je een Creality-printer met de ondersteunde lokale WebSocket en
    Moonraker, zoals een K2? Vul dan het lokale **Creality-IP-adres** in.
