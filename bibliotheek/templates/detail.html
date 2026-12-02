@@ -21,7 +21,7 @@
 <h3>{{ proef.code }}</h3><p>{{ proef.bewaarplek }}{% if proef.datum %} · {{ proef.datum }}{% endif %}</p>
 {% if proef.printer %}<p>{{ proef.printer }}</p>{% endif %}
 {% if proef.instellingen %}<h3>Zelf getest</h3>{{ proef.instellingen|linebreaks }}{% endif %}
-{{ proef.notities|linebreaks }}<a href="{% url 'proefprint_verwijderen' proef.pk %}">Proefprint verwijderen</a></article>{% empty %}<p class="muted">Deze kleur heeft nog geen proefprint.</p>{% endfor %}
+{{ proef.notities|linebreaks }}<a href="{% url 'proefprint_bewerken' kleur.pk proef.pk %}">Proefprint bewerken</a> · <a href="{% url 'proefprint_verwijderen' proef.pk %}">Proefprint verwijderen</a></article>{% empty %}<p class="muted">Deze kleur heeft nog geen proefprint.</p>{% endfor %}
 </section>
 {% elif tab == "rollen" %}
 <section>

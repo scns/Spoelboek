@@ -2,6 +2,6 @@
 <div class="row between"><h1>Leveranciers</h1><a class="button" href="{% url 'leverancier_nieuw' %}">Leverancier toevoegen</a></div>
 {% for item in leveranciers %}<article class="panel"><h2>{{ item.naam }}</h2>
 {% if item.webshop %}<p><a href="{{ item.webshop }}">Webshop</a></p>{% endif %}{{ item.notities|linebreaks }}
-<div class="actions"><a href="{% url 'aankopen' %}?leverancier={{ item.pk }}">Aankoophistorie ({{ item.aantal }})</a><a href="{% url 'aankoop_nieuw' %}?leverancier={{ item.pk }}">Aankoop toevoegen</a><a href="{% url 'leverancier_verwijderen' item.pk %}">Leverancier verwijderen</a></div></article>
+<div class="actions"><a href="{% url 'aankopen' %}?leverancier={{ item.pk }}">Aankoophistorie ({{ item.aantal }})</a><a href="{% url 'aankoop_nieuw' %}?leverancier={{ item.pk }}">Aankoop toevoegen</a><a href="{% url 'leverancier_bewerken' item.pk %}">Leverancier bewerken</a><a href="{% url 'leverancier_verwijderen' item.pk %}">Leverancier verwijderen</a></div></article>
 {% empty %}<p>Voeg je eerste leverancier toe om aankopen vast te leggen.</p>{% endfor %}
 {% endblock %}

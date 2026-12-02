@@ -4,7 +4,7 @@
 <p>Bewaar het gewicht van een lege spoel om dit over te nemen bij het wegen van een rol.</p>
 <section class="panel">
 <ul>{% for spoeltype in spoeltypes %}
-<li>{{ spoeltype }} · <a href="{% url 'spoeltype_bewerken' spoeltype.pk %}">Bewerken</a></li>
+<li>{{ spoeltype }} · <a href="{% url 'spoeltype_bewerken' spoeltype.pk %}">Bewerken</a> · <a href="{% url 'spoeltype_verwijderen' spoeltype.pk %}">Verwijderen</a></li>
 {% empty %}<li>Er zijn nog geen spoeltypes.</li>{% endfor %}</ul>
 </section>
 <section class="narrow">

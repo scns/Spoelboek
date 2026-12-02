@@ -3,6 +3,7 @@ from urllib.parse import urlencode
 
 from django import forms
 from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST
@@ -52,3 +53,29 @@ def openen(request, pk):
 def verwijderen(request, pk):
     get_object_or_404(Voorraadfilter, gebruiker=request.user, pk=pk).delete()
     return redirect("rollen")
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def bewerken(request, pk):
+    filter_keuze = get_object_or_404(Voorraadfilter, gebruiker=request.user, pk=pk)
+    form = VoorraadfilterForm(request.POST if request.method == "POST" else None, initial={
+        **filter_keuze.parameters, "naam": filter_keuze.naam,
+    })
+    form.fields["q"].widget = forms.TextInput()
+    form.fields["status"].widget = forms.Select(choices=[("", "Alle statussen"), *zip(
+        STATUSSEN, ("Op voorraad", "Besteld", "Leeg", "Gearchiveerd"),
+    )])
+    form.fields["plek"].widget = forms.Select(choices=[("", "Alle plekken"), *PLEKKEN])
+    if form.is_valid():
+        gegevens = form.cleaned_data
+        try:
+            with transaction.atomic():
+                filter_keuze.naam = gegevens["naam"]
+                filter_keuze.parameters = {sleutel: gegevens[sleutel] for sleutel in ("q", "status", "plek") if gegevens[sleutel]}
+                filter_keuze.save(update_fields=["naam", "parameters"])
+        except IntegrityError:
+            form.add_error("naam", "Je hebt al een filter met deze naam.")
+        else:
+            return redirect("rollen")
+    return render(request, "formulier.html", {"title": "Voorraadfilter bewerken", "form": form})

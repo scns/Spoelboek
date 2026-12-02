@@ -19,7 +19,7 @@ from .forms import AankoopForm, FilamentForm, FinancieelfilterForm, LeverancierF
 from .financien import overzicht, verkoopoverzicht
 from .logboek import momentopname, registreer
 from .verbruikscorrectie import recente_boekingen
-from .models import Aankoop, Aankoopregel, Filament, Klant, Leverancier, Logboekregel, Opdracht, Printer, Proefprint, Rol, Verbruik, Voorraadfilter
+from .models import Aankoop, Aankoopregel, Filament, Klant, Leverancier, Logboekregel, Opdracht, Printer, Proefprint, Rol, Verbruik, Voorraadfilter, CFSPrintmeting, Printerpositie, Spoeltype
 from .opslagzoeken import zoek_vakken
 from .voorraadfilters import PLEKKEN
 from .prijsgrafiek import prijsgrafieken
@@ -181,9 +181,15 @@ def filament_form(request, pk=None):
 
 
 @login_required
-def proefprint(request, pk):
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def proefprint(request, pk, proef_pk=None):
     kleur = get_object_or_404(Filament, pk=pk)
-    form = ProefprintForm(request.POST or None, request.FILES or None)
+    instantie = get_object_or_404(
+        kleur.proefprints.defer("foto").select_for_update(), pk=proef_pk,
+    ) if proef_pk else None
+    voor = momentopname(instantie) if instantie and request.method == "POST" else None
+    form = ProefprintForm(request.POST or None, request.FILES or None, instance=instantie)
     if form.is_valid():
         proef = form.save(commit=False)
         proef.filament = kleur
@@ -201,9 +207,9 @@ def proefprint(request, pk):
         if not form.errors:
             with transaction.atomic():
                 proef.save()
-                registreer(request, proef, "Toegevoegd")
+                registreer(request, proef, "Bewerkt" if proef_pk else "Toegevoegd", voor)
             return redirect(f"{reverse('detail', args=[kleur.pk])}?tab=proefprints")
-    return render(request, "formulier.html", {"form": form, "title": "Proefprint toevoegen", "kleur": kleur})
+    return render(request, "formulier.html", {"form": form, "title": "Proefprint bewerken" if proef_pk else "Proefprint toevoegen", "kleur": kleur})
 
 
 @login_required
@@ -572,13 +578,17 @@ def leveranciers(request):
 
 
 @login_required
-def leverancier_nieuw(request):
-    form = LeverancierForm(request.POST or None)
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def leverancier_nieuw(request, pk=None):
+    leverancier = get_object_or_404(Leverancier.objects.select_for_update(), pk=pk) if pk else None
+    voor = momentopname(leverancier) if leverancier and request.method == "POST" else None
+    form = LeverancierForm(request.POST if request.method == "POST" else None, instance=leverancier)
     if form.is_valid():
-        with transaction.atomic():
-            registreer(request, form.save(), "Toegevoegd")
+        registreer(request, form.save(), "Bewerkt" if pk else "Toegevoegd", voor)
         return redirect("leveranciers")
-    return render(request, "formulier.html", {"form": form, "title": "Leverancier toevoegen"})
+    return render(request, "formulier.html", {"form": form, "title": "Leverancier bewerken" if pk else "Leverancier toevoegen"})
+
 
 VERWIJDERBARE_RECORDS = {
     "kleur": (Filament, "collectie", "Verwijder eerst de gekoppelde rollen, proefprints, aankopen en extra filamentregels op opdrachten."),
@@ -586,19 +596,29 @@ VERWIJDERBARE_RECORDS = {
     "proefprint": (Proefprint, "detail", ""),
     "aankoop": (Aankoop, "aankopen", ""),
     "opdracht": (Opdracht, "orderboek", ""),
+    "klant": (Klant, "klanten", "Deze klant is gekoppeld aan opdrachten en kan daarom niet worden verwijderd."),
+    "printer": (Printer, "printers", ""),
+    "printerpositie": (Printerpositie, "printer_posities", ""),
+    "spoeltype": (Spoeltype, "spoeltypes", ""),
     "leverancier": (Leverancier, "leveranciers", "Verwijder eerst de gekoppelde aankopen."),
 }
 
 
 @login_required
 @require_http_methods(["GET", "POST"])
+@transaction.atomic
 def record_verwijderen(request, soort, pk):
     model, overzicht, blokkade = VERWIJDERBARE_RECORDS[soort]
-    records = model.objects.all()
+    records = model.objects.select_for_update() if request.method == "POST" else model.objects.all()
     if model is Proefprint:
         records = records.defer("foto")
     record = get_object_or_404(records, pk=pk)
-    terug = reverse(overzicht, args=[record.filament_id] if overzicht == "detail" else [])
+    terug_args = {
+        Rol: lambda: [record.filament_id],
+        Proefprint: lambda: [record.filament_id],
+        Printerpositie: lambda: [record.printer_id],
+    }
+    terug = reverse(overzicht, args=terug_args[model]() if model in terug_args else [])
     if model is Proefprint:
         terug += "?tab=proefprints"
     uitleg = ""
@@ -610,6 +630,34 @@ def record_verwijderen(request, soort, pk):
         naam = str(record)
         geblokkeerd = record.aankoop_set.exists()
         annuleren = terug
+    elif model is Klant:
+        naam = str(record)
+        geblokkeerd = record.opdrachten.exists()
+        annuleren = terug
+    elif model is Printer:
+        naam = str(record)
+        annuleren = terug
+        if record.opdrachten.exists():
+            blokkade = "Deze printer is gekoppeld aan opdrachten."
+        elif record.posities.filter(rol__isnull=False).exists():
+            blokkade = "Maak eerst de printerposities vrij."
+        elif CFSPrintmeting.objects.filter(printer=record).exists():
+            blokkade = "Deze printer heeft opgeslagen CFS-printmetingen."
+        geblokkeerd = bool(blokkade)
+        uitleg = "De printer en de bijbehorende lege printerposities worden verwijderd."
+    elif model is Printerpositie:
+        naam = str(record)
+        annuleren = terug
+        if record.rol_id:
+            blokkade = "Haal eerst de rol uit deze positie."
+        elif record.cfs_box is not None and record.printer.aantal_cfs is not None:
+            blokkade = "Deze CFS-positie wordt beheerd via het aantal CFS-boxen bij de printer."
+        geblokkeerd = bool(blokkade)
+    elif model is Spoeltype:
+        naam = str(record)
+        annuleren = terug
+        geblokkeerd = False
+        uitleg = "De leeggewichten die al op rollen zijn opgeslagen, blijven beschikbaar."
     else:
         geblokkeerd = False
         annuleren = terug

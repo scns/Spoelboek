@@ -11,7 +11,7 @@
 <tr><th scope="row">{{ positie.naam }}{% if positie.cfs_box != None %}<br><small>{{ positie.cfs_code }}</small>{% endif %}</th>
 <td>{% if positie.rol_id %}<a href="{% url 'rol_bewerken' positie.rol_id %}">Rol {{ positie.rol_id }} · {{ positie.rol.filament }}</a>{% else %}Leeg{% endif %}</td>
 <td>{% if positie.rol.restgewicht_gram != None %}{{ positie.rol.restgewicht_gram }} g{% else %}—{% endif %}</td>
-<td><a href="{% url 'printer_positie_bewerken' printer.pk positie.pk %}">Bewerken</a>{% if positie.rol_id %} · <a href="{% url 'verbruik_boeken' positie.rol_id %}">Verbruik boeken</a>{% endif %}</td></tr>
+<td><a href="{% url 'printer_positie_bewerken' printer.pk positie.pk %}">Bewerken</a> · <a href="{% url 'printer_positie_verwijderen' positie.pk %}">Verwijderen</a>{% if positie.rol_id %} · <a href="{% url 'verbruik_boeken' positie.rol_id %}">Verbruik boeken</a>{% endif %}</td></tr>
 {% empty %}<tr><td colspan="4">Er zijn nog geen posities voor deze printer.</td></tr>{% endfor %}
 </tbody>
 </table>

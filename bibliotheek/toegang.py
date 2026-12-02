@@ -18,7 +18,7 @@ WERKPLAATS_ROUTES = {
     "verbruik_boeken", "verbruik_verplaatsen", "verbruik_verwijderen",
     "opslag", "opslag_detail", "opslag_plek", "opslag_verplaatsen", "opslag_plek_scan",
     "opslag_plek_label", "opslag_plek_qr", "vak_label_indeling", "opslag_labels", "voorraadcontrole",
-    "voorraadfilter_opslaan", "voorraadfilter_openen", "voorraadfilter_verwijderen",
+    "voorraadfilter_opslaan", "voorraadfilter_openen", "voorraadfilter_verwijderen", "voorraadfilter_bewerken",
 }
 
 
@@ -97,4 +97,25 @@ def rol_wijzigen(request, pk):
                 {"veld": "Rol", "voor": WERKPLAATS if beperkt else "Volledige app-toegang",
                  "na": WERKPLAATS if werkplaats else "Volledige app-toegang"},
             ])
+    return redirect("gebruikers")
+
+
+@permission_required("auth.change_user", raise_exception=True)
+@require_POST
+@transaction.atomic
+def actief_wijzigen(request, pk):
+    if not request.user.is_superuser:
+        raise PermissionDenied
+    account = get_object_or_404(get_user_model().objects.select_for_update(), pk=pk, is_superuser=False, is_staff=False)
+    waarde = request.POST.get("actief")
+    if waarde not in {"0", "1"}:
+        raise PermissionDenied
+    actief = waarde == "1"
+    if account.is_active != actief:
+        account.is_active = actief
+        account.save(update_fields=["is_active"])
+        Logboekregel.objects.create(
+            gebruiker=request.user.get_username(), actie="Bewerkt", record=f"Gebruiker {account.get_username()}",
+            wijzigingen=[{"veld": "Actief", "voor": "Nee" if actief else "Ja", "na": "Ja" if actief else "Nee"}],
+        )
     return redirect("gebruikers")

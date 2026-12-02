@@ -46,6 +46,7 @@
 <summary>Opgeslagen filters</summary>
 <ul>{% for opgeslagen in opgeslagen_filters %}
 <li class="actions"><a href="{% url 'voorraadfilter_openen' opgeslagen.pk %}{% if opdracht %}?opdracht={{ opdracht }}{% endif %}">{{ opgeslagen.naam }}</a>
+<a href="{% url 'voorraadfilter_bewerken' opgeslagen.pk %}">Bewerken</a>
 <form method="post" action="{% url 'voorraadfilter_verwijderen' opgeslagen.pk %}">{% csrf_token %}<button class="secondary" aria-label="Filter {{ opgeslagen.naam }} verwijderen">Verwijderen</button></form></li>
 {% endfor %}</ul>
 </details>
