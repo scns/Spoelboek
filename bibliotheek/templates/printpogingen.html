@@ -9,7 +9,7 @@
 <tr><td>{{ poging.datum|date:"d-m-Y" }}</td><td>{{ poging.printer }}</td><td>{{ poging.printuren }}</td>
 <td>{{ poging.get_uitkomst_display }}{% if poging.notities %}<p>{{ poging.notities }}</p>{% endif %}</td>
 <td>{% for boeking in poging.boekingen.all %}<div>Rol {{ boeking.rolnummer }} · {{ boeking.gram }} g</div>{% empty %}Geen boekingen gekoppeld{% endfor %}</td>
-<td>{% include "bedrag.html" with bedrag=poging.kosten valuta=poging.valuta %}</td>
+<td>{% with kosten=poging.kosten %}{% if kosten != None %}{% include "bedrag.html" with bedrag=kosten valuta=poging.valuta %}{% else %}{% include "bedrag.html" with bedrag=poging.machinekosten valuta=poging.valuta %} machinekosten · materiaal onbekend{% endif %}{% endwith %}</td>
 <td><a href="{% url 'printpoging_bewerken' opdracht.pk poging.pk %}">Bewerken</a></td></tr>
 {% empty %}<tr><td colspan="7">Geen printpogingen vastgelegd.</td></tr>{% endfor %}</tbody>
 </table>

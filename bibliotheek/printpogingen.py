@@ -65,11 +65,16 @@ def beheren(request, pk, poging_pk=None):
         poging.valuta = poging.valuta or opdracht.valuta
         poging.save()
         geselecteerd = form.cleaned_data["boekingen"]
-        poging.boekingen.exclude(pk__in=geselecteerd).update(printpoging=None)
+        for boeking in poging.boekingen.exclude(pk__in=geselecteerd):
+            boeking_voor = momentopname(boeking)
+            boeking.printpoging = None
+            boeking.save(update_fields=["printpoging"])
+            registreer(request, boeking, "Bewerkt", boeking_voor)
         for boeking in geselecteerd:
             boeking_voor = momentopname(boeking)
             boeking.printpoging = poging
-            boeking.save(update_fields=["printpoging"])
+            boeking.mislukte_print = poging.uitkomst == Printpoging.Uitkomst.MISLUKT
+            boeking.save(update_fields=["printpoging", "mislukte_print"])
             registreer(request, boeking, "Bewerkt", boeking_voor)
         registreer(request, poging, "Bewerkt" if poging_pk else "Toegevoegd", voor)
         if form.cleaned_data["opnieuw_plannen"]:

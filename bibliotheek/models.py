@@ -404,6 +404,10 @@ class Printpoging(models.Model):
         return f"Printpoging {self.pk}"
 
     @property
+    def machinekosten(self):
+        return (self.printuren * self.uurtarief).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+    @property
     def kosten(self):
         boekingen = list(self.boekingen.all())
         if not boekingen or any(boeking.kosten is None or boeking.valuta != self.valuta for boeking in boekingen):
