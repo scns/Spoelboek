@@ -1,5 +1,13 @@
 # Versielogboek van Spoelboek
 
+## v0.0.40
+
+- Handel verzending en afhalen af vanuit de Werkplaats. Print verzendlabels, bewaar track-and-trace en volg orders tot levering.
+- Leg printpogingen, gebruikte rollen, kosten en uitkomsten vast. Plan een mislukte opdracht opnieuw.
+- Verreken verzendkosten en korting in de filamentprijs per kilo.
+- Registreer droogbeurten met datum, temperatuur en duur.
+- Plan automatische back-ups met bewaartermijn en bekijk wanneer de laatste back-up geslaagd is.
+
 ## v0.0.39
 
 - Zoek, archiveer en verwijder 3MF-projecten. Verwijder eventueel alleen de STL, beheer categorieën en bekijk gekoppelde orders vóór verwijdering.
