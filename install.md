@@ -434,3 +434,45 @@ De optionele SSE-route `/api/v1/voorraad/live/` gebruikt hetzelfde Bearer-token.
 Draai Spoelboek voor die route onder ASGI. Het Home Assistant-pakket blijft
 ook werken met de bestaande Gunicorn/WSGI-configuratie. Zie de
 [ASGI- en cliëntinstructies](integrations/home-assistant/README.md#live-updates-voor-externe-apps).
+
+### Dagelijkse back-ups op Linux
+
+Voer `python manage.py maak_geplande_backup --bewaar-dagen 14` uit vanuit de
+installatiemap met de omgeving en gebruiker van Spoelboek. Standaard staan de
+back-ups in de map `backups` onder `FILAMENT_DATA`. Stel eventueel
+`SPOELBOEK_BACKUP_MAP` in op een afzonderlijke schijf of back-uplocatie.
+Gebruik dezelfde waarde voor de app en de geplande taak.
+
+Maak voor de gebruikelijke systemd-installatie
+`/etc/systemd/system/spoelboek-backup.service` aan:
+
+```ini
+[Unit]
+Description=Maak een Spoelboek-back-up
+
+[Service]
+Type=oneshot
+User=spoelboek
+WorkingDirectory=/opt/spoelboek
+EnvironmentFile=/etc/spoelboek.env
+ExecStart=/opt/spoelboek/.venv/bin/python manage.py maak_geplande_backup --bewaar-dagen 14
+```
+
+Maak daarnaast `/etc/systemd/system/spoelboek-backup.timer` aan:
+
+```ini
+[Unit]
+Description=Dagelijkse Spoelboek-back-up
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
+Activeer de timer met `sudo systemctl daemon-reload` en
+`sudo systemctl enable --now spoelboek-backup.timer`. Test de eerste back-up
+met `sudo systemctl start spoelboek-backup.service`. De pagina
+**Back-up en herstel** toont de laatste geslaagde back-up.

@@ -7,6 +7,12 @@
 <form method="post" action="{% url 'backup_download' %}">{% csrf_token %}<button>Back-up downloaden</button></form>
 </section>
 <section class="panel narrow">
+<h2>Geplande back-ups</h2>
+{% if backup_statusfout %}<p>De back-upmap kon niet worden gelezen.</p>
+{% elif laatste_geplande_backup %}<p>Laatste geslaagde back-up op {{ laatste_geplande_backup|date:"d-m-Y H:i" }}.</p>
+{% else %}<p>Er is nog geen geplande back-up beschikbaar.</p>{% endif %}
+</section>
+<section class="panel narrow">
 <h2>Back-up controleren</h2>
 <form method="post" enctype="multipart/form-data" class="stack">{% csrf_token %}{{ form.as_div }}<button>Controleer inhoud</button></form>
 {% if inhoud %}<dl>{% for naam, aantal in inhoud.items %}<dt>{{ naam }}</dt><dd>{{ aantal }}</dd>{% endfor %}</dl>{% endif %}
