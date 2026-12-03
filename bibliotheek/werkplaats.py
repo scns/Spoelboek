@@ -10,10 +10,10 @@ from .voorraadplanning import ACTIEVE_STATUSSEN, inkoopvoorstel, voorraadplannin
 def dashboard(request):
     kleuren, reserveringen, _ = voorraadplanning()
     groep = {"klaar": [], "tekort": [], "controleren": []}
-    opdrachten = Opdracht.objects.filter(status__in=ACTIEVE_STATUSSEN).select_related(
+    opdrachten = Opdracht.objects.select_related(
         "printer", "klant",
     ).order_by(F("leverdatum").asc(nulls_last=True), "datum", "pk")
-    for opdracht in opdrachten:
+    for opdracht in opdrachten.filter(status__in=ACTIEVE_STATUSSEN):
         regels = reserveringen.get(opdracht.pk, [])
         if any(regel["tekort"] for regel in regels):
             groep["tekort"].append(opdracht)
@@ -24,4 +24,7 @@ def dashboard(request):
     onderweg = Aankoopregel.objects.filter(binnen=False).values(
         "aankoop_id", "aankoop__leverancier__naam", "aankoop__bestelnummer", "aankoop__verwachte_leverdatum",
     ).annotate(rollen=Sum("aantal")).order_by(F("aankoop__verwachte_leverdatum").asc(nulls_last=True), "aankoop_id")
-    return render(request, "werkplaats.html", {**groep, "leveringen": onderweg, "inkoop": inkoopvoorstel(kleuren)})
+    return render(request, "werkplaats.html", {
+        **groep, "gereed": opdrachten.filter(status=Opdracht.Status.GEREED),
+        "leveringen": onderweg, "inkoop": inkoopvoorstel(kleuren),
+    })
