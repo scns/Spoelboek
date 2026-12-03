@@ -47,7 +47,9 @@ class RolKeuze(forms.ModelChoiceField):
         plek = f" · {rol.opslagplek}" if hasattr(rol, "opslagplek") else ""
         if hasattr(rol, "printerpositie"):
             plek = f" · {rol.printerpositie}"
-        return f"Rol {rol.pk} · {rol.filament}{plek}"
+        datum = getattr(rol, "laatst_gedroogd_op", None)
+        drooginfo = f" · Gedroogd {datum:%d-%m-%Y}" if datum else ""
+        return f"Rol {rol.pk} · {rol.filament}{plek}{drooginfo}"
 
 
 class PlekForm(forms.Form):

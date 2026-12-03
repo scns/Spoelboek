@@ -19,7 +19,7 @@ from . import backups
 from . import printpogingen, printvoorcontrole
 from . import voorraadfilters
 from . import catalogusvergelijking, voorraadimport
-from . import spoeltypes, werkplaats
+from . import drogen, spoeltypes, werkplaats
 
 urlpatterns = [
     path("api/v1/voorraad/", voorraad_api.voorraad, name="api_voorraad"),
@@ -113,6 +113,9 @@ urlpatterns = [
     path("rollen/importeren/", voorraadimport.importeren, name="voorraadimport"),
     path("rollen/scannen/", rolscanner.scannen, name="rolscanner"),
     path("rollen/", views.rollen, name="rollen"),
+    path("rol/<int:pk>/drogen/", drogen.beheren, name="rol_drogen"),
+    path("rol/<int:pk>/drogen/<int:beurt_pk>/", drogen.beheren, name="droogbeurt_bewerken"),
+    path("rol/<int:pk>/drogen/<int:beurt_pk>/verwijderen/", drogen.verwijderen, name="droogbeurt_verwijderen"),
     path("rol/<int:pk>/gewichtsgeschiedenis/", rolgeschiedenis.geschiedenis, name="rolgeschiedenis"),
     path("rol/<int:pk>/", views.rol_bewerken, name="rol_bewerken"),
     path("rol/<int:pk>/label/", bulklabels.afdrukken, {"soort": "rol"}, name="rol_label"),

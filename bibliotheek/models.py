@@ -152,6 +152,20 @@ class Rol(models.Model):
         return bool(self.aankoopregel_id and not self.aankoopregel.binnen)
 
 
+class Droogbeurt(models.Model):
+    rol = models.ForeignKey(Rol, on_delete=models.CASCADE, related_name="droogbeurten")
+    gedroogd_op = models.DateField()
+    temperatuur = models.PositiveSmallIntegerField("temperatuur (°C)", validators=[MinValueValidator(1), MaxValueValidator(250)])
+    duur_minuten = models.PositiveIntegerField("duur (minuten)", validators=[MinValueValidator(1), MaxValueValidator(10080)])
+    notities = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-gedroogd_op", "-pk"]
+
+    def __str__(self):
+        return f"Rol {self.rol_id} · {self.gedroogd_op:%d-%m-%Y}"
+
+
 class Proefprint(models.Model):
     filament = models.ForeignKey(Filament, on_delete=models.PROTECT, related_name="proefprints")
     code = models.CharField(max_length=30, unique=True)

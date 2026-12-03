@@ -1,0 +1,20 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<p><a href="{% url 'rol_bewerken' rol.pk %}">Terug naar rol {{ rol.pk }}</a></p>
+<h1>Drooggeschiedenis · Rol {{ rol.pk }}</h1>
+<p>{{ rol.filament }}</p>
+<section class="panel table-wrap">
+<table>
+<thead><tr><th>Droogdatum</th><th>Temperatuur</th><th>Duur</th><th>Notities</th><th>Acties</th></tr></thead>
+<tbody>{% for beurt in rol.droogbeurten.all %}
+<tr><td>{{ beurt.gedroogd_op|date:"d-m-Y" }}</td><td>{{ beurt.temperatuur }} °C</td><td>{{ beurt.duur_minuten }} min</td><td>{{ beurt.notities }}</td>
+<td><a href="{% url 'droogbeurt_bewerken' rol.pk beurt.pk %}">Bewerken</a> · <a href="{% url 'droogbeurt_verwijderen' rol.pk beurt.pk %}">Verwijderen</a></td></tr>
+{% empty %}<tr><td colspan="5">Geen droogbeurten vastgelegd.</td></tr>{% endfor %}</tbody>
+</table>
+</section>
+<section class="narrow">
+<h2>{% if bewerken %}Droogbeurt bewerken{% else %}Droogbeurt toevoegen{% endif %}</h2>
+<form method="post" class="panel stack">{% csrf_token %}{{ form.as_div }}<button>Opslaan</button>
+{% if bewerken %}<a href="{% url 'rol_drogen' rol.pk %}">Annuleren</a>{% endif %}</form>
+</section>
+{% endblock %}

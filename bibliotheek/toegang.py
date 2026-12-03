@@ -15,6 +15,7 @@ WERKPLAATS = "Werkplaats"
 WERKPLAATS_ROUTES = {
     "login", "logout", "vormgeving", "collectie", "detail", "foto", "handleiding",
     "rollen", "rol_bewerken", "rol_label", "rol_label_indeling", "rol_qr", "rolgeschiedenis", "rolscanner",
+    "rol_drogen", "droogbeurt_bewerken", "droogbeurt_verwijderen",
     "verbruik_boeken", "verbruik_verplaatsen", "verbruik_verwijderen",
     "opslag", "opslag_detail", "opslag_plek", "opslag_verplaatsen", "opslag_plek_scan",
     "opslag_plek_label", "opslag_plek_qr", "vak_label_indeling", "opslag_labels", "voorraadcontrole",

@@ -10,8 +10,10 @@
 <dt>Opslagplek</dt><dd>{% include "rol_opslagplek.html" %}</dd>
 <dt>Gebruik</dt><dd>{{ rol.gebruiksstatus }}</dd>
 <dt>Batch</dt><dd>{{ rol.batch|default:"—" }}</dd>
+<dt>Laatst gedroogd</dt><dd>{% with beurt=rol.droogbeurten.first %}{% if beurt %}{{ beurt.gedroogd_op|date:"d-m-Y" }} · {{ beurt.temperatuur }} °C · {{ beurt.duur_minuten }} min{% else %}Geen droogbeurt vastgelegd{% endif %}{% endwith %}</dd>
 </dl>
 <ul>
+<li><a href="{% url 'rol_drogen' rol.pk %}">Droogbeurten beheren</a></li>
 <li><a href="{% url 'rol_bewerken' rol.pk %}">Rol bewerken</a></li>
 <li><a href="{% url 'rolgeschiedenis' rol.pk %}">Gewichtsgeschiedenis</a></li>
 <li><a href="{% url 'verbruik_boeken' rol.pk %}{% if opdracht %}?opdracht={{ opdracht }}{% endif %}">Verbruik boeken</a></li>
