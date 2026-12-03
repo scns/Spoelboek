@@ -1,5 +1,10 @@
 # Versielogboek van Spoelboek
 
+## v0.0.41
+
+- Herstelt ontbrekende voortgang, looptijd en temperaturen op Creality-printers wanneer Moonraker een gecombineerde statusquery afwijst.
+- Toont een herkenbare schatting van de resterende printtijd wanneer de printer geen resterende tijd meldt.
+
 ## v0.0.40
 
 - Handel verzending en afhalen af vanuit de Werkplaats. Print verzendlabels, bewaar track-and-trace en volg orders tot levering.
