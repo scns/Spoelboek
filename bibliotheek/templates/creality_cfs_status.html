@@ -13,7 +13,7 @@
 {% if printinfo.actief %}
 <dl class="printer-metrieken">
 {% if printinfo.verstreken %}<div><dt>Verstreken</dt><dd>{{ printinfo.verstreken }}</dd></div>{% endif %}
-<div><dt>Resterend</dt><dd>{{ printinfo.resterend|default:"Onbekend" }}</dd></div>
+<div><dt>Resterend</dt><dd>{{ printinfo.resterend|default:"Onbekend" }}{% if printinfo.resterend_geschat %} <small>(geschat)</small>{% endif %}</dd></div>
 {% if printinfo.lagen %}<div><dt>Laag</dt><dd>{{ printinfo.laag|default_if_none:"—" }} / {{ printinfo.lagen }}</dd></div>{% endif %}
 {% if printinfo.mm != None %}<div><dt>Filamentteller</dt><dd>{{ printinfo.mm|floatformat:1 }} mm</dd></div>{% endif %}
 </dl>
