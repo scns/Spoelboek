@@ -66,6 +66,7 @@ urlpatterns = [
     path("3mf/<int:pk>/download/", projectbestanden.project_bestand, name="project3mf_download"),
     path("3mf/<int:pk>/categorie/", projectbestanden.project_gegeven_wijzigen, {"veld": "categorie"}, name="project3mf_categorie"),
     path("3mf/<int:pk>/berekening/<str:soort>/wissen/", projectbestanden.project_berekening_wissen, name="project3mf_wissen"),
+    path("3mf/<int:pk>/verwijderen/", projectbestanden.project_verwijderen, name="project3mf_verwijderen"),
     path("3mf/<int:pk>/naam/", projectbestanden.project_gegeven_wijzigen, {"veld": "naam"}, name="project3mf_naam"),
     path("3mf/<int:pk>/stl/", projectbestanden.project_stl, name="project3mf_stl"),
     path("3mf/<int:pk>/stl/download/", projectbestanden.project_bestand, {"stl": True}, name="project3mf_stl_download"),
