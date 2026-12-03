@@ -1,5 +1,10 @@
 # Versielogboek van Spoelboek
 
+## v0.0.42
+
+- Gebruik voor een actieve print de voortgang van Creality als het gemelde bestand overeenkomt. Moonraker blijft beschikbaar als alternatief.
+- Toon de bron van de voortgang op de live printerpagina.
+
 ## v0.0.41
 
 - Herstelt ontbrekende voortgang, looptijd en temperaturen op Creality-printers wanneer Moonraker een gecombineerde statusquery afwijst.
