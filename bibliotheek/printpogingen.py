@@ -31,7 +31,7 @@ class PrintpogingForm(forms.ModelForm):
             vrij |= Q(printpoging=poging)
             self.initial["boekingen"] = boekingen.filter(printpoging=poging).values_list("pk", flat=True)
         self.fields["boekingen"].queryset = boekingen.filter(vrij)
-        self.fields["uurtarief"].help_text = f"Machinekosten per uur in {opdracht.valuta}."
+        self.fields["uurtarief"].help_text = f"Machinekosten per uur in {poging.valuta or opdracht.valuta}."
         self.opdracht = opdracht
 
     def clean_opnieuw_plannen(self):
