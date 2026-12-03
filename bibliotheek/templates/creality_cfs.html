@@ -5,5 +5,19 @@
 {% if automatisch and printer.creality_ip %}
 <script src="{% url 'vormgeving' 'cfs-live.js' %}?v=2" defer></script>
 {% endif %}
+{% if printer.creality_ip %}
+<section class="panel" id="printer-camera" aria-labelledby="camera-titel">
+<h2 id="camera-titel">Live camera</h2>
+<p>Bekijk de Creality-camera vanaf je lokale netwerk of via een VPN naar dat netwerk.</p>
+<form class="actions" method="post" action="{% url 'printer_camera' printer.pk %}" hidden>
+{% csrf_token %}
+<button class="secondary" type="submit">Camera starten</button>
+<button class="secondary" type="button" data-stop hidden>Camera stoppen</button>
+</form>
+<p role="status"></p>
+<video class="printer-camera" controls muted playsinline hidden aria-label="Livebeeld van de printer"></video>
+</section>
+<script src="{% url 'vormgeving' 'printer-camera.js' %}?v=1" defer></script>
+{% endif %}
 {% include "creality_cfs_status.html" %}
 {% endblock %}

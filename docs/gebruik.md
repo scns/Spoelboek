@@ -113,6 +113,16 @@ printer die gegevens levert. Gebruik het Spoelboek-ordernummer in de
 G-codebestandsnaam, bijvoorbeeld `ORD-202612-0004-deksel.gcode`, om vanuit de
 status direct naar de opdracht van die printer te gaan.
 
+### Live camera op de Creality K2
+
+Open **Printen → Printers → Live printerstatus** en kies **Camera starten**.
+Spoelboek helpt de browser de verbinding op te zetten. Het beeld loopt via
+WebRTC rechtstreeks van de printer naar de browser. Verbind daarom vanaf
+je lokale netwerk of via een VPN dat je toegang tot dat netwerk geeft.
+Een Cloudflare Tunnel naar alleen de Spoelboek-webapp geeft de browser
+nog geen verbinding met de camerastream. Gebruik **Camera stoppen** om
+de stream af te sluiten.
+
 ### Voorraad reserveren en rollen pakken
 
 - Zet een opdracht op **Gepland** of **In uitvoering** om het resterende
