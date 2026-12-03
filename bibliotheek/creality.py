@@ -5,6 +5,7 @@ from pathlib import PurePosixPath
 import re
 from ipaddress import ip_address, ip_network
 from time import monotonic, time
+from urllib.parse import quote
 
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
@@ -78,7 +79,7 @@ def cfs_status(adres):
     dozen = None
     box_tijd = None
     velden = {"boxTemp", "targetBoxTemp", "nozzleTemp", "targetNozzleTemp", "bedTemp0", "targetBedTemp0",
-              "printProgress", "dProgress", "printLeftTime", "printFileName"}
+              "printProgress", "dProgress", "printLeftTime", "printJobTime", "printFileName"}
     try:
         with connect(f"ws://{adres}:9999", subprotocols=["wsslicer"], proxy=None,
                      open_timeout=2, close_timeout=0.2, max_size=262144) as verbinding:
@@ -86,16 +87,22 @@ def cfs_status(adres):
             verbinding.send(json.dumps({"method": "get", "params": {"boxsInfo": 1}}))
             einde = monotonic() + 2
             while monotonic() < einde:
-                bericht = json.loads(verbinding.recv(timeout=max(0, einde - monotonic())))
+                try:
+                    bericht = json.loads(verbinding.recv(timeout=max(0, einde - monotonic())))
+                except ValueError:
+                    continue
                 if not isinstance(bericht, dict):
                     continue
-                eigenschappen.update({veld: bericht[veld] for veld in velden if veld in bericht})
+                if bericht.get("ModeCode") == "heart_beat":
+                    verbinding.send("ok")
+                    continue
+                eigenschappen.update({veld: bericht[veld] for veld in velden if bericht.get(veld) is not None})
                 if isinstance(bericht.get("boxsInfo"), dict):
                     dozen = bericht["boxsInfo"]
                     if box_tijd is None:
-                        einde = min(einde, monotonic() + 0.2)
+                        einde = min(einde, monotonic() + 0.65)
                     box_tijd = monotonic()
-                if dozen is not None and eigenschappen:
+                if dozen is not None and {"nozzleTemp", "bedTemp0", "printFileName", "printLeftTime"} <= eigenschappen.keys():
                     break
     except (OSError, WebSocketException, ValueError):
         pass
@@ -152,6 +159,8 @@ def _temperaturen(objecten, creality):
         ("Printkamer", "heater_generic chamber_heater", "boxTemp", "targetBoxTemp"),
     ):
         sensor = objecten.get(veld)
+        if not sensor and label == "Printkamer":
+            sensor = objecten.get("temperature_fan chamber_fan")
         sensor = sensor if isinstance(sensor, dict) else {}
         temperatuur = _decimaal(sensor.get("temperature"), 500)
         streefwaarde = _decimaal(sensor.get("target"), 500)
@@ -187,66 +196,120 @@ def _rolmeting(sleuf, positie):
     }
 
 
+def _moonraker_objecten(verbinding, *namen):
+    parameters = "&".join(quote(naam) for naam in namen)
+    verbinding.request("GET", f"/printer/objects/query?{parameters}")
+    antwoord = verbinding.getresponse()
+    inhoud = antwoord.read(65537)
+    if len(inhoud) > 65536:
+        verbinding.close()
+        return {}
+    if antwoord.status != 200:
+        return {}
+    objecten = json.loads(inhoud)["result"]["status"]
+    return objecten if isinstance(objecten, dict) else {}
+
+
+def _object_getal(objecten, naam, veld, bovengrens):
+    sensor = objecten.get(naam)
+    return _decimaal(sensor.get(veld), bovengrens) if isinstance(sensor, dict) else None
+
+
+def _verzamel_moonraker(adres, creality):
+    verbinding = HTTPConnection(adres, 7125, timeout=1.5)
+    basismeting_tijd = None
+    try:
+        # Sommige K2-firmwares beantwoorden een query met een onbekend object als 404.
+        basis = ("print_stats", "extruder", "heater_bed", "display_status")
+        objecten = _moonraker_objecten(verbinding, *basis)
+        if not isinstance(objecten.get("print_stats"), dict):
+            objecten.update(_moonraker_objecten(verbinding, "print_stats"))
+        if not isinstance(objecten.get("print_stats"), dict):
+            return {}, None
+        basismeting_tijd = monotonic()
+        extra = [naam for naam in basis[1:] if naam not in objecten]
+        if _object_getal(objecten, "display_status", "progress", 1) is None:
+            extra.append("virtual_sdcard")
+        if _decimaal(creality.get("boxTemp"), 500) is None or _decimaal(creality.get("targetBoxTemp"), 500) is None:
+            extra.append("temperature_fan chamber_fan")
+        for naam in extra:
+            if monotonic() - basismeting_tijd >= 1.5:
+                break
+            try:
+                objecten.update(_moonraker_objecten(verbinding, naam))
+            except (OSError, HTTPException, ValueError, KeyError, TypeError):
+                verbinding.close()
+        return objecten, basismeting_tijd
+    except (OSError, HTTPException, ValueError, KeyError, TypeError, AttributeError):
+        return {}, None
+    finally:
+        verbinding.close()
+
+
+def _bestandsnaam(naam):
+    return PurePosixPath(naam.replace("\\", "/")).name if isinstance(naam, str) else ""
+
+
+def _printinfo(objecten, creality):
+    status = objecten["print_stats"]
+    labels = {"printing": "Aan het printen", "paused": "Gepauzeerd", "complete": "Afgerond",
+              "completed": "Afgerond", "standby": "Stand-by", "cancelled": "Geannuleerd", "error": "Printfout"}
+    info = status.get("info")
+    info = info if isinstance(info, dict) else {}
+    huidig, totaal = info.get("current_layer"), info.get("total_layer")
+    laagfactor = (
+        huidig / totaal if type(huidig) is int and type(totaal) is int and 0 <= huidig <= totaal and totaal > 0 else None
+    )
+    actief = status.get("state") in {"printing", "paused"}
+    bestand = status.get("filename")
+    naam = _bestandsnaam(bestand)
+    zelfde_bestand = bool(naam and naam == _bestandsnaam(creality.get("printFileName")))
+    factor = _object_getal(objecten, "display_status", "progress", 1)
+    if factor is None and actief and zelfde_bestand:
+        for veld in ("printProgress", "dProgress"):
+            percentage = _decimaal(creality.get(veld), 100)
+            if percentage is not None:
+                factor = percentage / 100
+                break
+    if factor is None:
+        factor = _object_getal(objecten, "virtual_sdcard", "progress", 1)
+    laagvoortgang = factor is None and laagfactor is not None
+    if laagvoortgang:
+        factor = laagfactor
+
+    verstreken = _decimaal(status.get("total_duration"), 10**12)
+    printduur = _decimaal(status.get("print_duration"), 10**12)
+    if verstreken is None:
+        verstreken = printduur
+    if verstreken is None and actief and zelfde_bestand:
+        verstreken = _decimaal(creality.get("printJobTime"), 604800)
+    resterend = _decimaal(creality.get("printLeftTime"), 604800) if actief and zelfde_bestand else None
+    geschat = False
+    if resterend is None and actief and factor is not None and 0.01 <= factor < 1:
+        basisduur = printduur if printduur is not None else verstreken
+        if basisduur is not None and basisduur >= 60:
+            resterend = basisduur * (1 - factor) / factor
+            geschat = True
+    return {"label": labels.get(status.get("state"), "Status onbekend"),
+            "bestand": naam[:150],
+            "voortgang": round(factor * 100) if factor is not None else None, "laagvoortgang": laagvoortgang,
+            "laag": huidig, "lagen": totaal, "actief": actief, "verstreken": _duurtekst(verstreken),
+            "resterend": _duurtekst(resterend), "resterend_geschat": geschat,
+            "temperaturen": _temperaturen(objecten, creality),
+            "staat": status.get("state"), "job": bestand[:512] if isinstance(bestand, str) else "",
+            "duur": verstreken, "mm": _getal(status.get("filament_used"))}
+
+
 def printstatus(adres, creality=None):
     creality = creality or {}
     try:
         adres = lan_adres(adres)
     except ValidationError:
         return None
-    verbinding = HTTPConnection(adres, 7125, timeout=1.5)
-    try:
-        verbinding.request("GET", "/printer/objects/query?print_stats&extruder&heater_bed&display_status")
-        antwoord = verbinding.getresponse()
-        if antwoord.status in {400, 404}:
-            verbinding.close()
-            verbinding.request("GET", "/printer/objects/query?print_stats")
-            antwoord = verbinding.getresponse()
-        if antwoord.status != 200:
-            return None
-        inhoud = antwoord.read(65537)
-        if len(inhoud) > 65536:
-            return None
-        objecten = json.loads(inhoud)["result"]["status"]
-        status = objecten["print_stats"]
-        labels = {"printing": "Aan het printen", "paused": "Gepauzeerd", "complete": "Afgerond",
-                  "completed": "Afgerond", "standby": "Stand-by", "cancelled": "Geannuleerd", "error": "Printfout"}
-        info = status.get("info") or {}
-        huidig, totaal = info.get("current_layer"), info.get("total_layer")
-        voortgang = None
-        if type(huidig) is int and type(totaal) is int and 0 <= huidig <= totaal and totaal > 0:
-            voortgang = huidig * 100 // totaal
-        laagvoortgang = voortgang
-        factor = _decimaal((objecten.get("display_status") or {}).get("progress"), 1)
-        if factor is not None:
-            voortgang = round(factor * 100)
-        verstreken = _getal(status.get("total_duration"))
-        actief = status.get("state") in {"printing", "paused"}
-        bestand_ws = creality.get("printFileName")
-        bestand_mr = status.get("filename")
-        zelfde_bestand = isinstance(bestand_ws, str) and isinstance(bestand_mr, str) and (
-            PurePosixPath(bestand_ws).name == PurePosixPath(bestand_mr).name and bool(bestand_ws)
-        )
-        ws_voortgang = None
-        if zelfde_bestand and factor is None and actief:
-            ws_voortgang = _decimaal(creality.get("printProgress"), 100)
-            if ws_voortgang is None:
-                ws_voortgang = _decimaal(creality.get("dProgress"), 100)
-            if ws_voortgang is not None:
-                voortgang = round(ws_voortgang)
-        resterend = _decimaal(creality.get("printLeftTime"), 604800) if actief and zelfde_bestand else None
-        bestand = status.get("filename")
-        return {"label": labels.get(status.get("state"), "Status onbekend"),
-                "bestand": PurePosixPath(bestand).name[:150] if isinstance(bestand, str) else "",
-                "voortgang": voortgang, "laagvoortgang": factor is None and ws_voortgang is None and laagvoortgang is not None,
-                "laag": huidig, "lagen": totaal, "actief": actief, "verstreken": _duurtekst(verstreken),
-                "resterend": _duurtekst(resterend) if resterend else "",
-                "temperaturen": _temperaturen(objecten, creality),
-                "staat": status.get("state"), "job": bestand[:512] if isinstance(bestand, str) else "",
-                "duur": verstreken, "mm": _getal(status.get("filament_used"))}
-    except (OSError, HTTPException, ValueError, KeyError, TypeError, AttributeError):
+    objecten, meting_tijd = _verzamel_moonraker(adres, creality)
+    if not objecten:
         return None
-    finally:
-        verbinding.close()
+    return {**_printinfo(objecten, creality), "_meting_tijd": meting_tijd}
 
 
 def lees_telemetrie(adres):
@@ -261,8 +324,9 @@ def lees_telemetrie(adres):
     else:
         fout = "Vul eerst het Creality-IP-adres in bij deze printer."
     printinfo = printstatus(adres, ws) if adres else None
+    print_tijd = printinfo.pop("_meting_tijd", None) if printinfo else None
     return {"sleuven": sleuven, "printinfo": printinfo, "fout": fout, "tijd": time(),
-            "synchroon": cfs_tijd is not None and monotonic() - cfs_tijd <= 1,
+            "synchroon": cfs_tijd is not None and print_tijd is not None and abs(print_tijd - cfs_tijd) <= 1,
             "klimaat": klimaat}
 
 
