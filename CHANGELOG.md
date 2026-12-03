@@ -1,5 +1,10 @@
 # Versielogboek van Spoelboek
 
+## v0.0.43
+
+- Bekijk de livecamera van je Creality K2 op de live printerpagina. Start en stop het beeld met de cameraknoppen.
+- Het camerabeeld gaat via WebRTC rechtstreeks naar de browser. Gebruik het lokale netwerk van de printer of een VPN naar dat netwerk.
+
 ## v0.0.42
 
 - Gebruik voor een actieve print de voortgang van Creality als het gemelde bestand overeenkomt. Moonraker blijft beschikbaar als alternatief.
