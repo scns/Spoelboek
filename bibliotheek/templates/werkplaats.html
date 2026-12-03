@@ -14,7 +14,11 @@
 <section class="panel">
 <h2>Opdrachten gereed</h2>
 <p>Klaar om te verzenden of te leveren.</p>
-{% include "werkplaats_opdrachten.html" with opdrachten=gereed leeg="Geen opdrachten klaar voor verzending of levering." %}
+{% include "werkplaats_opdrachten.html" with opdrachten=gereed afhandelen=True leeg="Geen opdrachten klaar voor verzending of levering." %}
+</section>
+<section class="panel">
+<h2>Verzonden opdrachten</h2>
+{% include "werkplaats_opdrachten.html" with opdrachten=verzonden afhandelen=True leeg="Geen verzonden opdrachten die nog geleverd moeten worden." %}
 </section>
 <section class="panel{% if tekort or inkoop %} voorraad-waarschuwing{% endif %}">
 <h2>Filament tekort</h2>

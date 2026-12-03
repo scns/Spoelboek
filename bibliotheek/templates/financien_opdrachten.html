@@ -26,7 +26,7 @@
 <section class="panel">
 <h2>{{ valuta }}</h2>
 <dl>
-<dt>Omzet geleverd</dt><dd>{% include "bedrag.html" with bedrag=totaal.omzet %}</dd>
+<dt>Omzet geleverd of afgehaald</dt><dd>{% include "bedrag.html" with bedrag=totaal.omzet %}</dd>
 <dt>Open verkoopwaarde</dt><dd>{% include "bedrag.html" with bedrag=totaal.open %}</dd>
 {% if totaal.met_marge %}
 <dt>Kosten van leveringen met marge</dt><dd>{% include "bedrag.html" with bedrag=totaal.kosten %}</dd>
@@ -34,8 +34,8 @@
 {% endif %}
 </dl>
 {% if totaal.geraamd %}<p>{{ totaal.geraamd }} op basis van een kostenraming.</p>{% endif %}
-{% if totaal.zonder_verkoopprijs %}<p>{{ totaal.zonder_verkoopprijs }} geleverde opdrachten zonder verkoopprijs.</p>{% endif %}
-{% if totaal.zonder_marge %}<p>{{ totaal.zonder_marge }} geleverde opdrachten zonder berekenbare marge.</p>{% endif %}
+{% if totaal.zonder_verkoopprijs %}<p>{{ totaal.zonder_verkoopprijs }} geleverde of afgehaalde opdrachten zonder verkoopprijs.</p>{% endif %}
+{% if totaal.zonder_marge %}<p>{{ totaal.zonder_marge }} geleverde of afgehaalde opdrachten zonder berekenbare marge.</p>{% endif %}
 </section>
 {% endfor %}
 </div>

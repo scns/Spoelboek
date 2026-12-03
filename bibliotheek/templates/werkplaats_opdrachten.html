@@ -1,3 +1,17 @@
 <ul>{% for opdracht in opdrachten %}
-<li><a href="{% url 'opdracht_detail' opdracht.pk %}">{{ opdracht }}</a>{% if opdracht.ordernummer %} · {{ opdracht.naam }}{% endif %}{% if opdracht.printer %} · {{ opdracht.printer }}{% endif %}{% if opdracht.leverdatum %} · {{ opdracht.leverdatum|date:"d-m-Y" }}{% endif %}</li>
+<li><a href="{% url 'opdracht_detail' opdracht.pk %}">{{ opdracht }}</a>{% if opdracht.ordernummer %} · {{ opdracht.naam }}{% endif %}{% if opdracht.printer %} · {{ opdracht.printer }}{% endif %}{% if opdracht.leverdatum %} · {{ opdracht.leverdatum|date:"d-m-Y" }}{% endif %}
+{% if afhandelen %}
+{% if opdracht.trackingcode %}<div>Track-and-trace · {% if opdracht.trackinglink %}<a href="{{ opdracht.trackinglink }}">{{ opdracht.trackingcode }}</a>{% else %}{{ opdracht.trackingcode }}{% endif %}</div>
+{% elif opdracht.trackinglink %}<div><a href="{{ opdracht.trackinglink }}">Track-and-trace</a></div>{% endif %}
+<div class="actions">
+{% if opdracht.klant_id %}<a href="{% url 'klant_verzendlabel' opdracht.klant_id %}">Verzendlabel</a>{% endif %}
+<a href="{% url 'opdracht_verzending' opdracht.pk %}?werkplaats=1">{% if opdracht.status == "gereed" %}Verzending vastleggen{% else %}Verzendgegevens wijzigen{% endif %}</a>
+<form method="post" class="actions" action="{% url 'opdracht_status' opdracht.pk %}?werkplaats=1">
+{% csrf_token %}
+{% if opdracht.status == "gereed" %}<button class="secondary" name="status" value="afgehaald">Afgehaald</button>{% endif %}
+<button class="secondary" name="status" value="geleverd">Geleverd</button>
+</form>
+</div>
+{% endif %}
+</li>
 {% empty %}<li>{{ leeg }}</li>{% endfor %}</ul>

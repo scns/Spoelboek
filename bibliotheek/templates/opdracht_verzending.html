@@ -1,0 +1,12 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<p><a href="{{ terug }}">Terug</a></p>
+<h1>Verzending · {{ opdracht }}</h1>
+{% if opdracht.klant_id %}<p><a href="{% url 'klant_verzendlabel' opdracht.klant_id %}">Verzendlabel printen</a></p>{% endif %}
+<form method="post" class="panel stack narrow">{% csrf_token %}{{ form.as_div }}
+<div class="actions">
+<button class="secondary" name="actie" value="opslaan">Verzendgegevens opslaan</button>
+{% if opdracht.status == "gereed" %}<button name="actie" value="verzonden">Markeer als verzonden</button>{% endif %}
+</div>
+</form>
+{% endblock %}

@@ -203,10 +203,11 @@ def orderboek(request):
         _, reserveringen, _ = voorraadplanning()
         kolommen = {naam: [] for naam in (
             "Offerte", "Wacht op filament", "Planning aanvullen", "Klaar om te printen", "In uitvoering",
-            "Klaar voor verzending", "Geleverd", "Geannuleerd",
+            "Klaar voor verzending of afhalen", "Verzonden", "Geleverd", "Afgehaald", "Geannuleerd",
         )}
         eindstatus = {
-            Opdracht.Status.OFFERTE: "Offerte", Opdracht.Status.GEREED: "Klaar voor verzending",
+            Opdracht.Status.OFFERTE: "Offerte", Opdracht.Status.GEREED: "Klaar voor verzending of afhalen",
+            Opdracht.Status.VERZONDEN: "Verzonden", Opdracht.Status.AFGEHAALD: "Afgehaald",
             Opdracht.Status.GELEVERD: "Geleverd", Opdracht.Status.GEANNULEERD: "Geannuleerd",
         }
         for order in opdrachten.order_by(F("leverdatum").asc(nulls_last=True), "datum", "pk"):
@@ -337,6 +338,12 @@ def opdracht_status(request, pk):
             with transaction.atomic():
                 opdracht = get_object_or_404(Opdracht.objects.select_for_update(), pk=pk)
                 status = form.cleaned_data["status"]
+                if request.GET.get("werkplaats") == "1" and (opdracht.status, status) not in {
+                    (Opdracht.Status.GEREED, Opdracht.Status.AFGEHAALD),
+                    (Opdracht.Status.GEREED, Opdracht.Status.GELEVERD),
+                    (Opdracht.Status.VERZONDEN, Opdracht.Status.GELEVERD),
+                }:
+                    raise forms.ValidationError("De orderstatus is gewijzigd. Open de Werkplaats opnieuw.")
                 if opdracht.status != status:
                     voor = momentopname(opdracht)
                     if (opdracht.status == Opdracht.Status.OFFERTE and not opdracht.offerte_bij_akkoord
@@ -353,11 +360,53 @@ def opdracht_status(request, pk):
                 raise
             form.add_error(None, "Een andere wijziging wordt opgeslagen. Probeer het opnieuw.")
         else:
+            if request.GET.get("werkplaats") == "1":
+                return redirect("dashboard")
             if request.GET.get("overzicht") == "1":
                 filters = {veld: request.GET[veld] for veld in ("q", "status", "klant", "weergave") if veld in request.GET}
                 return redirect(f"{reverse('orderboek')}?{urlencode(filters)}")
             return redirect("opdracht_detail", pk=pk)
     return render(request, "formulier.html", {"form": form, "title": "Orderstatus wijzigen"})
+
+
+class VerzendingForm(forms.ModelForm):
+    class Meta:
+        model = Opdracht
+        fields = ["vervoerder", "trackingcode", "trackinglink"]
+
+    def clean_trackinglink(self):
+        link = self.cleaned_data["trackinglink"]
+        if link and not link.lower().startswith(("https://", "http://")):
+            raise forms.ValidationError("Gebruik een HTTP- of HTTPS-link.")
+        return link
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def opdracht_verzending(request, pk):
+    opdrachten = Opdracht.objects.select_for_update() if request.method == "POST" else Opdracht.objects.all()
+    opdracht = get_object_or_404(opdrachten, pk=pk)
+    vanaf_werkplaats = request.GET.get("werkplaats") == "1"
+    terug = reverse("dashboard") if vanaf_werkplaats else reverse("opdracht_detail", args=[pk])
+    voor = momentopname(opdracht) if request.method == "POST" else None
+    form = VerzendingForm(request.POST if request.method == "POST" else None, instance=opdracht)
+    if form.is_valid():
+        markeren = request.POST.get("actie") == "verzonden"
+        if markeren and opdracht.status != Opdracht.Status.GEREED:
+            form.add_error(None, "Alleen een gereedgemelde order kan als verzonden worden gemarkeerd.")
+        else:
+            opdracht = form.save(commit=False)
+            velden = ["vervoerder", "trackingcode", "trackinglink"]
+            if markeren:
+                opdracht.status = Opdracht.Status.VERZONDEN
+                velden.append("status")
+            opdracht.save(update_fields=velden)
+            registreer(request, opdracht, "Bewerkt", voor)
+            return redirect(terug)
+    return render(request, "opdracht_verzending.html", {
+        "opdracht": opdracht, "form": form, "terug": terug,
+    })
 
 
 @login_required
