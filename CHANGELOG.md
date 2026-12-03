@@ -1,5 +1,15 @@
 # Versielogboek van Spoelboek
 
+## v0.0.39
+
+- Zoek, archiveer en verwijder 3MF-projecten. Verwijder eventueel alleen de STL, beheer categorieën en bekijk gekoppelde orders vóór verwijdering.
+- Bekijk in **Werkplaats → Opdrachten gereed** welke prints nog verzonden of geleverd moeten worden.
+- Bewerk leveranciers, proefprints en voorraadfilters. Beheer ongebruikte klanten, printers, printerposities en spoeltypes.
+- Download offertes en facturen als PDF, leg betaalstatus vast en beperk de toegang van werkplaatsaccounts.
+- Download en controleer back-ups, herstel gegevens met het beheercommando en bevestig voorraadverschillen na een QR-controle.
+- Lees voorraad uit met Home Assistant of Server-Sent Events. Haal verbruiksvoorstellen op uit Moonraker of OctoPrint.
+- Vind printers en 3MF-projecten onder **Printen** en gebruik het verbeterde mobiele menu.
+
 ## v0.0.38
 
 - Kleurkaarten tonen alleen open opdrachten. Afgeronde en geannuleerde orders blijven terug te vinden op het tabblad **Orders** van de kleur.
