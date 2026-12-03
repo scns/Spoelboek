@@ -94,7 +94,7 @@ def verkoopoverzicht(opdrachten):
             "omzet": 0, "open": 0, "kosten": 0, "marge": 0,
             "zonder_verkoopprijs": 0, "zonder_marge": 0, "met_marge": 0, "geraamd": 0,
         })
-        if opdracht.status != opdracht.Status.GELEVERD:
+        if opdracht.status not in {opdracht.Status.GELEVERD, opdracht.Status.AFGEHAALD}:
             totaal["open"] += prijs or 0
             continue
         if prijs is None:

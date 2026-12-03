@@ -269,7 +269,9 @@ class Opdracht(models.Model):
         GEPLAND = "gepland", "Gepland"
         BEZIG = "bezig", "In uitvoering"
         GEREED = "gereed", "Gereed"
+        VERZONDEN = "verzonden", "Verzonden"
         GELEVERD = "geleverd", "Geleverd"
+        AFGEHAALD = "afgehaald", "Afgehaald"
         GEANNULEERD = "geannuleerd", "Geannuleerd"
 
     naam = models.CharField(max_length=160)
@@ -282,6 +284,9 @@ class Opdracht(models.Model):
     printer = models.ForeignKey(Printer, on_delete=models.PROTECT, null=True, blank=True, related_name="opdrachten")
     datum = models.DateField()
     leverdatum = models.DateField(null=True, blank=True)
+    vervoerder = models.CharField(max_length=100, blank=True)
+    trackingcode = models.CharField("track-and-tracecode", max_length=160, blank=True)
+    trackinglink = models.URLField("track-and-tracelink", blank=True)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.OFFERTE)
     valuta = models.CharField(max_length=3, default="EUR", validators=[RegexValidator(r"^[A-Z]{3}$")])
     filament = models.ForeignKey(Filament, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="gepland filament")
