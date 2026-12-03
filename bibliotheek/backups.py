@@ -1,4 +1,7 @@
 from contextlib import closing
+from datetime import datetime
+import os
+import re
 import sqlite3
 from pathlib import Path
 from tempfile import TemporaryDirectory, TemporaryFile
@@ -9,12 +12,28 @@ from django.conf import settings
 from django.contrib.auth.decorators import permission_required
 from django.http import FileResponse
 from django.shortcuts import render
-from django.utils.timezone import localdate
+from django.utils.timezone import localdate, now
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
 DATABASE = "filament.sqlite3"
 MAX_GROOTTE = 4 * 1024**3
+
+
+def backupmap():
+    return Path(os.environ.get("SPOELBOEK_BACKUP_MAP") or settings.DATA / "backups")
+
+
+def geplande_backups():
+    map_pad = backupmap()
+    if not map_pad.exists():
+        return []
+    return sorted(
+        (pad for pad in map_pad.iterdir()
+         if re.fullmatch(r"spoelboek-automatisch-\d{8}-\d{6}-\d{6}\.zip", pad.name)
+         and not pad.is_symlink() and pad.is_file()),
+        reverse=True,
+    )
 
 
 def databasepad():
@@ -76,7 +95,15 @@ def overzicht(request):
                 inhoud = lees_backup(form.cleaned_data["bestand"], Path(mapnaam) / DATABASE)
         except (ValueError, OSError) as fout:
             form.add_error("bestand", str(fout))
-    return render(request, "backups.html", {"form": form, "inhoud": inhoud})
+    try:
+        backups = geplande_backups()
+        laatst = datetime.fromtimestamp(backups[0].stat().st_mtime, tz=now().tzinfo) if backups else None
+        statusfout = False
+    except OSError:
+        laatst = None
+        statusfout = True
+    return render(request, "backups.html", {"form": form, "inhoud": inhoud,
+                  "laatste_geplande_backup": laatst, "backup_statusfout": statusfout})
 
 
 @permission_required("auth.change_user", raise_exception=True)
