@@ -56,6 +56,21 @@ class PrintertelemetrieTests(SimpleTestCase):
         self.assertEqual(ander["voortgang"], 25)
         self.assertEqual(ander["resterend"], "")
 
+    @patch("bibliotheek.creality.HTTPConnection")
+    def test_creality_voortgang_heeft_voorrang_voor_actief_bestand(self, http):
+        http.return_value.getresponse.return_value = MoonrakerAntwoord(200, {
+            "print_stats": {"state": "printing", "filename": "map/test.gcode"},
+            "display_status": {"progress": 0.28}, "virtual_sdcard": {"progress": 0.27},
+        })
+        ws = {"printFileName": "/prints/test.gcode", "printProgress": 99,
+              "boxTemp": 28, "targetBoxTemp": 35}
+        info = printstatus(ADRES, ws)
+        self.assertEqual(info["voortgang"], 99)
+        self.assertEqual(info["voortgangsbron"], "Creality")
+        ander = printstatus(ADRES, {**ws, "printFileName": "vorige.gcode"})
+        self.assertEqual(ander["voortgang"], 28)
+        self.assertEqual(ander["voortgangsbron"], "Moonraker")
+
     @patch("bibliotheek.creality.connect")
     def test_ws_verzamelt_meerdere_frames_na_cfs_frame(self, connect):
         ws = connect.return_value.__enter__.return_value
@@ -63,8 +78,10 @@ class PrintertelemetrieTests(SimpleTestCase):
             json.dumps({"boxsInfo": {"materialBoxs": []}, "nozzleTemp": 210}),
             json.dumps({"ModeCode": "heart_beat"}),
             json.dumps({"bedTemp0": 60, "printFileName": "test.gcode", "printLeftTime": 60}),
+            json.dumps({"printProgress": 99}),
         ]
         _, eigenschappen, _, _ = cfs_status(ADRES)
+        self.assertEqual(eigenschappen["printProgress"], 99)
         self.assertEqual(eigenschappen["bedTemp0"], 60)
         self.assertEqual(eigenschappen["nozzleTemp"], 210)
         ws.send.assert_any_call("ok")
