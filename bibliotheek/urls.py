@@ -50,6 +50,7 @@ urlpatterns = [
     path("printers/", stamgegevens.overzicht, {"soort": "printer"}, name="printers"),
     path("printers/<int:pk>/cfs/", creality.overzicht, name="creality_cfs"),
     path("printers/<int:pk>/camera/", printercamera.verbinden, name="printer_camera"),
+    path("printers/<int:pk>/camera/beeld/", printercamera.beeld, name="printer_camera_beeld"),
     path("cfs/metingen/<int:pk>/boeken/", cfs_boeken.bevestigen, name="cfs_boeking"),
     path("printers/<int:pk>/posities/", printerposities.posities, name="printer_posities"),
     path("printers/<int:pk>/posities/<int:positie_pk>/", printerposities.posities, name="printer_positie_bewerken"),

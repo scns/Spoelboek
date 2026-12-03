@@ -1,14 +1,16 @@
 import base64
 import binascii
 import json
-from http.client import HTTPConnection, HTTPException
+from http.client import HTTPConnection, HTTPException, HTTPSConnection
+from urllib.parse import urlencode, urlsplit
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import RequestDataTooBig, ValidationError
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from .creality import lan_adres
 from .models import Printer
@@ -76,3 +78,35 @@ def verbinden(request, pk):
     if antwoord is None:
         return JsonResponse({"fout": "De printer gaf geen WebRTC-antwoord. Controleer of de camera beschikbaar is."}, status=502)
     return JsonResponse({"type": "answer", "sdp": antwoord})
+
+
+@login_required
+@require_GET
+@never_cache
+def beeld(request, pk):
+    printer = get_object_or_404(Printer, pk=pk)
+    if not settings.GO2RTC_URL:
+        return JsonResponse({"fout": "Servercamera is niet ingesteld."}, status=404)
+    try:
+        adres = lan_adres(printer.creality_ip)
+        url = urlsplit(settings.GO2RTC_URL)
+        if (url.scheme not in {"http", "https"} or not url.hostname or url.username
+                or url.password or url.query or url.fragment):
+            raise ValueError
+        verbindingstype = HTTPSConnection if url.scheme == "https" else HTTPConnection
+        verbinding = verbindingstype(url.hostname, url.port, timeout=4)
+        try:
+            bron = "creality_k2_" + adres.replace(".", "_")
+            verbinding.request("GET", f"{url.path.rstrip('/')}/api/frame.jpeg?{urlencode({'src': bron})}")
+            antwoord = verbinding.getresponse()
+            inhoudstype = antwoord.getheader("Content-Type", "").split(";")[0].strip().lower()
+            if antwoord.status == 200 and inhoudstype == "image/jpeg":
+                maximum = 2 * 1024 * 1024
+                jpeg = antwoord.read(maximum + 1)
+                if len(jpeg) <= maximum and jpeg.startswith(b"\xff\xd8") and jpeg.endswith(b"\xff\xd9"):
+                    return HttpResponse(jpeg, content_type="image/jpeg")
+        finally:
+            verbinding.close()
+    except (HTTPException, OSError, ValidationError, ValueError):
+        pass
+    return JsonResponse({"fout": "Geen camerabeeld via go2rtc. Controleer de streamnaam en JPEG-ondersteuning."}, status=502)
