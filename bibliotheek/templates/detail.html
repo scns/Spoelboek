@@ -41,8 +41,8 @@
 {% elif tab == "aankopen" %}
 <section><div class="row between"><h2>Aankoophistorie</h2><a class="button" href="{% url 'aankoop_nieuw' %}?kleur={{ kleur.pk }}">Aankoop toevoegen</a></div>
 {% for grafiek in grafieken %}{% include "prijsgrafiek.html" with grafiek=grafiek only %}{% endfor %}
-{% if regels %}<div class="table-wrap panel"><table><thead><tr><th>Datum</th><th>Leverancier</th><th>Rollen</th><th>Prijs per rol</th><th>Prijs per kg</th><th>Ontvangst</th></tr></thead><tbody>
-{% for regel in regels %}<tr><td><a href="{% url 'aankopen' %}?kleur={{ kleur.pk }}#aankoop-{{ regel.aankoop_id }}">{{ regel.aankoop.datum }}</a></td><td>{{ regel.aankoop.leverancier }}</td><td>{{ regel.aantal }}</td><td>{% include "bedrag.html" with bedrag=regel.prijs_per_rol valuta=regel.aankoop.valuta %}</td><td>{% include "bedrag.html" with bedrag=regel.prijs_per_kilo valuta=regel.aankoop.valuta %}</td><td>{% if regel.binnen %}Binnen{% else %}Besteld{% endif %}</td></tr>{% endfor %}
+{% if regels %}<div class="table-wrap panel"><table><thead><tr><th>Datum</th><th>Leverancier</th><th>Rollen</th><th>Prijs per rol</th><th>Prijs per kg</th><th>Incl. kosten en korting per kg</th><th>Ontvangst</th></tr></thead><tbody>
+{% for regel in regels %}<tr><td><a href="{% url 'aankopen' %}?kleur={{ kleur.pk }}#aankoop-{{ regel.aankoop_id }}">{{ regel.aankoop.datum }}</a></td><td>{{ regel.aankoop.leverancier }}</td><td>{{ regel.aantal }}</td><td>{% include "bedrag.html" with bedrag=regel.prijs_per_rol valuta=regel.aankoop.valuta %}</td><td>{% include "bedrag.html" with bedrag=regel.prijs_per_kilo valuta=regel.aankoop.valuta %}</td><td>{% include "bedrag.html" with bedrag=regel.inkoopprijs_inclusief_per_kilo valuta=regel.aankoop.valuta %}</td><td>{% if regel.binnen %}Binnen{% else %}Besteld{% endif %}</td></tr>{% endfor %}
 </tbody></table></div>{% else %}<p class="muted">Geen aankopen geregistreerd.</p>{% endif %}</section>
 {% endif %}
 {% endblock %}

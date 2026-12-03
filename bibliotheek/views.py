@@ -140,7 +140,7 @@ def detail(request, pk):
     elif tab == "proefprints":
         context["proeven"] = _proefprints().filter(filament=kleur)
     elif tab == "aankopen":
-        regels = kleur.aankoopregels.select_related("aankoop__leverancier").order_by("-aankoop__datum", "-pk")
+        regels = kleur.aankoopregels.select_related("aankoop__leverancier").prefetch_related("aankoop__regels").order_by("-aankoop__datum", "-pk")
         context.update(regels=regels, grafieken=prijsgrafieken(regels))
     else:
         _opdrachten_bij_kleuren([kleur])

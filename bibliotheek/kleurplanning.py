@@ -7,7 +7,10 @@ from .models import Filament, Rol
 def rolkosten(rol, gram):
     regel = rol.aankoopregel
     if regel and regel.gewicht_gram and regel.prijs_per_rol is not None:
-        kosten = (regel.prijs_per_rol * gram / regel.gewicht_gram).quantize(
+        prijs = regel.inkoopprijs_inclusief_per_rol
+        if prijs is None:
+            prijs = regel.prijs_per_rol
+        kosten = (prijs * gram / regel.gewicht_gram).quantize(
             Decimal("0.01"), rounding=ROUND_HALF_UP,
         )
         return kosten, regel.aankoop.valuta
