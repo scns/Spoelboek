@@ -254,3 +254,5 @@ legend { font-weight: 700; margin-bottom: .5rem }
 @media print {
     .app .zijbalk { position: static }
 }
+
+.printer-camera { display: block; width: min(100%, 56rem); aspect-ratio: 16 / 9; background: #17251f; border-radius: .75rem; }

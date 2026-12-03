@@ -10,6 +10,7 @@ BESTANDEN = {
     "filament.webp": "image/webp",
     "klant.js": "text/javascript; charset=utf-8",
     "cfs-live.js": "text/javascript; charset=utf-8",
+    "printer-camera.js": "text/javascript; charset=utf-8",
     "rolscanner.js": "text/javascript; charset=utf-8",
 }
 

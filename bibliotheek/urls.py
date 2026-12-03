@@ -12,6 +12,7 @@ from . import printerimport, rolscanner
 from . import voorraadcontrole
 
 from . import creality, printerposities, rolreserveringen
+from . import printercamera
 from . import materiaalposities
 from . import verkoopdocumenten
 from . import werkbon
@@ -48,6 +49,7 @@ urlpatterns = [
     path("printers/<int:pk>/printimport/", printerimport.overzicht, name="printer_import"),
     path("printers/", stamgegevens.overzicht, {"soort": "printer"}, name="printers"),
     path("printers/<int:pk>/cfs/", creality.overzicht, name="creality_cfs"),
+    path("printers/<int:pk>/camera/", printercamera.verbinden, name="printer_camera"),
     path("cfs/metingen/<int:pk>/boeken/", cfs_boeken.bevestigen, name="cfs_boeking"),
     path("printers/<int:pk>/posities/", printerposities.posities, name="printer_posities"),
     path("printers/<int:pk>/posities/<int:positie_pk>/", printerposities.posities, name="printer_positie_bewerken"),
