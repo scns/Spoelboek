@@ -383,6 +383,36 @@ class OpdrachtFilament(models.Model):
         return (self.gram * self.prijs_per_kg / 1000).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
+class Printpoging(models.Model):
+    class Uitkomst(models.TextChoices):
+        GESLAAGD = "geslaagd", "Geslaagd"
+        MISLUKT = "mislukt", "Mislukt"
+
+    opdracht = models.ForeignKey(Opdracht, on_delete=models.CASCADE, related_name="printpogingen")
+    printer = models.ForeignKey(Printer, on_delete=models.PROTECT)
+    datum = models.DateField()
+    printuren = models.DecimalField(max_digits=7, decimal_places=2, validators=[MinValueValidator(0)])
+    uurtarief = models.DecimalField(max_digits=9, decimal_places=2, validators=[MinValueValidator(0)])
+    valuta = models.CharField(max_length=3)
+    uitkomst = models.CharField(max_length=10, choices=Uitkomst.choices)
+    notities = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-datum", "-pk"]
+
+    def __str__(self):
+        return f"Printpoging {self.pk}"
+
+    @property
+    def kosten(self):
+        boekingen = list(self.boekingen.all())
+        if not boekingen or any(boeking.kosten is None or boeking.valuta != self.valuta for boeking in boekingen):
+            return None
+        return (self.printuren * self.uurtarief + sum(boeking.kosten for boeking in boekingen)).quantize(
+            Decimal("0.01"), rounding=ROUND_HALF_UP,
+        )
+
+
 class Verbruik(models.Model):
     tijdstip = models.DateTimeField(auto_now_add=True)
     verplaatst_op = models.DateTimeField(null=True, editable=False)
@@ -392,6 +422,8 @@ class Verbruik(models.Model):
     rolnummer = models.PositiveBigIntegerField()
     filamentnaam = models.CharField(max_length=260)
     opdracht = models.ForeignKey(Opdracht, on_delete=models.PROTECT, null=True, blank=True, related_name="verbruik")
+    printpoging = models.ForeignKey(Printpoging, on_delete=models.SET_NULL, null=True, blank=True,
+                                     related_name="boekingen")
     projectnaam = models.CharField(max_length=160, blank=True)
     gram = models.PositiveIntegerField(validators=[MinValueValidator(1)])
     restgewicht_voor = models.PositiveIntegerField(null=True)

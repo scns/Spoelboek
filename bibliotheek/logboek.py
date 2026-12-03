@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from .models import Aankoop, AlgemeneInstellingen, Berekening3MF, Factuur, Filament, Klant, Logboekregel, Opdracht, Opslaglocatie, Printer, Printerpositie, ProjectCategorie, Proefprint, Rol, Spoeltype, VasteRolreservering, Verbruik
+from .models import Aankoop, AlgemeneInstellingen, Berekening3MF, Factuur, Filament, Klant, Logboekregel, Opdracht, Opslaglocatie, Printer, Printerpositie, Printpoging, ProjectCategorie, Proefprint, Rol, Spoeltype, VasteRolreservering, Verbruik
 
 
 def momentopname(record):
@@ -65,7 +65,7 @@ def registreer(request, record, actie, voor=None):
         naam = "Algemene instellingen"
     elif isinstance(record, Berekening3MF):
         naam = f"3MF-project #{record.pk} · {record.naam}"
-    elif isinstance(record, (Klant, Opslaglocatie, Printer, Printerpositie, Spoeltype, VasteRolreservering, ProjectCategorie)):
+    elif isinstance(record, (Klant, Opslaglocatie, Printer, Printerpositie, Spoeltype, VasteRolreservering, ProjectCategorie, Printpoging)):
         naam = f"{record._meta.verbose_name.capitalize()} #{record.pk} · {record}"
     elif isinstance(record, Opdracht):
         naam = f"Opdracht · {record.weergavenaam}"

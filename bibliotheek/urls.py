@@ -16,7 +16,7 @@ from . import materiaalposities
 from . import verkoopdocumenten
 from . import werkbon
 from . import backups
-from . import printvoorcontrole
+from . import printpogingen, printvoorcontrole
 from . import voorraadfilters
 from . import catalogusvergelijking, voorraadimport
 from . import spoeltypes, werkplaats
@@ -84,6 +84,8 @@ urlpatterns = [
     path("rol/<int:pk>/verbruik/", opdrachten.verbruik_boeken, name="verbruik_boeken"),
     path("rol/<int:pk>/qr/", views.rol_qr, name="rol_qr"),
     path("voorraadplanning/", voorraadplanning.overzicht, name="voorraadplanning"),
+    path("orderboek/<int:pk>/printpogingen/", printpogingen.beheren, name="printpogingen"),
+    path("orderboek/<int:pk>/printpogingen/<int:poging_pk>/", printpogingen.beheren, name="printpoging_bewerken"),
     path("orderboek/<int:pk>/werkbon/", werkbon.afdrukken, name="opdracht_werkbon"),
     path("orderboek/<int:pk>/offerte/", verkoopdocumenten.document, name="opdracht_offerte"),
     path("orderboek/<int:pk>/factuur/", verkoopdocumenten.document, {"factuur": True}, name="opdracht_factuur"),
