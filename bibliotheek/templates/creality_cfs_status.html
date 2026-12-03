@@ -7,7 +7,7 @@
 <p>Opdracht <a href="{% url 'opdracht_detail' printopdracht.pk %}">{{ printopdracht }}</a> · {{ printopdracht.naam }}</p>
 {% endif %}
 {% if printinfo.actief and printinfo.voortgang != None %}
-<label>{% if printinfo.laagvoortgang %}Laagvoortgang{% else %}Voortgang{% endif %}
+<label>{% if printinfo.laagvoortgang %}Laagvoortgang{% else %}Voortgang{% if printinfo.voortgangsbron %} ({{ printinfo.voortgangsbron }}){% endif %}{% endif %}
 <progress value="{{ printinfo.voortgang }}" max="100"></progress> {{ printinfo.voortgang }}%</label>
 {% endif %}
 {% if printinfo.actief %}

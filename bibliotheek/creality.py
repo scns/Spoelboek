@@ -102,7 +102,7 @@ def cfs_status(adres):
                     if box_tijd is None:
                         einde = min(einde, monotonic() + 0.65)
                     box_tijd = monotonic()
-                if dozen is not None and {"nozzleTemp", "bedTemp0", "printFileName", "printLeftTime"} <= eigenschappen.keys():
+                if dozen is not None and {"nozzleTemp", "bedTemp0", "printFileName", "printLeftTime", "printProgress"} <= eigenschappen.keys():
                     break
     except (OSError, WebSocketException, ValueError):
         pass
@@ -264,13 +264,16 @@ def _printinfo(objecten, creality):
     bestand = status.get("filename")
     naam = _bestandsnaam(bestand)
     zelfde_bestand = bool(naam and naam == _bestandsnaam(creality.get("printFileName")))
-    factor = _object_getal(objecten, "display_status", "progress", 1)
-    if factor is None and actief and zelfde_bestand:
+    factor = None
+    if actief and zelfde_bestand:
         for veld in ("printProgress", "dProgress"):
             percentage = _decimaal(creality.get(veld), 100)
             if percentage is not None:
                 factor = percentage / 100
                 break
+    voortgangsbron = "Creality" if factor is not None else "Moonraker"
+    if factor is None:
+        factor = _object_getal(objecten, "display_status", "progress", 1)
     if factor is None:
         factor = _object_getal(objecten, "virtual_sdcard", "progress", 1)
     laagvoortgang = factor is None and laagfactor is not None
@@ -293,6 +296,7 @@ def _printinfo(objecten, creality):
     return {"label": labels.get(status.get("state"), "Status onbekend"),
             "bestand": naam[:150],
             "voortgang": round(factor * 100) if factor is not None else None, "laagvoortgang": laagvoortgang,
+            "voortgangsbron": voortgangsbron if factor is not None and not laagvoortgang else "",
             "laag": huidig, "lagen": totaal, "actief": actief, "verstreken": _duurtekst(verstreken),
             "resterend": _duurtekst(resterend), "resterend_geschat": geschat,
             "temperaturen": _temperaturen(objecten, creality),
