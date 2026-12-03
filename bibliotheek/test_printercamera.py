@@ -3,7 +3,7 @@ import json
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from .models import Printer
@@ -44,3 +44,23 @@ class PrintercameraTests(TestCase):
         self.assertEqual((methode, pad), ("POST", "/call/webrtc_local"))
         self.assertEqual(json.loads(base64.b64decode(gegevens)), {"type": "offer", "sdp": AANBOD})
         printer.close.assert_called_once()
+
+    @override_settings(GO2RTC_URL="http://127.0.0.1:1984")
+    @patch("bibliotheek.printercamera.HTTPConnection")
+    def test_serverbeeld_is_alleen_voor_ingelogde_kijkers(self, http):
+        printer = Printer.objects.get()
+        url = reverse("printer_camera_beeld", args=[printer.pk])
+        self.assertEqual(self.client.get(url).status_code, 302)
+        http.assert_not_called()
+        self.client.force_login(get_user_model().objects.create_user("test"))
+        upstream = http.return_value.getresponse.return_value
+        upstream.status = 200
+        upstream.getheader.return_value = "image/jpeg"
+        upstream.read.return_value = b"\xff\xd8test\xff\xd9"
+        antwoord = self.client.get(url, {"src": "negeer"})
+        self.assertEqual(antwoord.status_code, 200)
+        self.assertEqual(antwoord.headers["Content-Type"], "image/jpeg")
+        self.assertIn("no-store", antwoord.headers["Cache-Control"])
+        http.return_value.request.assert_called_once_with("GET", "/api/frame.jpeg?src=creality_k2_192_168_99_9")
+        upstream.read.return_value = b"geen jpeg"
+        self.assertEqual(self.client.get(url).status_code, 502)

@@ -7,6 +7,7 @@ from ipaddress import ip_address, ip_network
 from time import monotonic, time
 from urllib.parse import quote
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.utils.timezone import now
@@ -417,7 +418,7 @@ def overzicht(request, pk):
     automatisch = request.GET.get("live") == "1"
     sjabloon = "creality_cfs_status.html" if request.GET.get("fragment") == "1" else "creality_cfs.html"
     return render(request, sjabloon, {
-        "printer": printer, "fout": fout, "automatisch": automatisch,
+        "printer": printer, "servercamera": bool(settings.GO2RTC_URL), "fout": fout, "automatisch": automatisch,
         "printinfo": printinfo, "printopdracht": _opdracht_bij_print(printer, printinfo),
         "boxweergave": [(box, sleuven, telemetrie.get("klimaat", {}).get(str(box), {}))
                         for box, sleuven in per_box.items()],

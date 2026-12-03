@@ -12,12 +12,14 @@
 <form class="actions" method="post" action="{% url 'printer_camera' printer.pk %}" hidden>
 {% csrf_token %}
 <button class="secondary" type="submit">Camera starten</button>
+{% if servercamera %}<button class="secondary" type="button" data-beeld-url="{% url 'printer_camera_beeld' printer.pk %}">Beeld via server</button>{% endif %}
 <button class="secondary" type="button" data-stop hidden>Camera stoppen</button>
 </form>
 <p role="status"></p>
 <video class="printer-camera" controls muted playsinline hidden aria-label="Livebeeld van de printer"></video>
+{% if servercamera %}<img class="printer-camera" hidden alt="Camerabeeld van de printer">{% endif %}
 </section>
-<script src="{% url 'vormgeving' 'printer-camera.js' %}?v=1" defer></script>
+<script src="{% url 'vormgeving' 'printer-camera.js' %}?v=2" defer></script>
 {% endif %}
 {% include "creality_cfs_status.html" %}
 {% endblock %}

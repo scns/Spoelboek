@@ -476,3 +476,24 @@ Activeer de timer met `sudo systemctl daemon-reload` en
 `sudo systemctl enable --now spoelboek-backup.timer`. Test de eerste back-up
 met `sudo systemctl start spoelboek-backup.service`. De pagina
 **Back-up en herstel** toont de laatste geslaagde back-up.
+
+### K2-camerabeeld via go2rtc
+
+Als directe WebRTC geen beeld geeft, kan Spoelboek via een lokale go2rtc-server
+periodiek JPEG-beelden ophalen. Dit werkt ook via een HTTPS-tunnel naar Spoelboek.
+Stel `SPOELBOEK_GO2RTC_URL=http://127.0.0.1:1984` in voor de Spoelboek-dienst
+of vul het lokale adres van je bestaande go2rtc-server in. Herstart Spoelboek.
+
+Voor een K2 op `192.168.99.9` kan de go2rtc-configuratie er zo uitzien:
+
+```yaml
+streams:
+  creality_k2_192_168_99_9:
+    - "webrtc:http://192.168.99.9:8000/call/webrtc_local#format=creality"
+    - "ffmpeg:creality_k2_192_168_99_9#video=mjpeg"
+```
+
+Pas het adres en de streamnaam aan je printer aan. Voor JPEG-omzetting heeft
+go2rtc FFmpeg nodig. Kies op de live printerpagina **Beeld via server**.
+Als de directe verbinding vastloopt en go2rtc is ingesteld, probeert
+Spoelboek dit beeld automatisch te openen.
