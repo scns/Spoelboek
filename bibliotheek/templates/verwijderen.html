@@ -9,6 +9,7 @@
 <a class="button secondary" href="{{ annuleren }}">Terug</a>
 {% else %}
 {% if uitleg %}<p>{{ uitleg }}</p>{% endif %}
+{% if gekoppelde_orders %}<p>Deze orders worden losgekoppeld.</p>{% include "project_orders.html" %}{% endif %}
 <p>Deze actie is definitief.</p>
 <form method="post" class="actions">
 {% csrf_token %}

@@ -4,6 +4,11 @@
 <div class="row between"><h1>{{ project.naam }}</h1><a class="button secondary" href="{% url 'project3mf_download' project.pk %}">Origineel downloaden</a></div>
 {% include "project_categorieen.html" %}
 <p><a href="{% url 'project3mf_categorie' project.pk %}">Categorieën wijzigen</a> · <a href="{% url 'project3mf_naam' project.pk %}">Naam wijzigen</a> · <a href="{% url 'project3mf_verwijderen' project.pk %}">Project verwijderen</a></p>
+<form method="post" class="actions" action="{% url 'project3mf_archiveren' project.pk %}">
+{% csrf_token %}{% if project.gearchiveerd %}<span>Gearchiveerd</span>{% endif %}
+<button class="secondary" name="archief" value="{% if project.gearchiveerd %}0{% else %}1{% endif %}">{% if project.gearchiveerd %}Uit archief halen{% else %}Archiveren{% endif %}</button>
+</form>
+{% if gekoppelde_orders %}<section class="panel"><h2>Gekoppelde orders</h2>{% include "project_orders.html" %}</section>{% endif %}
 <div class="split">
 <section class="panel">
 <h2>Voorbeeld</h2>
@@ -38,7 +43,7 @@
 <a href="{{ stl_opdracht_url }}">STL-totaal gebruiken in nieuwe opdracht{% if project.berekening %} met de opgeslagen kleurplanning{% endif %}</a>
 </div>
 {% endif %}
-{% if project.stl_bestandsnaam %}<p><a href="{% url 'project3mf_stl_download' project.pk %}">Originele STL downloaden</a></p>{% endif %}
+{% if project.stl_bestandsnaam %}<p><a href="{% url 'project3mf_stl_download' project.pk %}">Originele STL downloaden</a> · <a href="{% url 'project3mf_stl_verwijderen' project.pk %}">STL-bestand verwijderen</a></p>{% endif %}
 <p class="muted">Het STL-totaal is een aparte raming. De grammen per kleur komen uit de 3MF of uit je invoer.</p>
 </section>
 {% if project.berekening %}

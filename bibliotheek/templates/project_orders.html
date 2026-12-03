@@ -1,0 +1,1 @@
+<ul>{% for order in gekoppelde_orders %}<li><a href="{% url 'opdracht_detail' order.pk %}">{{ order.weergavenaam }}</a> · {{ order.get_status_display }}</li>{% endfor %}</ul>

@@ -424,6 +424,7 @@ class Berekening3MF(models.Model):
     preview = models.BinaryField(default=bytes)
     sleuven = models.JSONField(default=list)
     berekening = models.JSONField(default=dict, blank=True)
+    gearchiveerd = models.BooleanField(default=False)
     toegevoegd = models.DateTimeField(auto_now_add=True)
     bijgewerkt = models.DateTimeField(auto_now=True)
 

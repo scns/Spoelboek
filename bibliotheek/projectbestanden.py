@@ -7,16 +7,16 @@ from django.contrib.auth.decorators import login_required
 from django.core import signing
 from django.core.paginator import Paginator
 from django.http import FileResponse, Http404
-from django.db import transaction
-from django.db.models import Case, Value, When
+from django.db import IntegrityError, transaction
+from django.db.models import Case, Q, Value, When
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
 from .drie_mf import analyseer
 from .kleurplanning import voorraadplan
 from .logboek import momentopname, registreer
-from .models import Berekening3MF, Filament, ProjectCategorie
+from .models import Berekening3MF, Filament, Opdracht, ProjectCategorie
 from .opdrachten import PLAN_SALT, STLForm
 from .stl import materiaalraming
 
@@ -150,7 +150,12 @@ def projecten(request):
                 form.bewaar_categorieen(project)
                 registreer(request, project, "Toegevoegd")
             return redirect("project3mf", pk=project.pk)
-    lijst = _projecten().defer("sleuven")
+    zoekterm = request.GET.get("q", "").strip()[:255]
+    archief = request.GET.get("archief") == "1"
+    lijst = _projecten().defer("sleuven").filter(gearchiveerd=archief)
+    if zoekterm:
+        lijst = lijst.filter(Q(naam__icontains=zoekterm) | Q(bestandsnaam__icontains=zoekterm) |
+                            Q(stl_bestandsnaam__icontains=zoekterm))
     categorieen = list(ProjectCategorie.objects.all())
     categorie = request.GET.get("categorie", "")
     filter_keuze = request.GET.get("filter", "")
@@ -168,7 +173,9 @@ def projecten(request):
     return render(request, "projecten3mf.html", {
         "form": form, "pagina": pagina, "categorieen": categorieen,
         "categorie": categorie, "zonder_categorie": filter_keuze == "zonder",
-        "filters": urlencode({"categorie": categorie, "filter": filter_keuze}),
+        "zoekterm": zoekterm, "archief": archief,
+        "filters": urlencode({"categorie": categorie, "filter": filter_keuze, "q": zoekterm, "archief": int(archief)}),
+        "zonder_filters": urlencode({"filter": "zonder", "q": zoekterm, "archief": int(archief)}),
     })
 
 
@@ -202,7 +209,7 @@ def project_detail(request, pk):
     elif project.stl_raming:
         stl_opdracht_url = f"{url}?{urlencode({'gram': project.stl_raming['gram'], 'project': project.pk})}"
     return render(request, "project3mf.html", {
-        "project": project, "form": form, "sleufvelden": form.sleufvelden(project.sleuven),
+        "project": project, "gekoppelde_orders": _gekoppelde_orders(project.pk), "form": form, "sleufvelden": form.sleufvelden(project.sleuven),
         "opdracht_url": opdracht_url, "stl_opdracht_url": stl_opdracht_url,
     })
 
@@ -263,6 +270,101 @@ def project_berekening_wissen(request, pk, soort):
     })
 
 
+def _gekoppelde_orders(pk):
+    return Opdracht.objects.filter(project_3mf_id=pk).only("ordernummer", "naam", "status")
+
+
+@login_required
+@require_POST
+@transaction.atomic
+def project_archiveren(request, pk):
+    project = get_object_or_404(Berekening3MF.objects.defer("origineel", "stl_origineel", "preview").select_for_update(), pk=pk)
+    waarde = request.POST.get("archief")
+    if waarde not in {"0", "1"}:
+        return redirect("project3mf", pk=pk)
+    gearchiveerd = waarde == "1"
+    if project.gearchiveerd != gearchiveerd:
+        voor = momentopname(project)
+        project.gearchiveerd = gearchiveerd
+        project.save(update_fields=["gearchiveerd", "bijgewerkt"])
+        registreer(request, project, "Bewerkt", voor)
+    return redirect("project3mf", pk=pk)
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def project_stl_verwijderen(request, pk):
+    project = get_object_or_404(Berekening3MF.objects.defer("origineel", "stl_origineel", "preview").select_for_update(), pk=pk)
+    if not project.stl_bestandsnaam:
+        return redirect("project3mf", pk=pk)
+    if request.method == "POST":
+        voor = momentopname(project)
+        project.stl_bestandsnaam = ""
+        project.stl_origineel = b""
+        project.stl_raming = {}
+        project.save(update_fields=["stl_bestandsnaam", "stl_origineel", "stl_raming", "bijgewerkt"])
+        registreer(request, project, "Bewerkt", voor)
+        return redirect("project3mf", pk=pk)
+    return render(request, "verwijderen.html", {
+        "soort": "STL-bestand", "naam": project.stl_bestandsnaam,
+        "uitleg": "Het STL-bestand en de STL-totaalraming worden gewist. Het 3MF-bestand en de kleurberekening blijven beschikbaar.",
+        "annuleren": reverse("project3mf", args=[pk]),
+    })
+
+
+class ProjectCategorieBeheerForm(forms.Form):
+    naam = forms.CharField(max_length=100, required=False, label="Nieuwe naam")
+    doel = forms.ModelChoiceField(queryset=ProjectCategorie.objects.none(), required=False, label="Samenvoegen met")
+
+    def __init__(self, *args, categorie=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["naam"].initial = categorie.naam
+        self.fields["doel"].queryset = ProjectCategorie.objects.exclude(pk=categorie.pk)
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def categoriebeheer(request, pk=None):
+    categorie = get_object_or_404(ProjectCategorie, pk=pk) if pk else None
+    form = ProjectCategorieBeheerForm(request.POST if request.method == "POST" else None, categorie=categorie) if categorie else None
+    if form is not None and form.is_valid():
+        actie = request.POST.get("actie")
+        naam = form.cleaned_data["naam"]
+        doel = form.cleaned_data["doel"]
+        try:
+            with transaction.atomic():
+                bron = get_object_or_404(ProjectCategorie.objects.select_for_update(), pk=pk)
+                voor = momentopname(bron)
+                if actie == "hernoemen" and naam:
+                    bron.naam, bron.sleutel = naam, naam.casefold()
+                    bron.save(update_fields=["naam", "sleutel"])
+                    registreer(request, bron, "Bewerkt", voor)
+                elif actie == "samenvoegen" and doel:
+                    doel = get_object_or_404(ProjectCategorie.objects.select_for_update(), pk=doel.pk)
+                    for project in bron.projecten.defer("origineel", "stl_origineel", "preview").iterator():
+                        project_voor = momentopname(project)
+                        project.categorieen.add(doel)
+                        project.categorieen.remove(bron)
+                        registreer(request, project, "Bewerkt", project_voor)
+                    registreer(request, bron, "Verwijderd", voor)
+                    bron.delete()
+                elif actie == "verwijderen" and not bron.projecten.exists():
+                    registreer(request, bron, "Verwijderd", voor)
+                    bron.delete()
+                else:
+                    raise forms.ValidationError("Vul een naam in of kies een doelcategorie. Alleen lege categorieën kunnen worden verwijderd.")
+        except IntegrityError:
+            form.add_error("naam", "Deze categorienaam bestaat al. Gebruik Samenvoegen.")
+        except forms.ValidationError as fout:
+            form.add_error(None, fout)
+        else:
+            return redirect("projectcategorieen")
+    return render(request, "projectcategoriebeheer.html", {
+        "categorieen": ProjectCategorie.objects.all(), "categorie": categorie, "form": form,
+    })
+
+
 @login_required
 @require_http_methods(["GET", "POST"])
 def project_verwijderen(request, pk):
@@ -278,6 +380,7 @@ def project_verwijderen(request, pk):
     return render(request, "verwijderen.html", {
         "soort": "3MF-project",
         "naam": project.naam,
+        "gekoppelde_orders": _gekoppelde_orders(pk),
         "uitleg": (
             "Het originele 3MF-bestand, de voorbeeldafbeelding, de berekeningen en een eventueel "
             "gekoppeld STL-bestand worden verwijderd. Gekoppelde opdrachten blijven bestaan "

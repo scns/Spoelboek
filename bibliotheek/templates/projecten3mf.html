@@ -1,18 +1,20 @@
 {% extends "basis.html" %}
 {% block inhoud %}
 <p><a href="{% url 'orderboek' %}">Orderboek</a></p>
-<h1>3MF-projecten</h1>
+<div class="row between"><h1>3MF-projecten</h1><a href="{% url 'projectcategorieen' %}">Categorieën beheren</a></div>
 <form method="post" enctype="multipart/form-data" class="panel stack narrow">
 {% csrf_token %}{{ form.as_div }}
 <button>Importeren en bewaren</button>
 </form>
 <form class="panel row filters" method="get">
+<label class="search">Zoeken<input name="q" type="search" value="{{ zoekterm }}" placeholder="Projectnaam of bestandsnaam"></label>
+<label>Weergave<select name="archief"><option value="0">Actief</option><option value="1"{% if archief %} selected{% endif %}>Archief</option></select></label>
 <label>Categorie<select name="categorie">
 <option value="">Alle categorieën</option>
 {% for optie in categorieen %}<option value="{{ optie.naam }}" {% if optie.naam == categorie %}selected{% endif %}>{{ optie.naam }}</option>{% endfor %}
 </select></label>
 <button>Filteren</button>
-<a href="?filter=zonder" {% if zonder_categorie %}aria-current="true"{% endif %}>Zonder categorie</a>
+<a href="?{{ zonder_filters }}" {% if zonder_categorie %}aria-current="true"{% endif %}>Zonder categorie</a>
 </form>
 <div class="grid">
 {% for project in pagina %}

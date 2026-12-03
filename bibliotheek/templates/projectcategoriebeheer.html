@@ -1,0 +1,18 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<p><a href="{% url 'projecten3mf' %}">3MF-projecten</a></p>
+<h1>Categorieën beheren</h1>
+{% if form %}
+<section class="panel narrow">
+<h2>{{ categorie }}</h2>
+<form method="post" class="stack">{% csrf_token %}{{ form.non_field_errors }}
+{{ form.naam.as_field_group }}<button name="actie" value="hernoemen">Hernoemen</button>
+{{ form.doel.as_field_group }}
+<p>Alle projecten uit {{ categorie }} krijgen de doelcategorie. De oude categorie vervalt.</p>
+<button name="actie" value="samenvoegen">Samenvoegen</button>
+{% if not categorie.projecten.exists %}<button class="secondary" name="actie" value="verwijderen">Lege categorie verwijderen</button>{% endif %}
+</form>
+</section>
+{% endif %}
+<ul>{% for item in categorieen %}<li><a href="{% url 'projectcategorie_bewerken' item.pk %}">{{ item }}</a></li>{% empty %}<li>Geen categorieën.</li>{% endfor %}</ul>
+{% endblock %}
