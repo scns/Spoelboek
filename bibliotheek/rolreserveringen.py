@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib.auth.decorators import login_required
 from django.db import OperationalError, transaction
+from django.db.models import Max
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -18,7 +19,9 @@ class VasteRolForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.fields["rol"].queryset = Rol.objects.op_voorraad().filter(
             filament=filament, restgewicht_gram__gt=0,
-        ).select_related("filament", "opslagplek__locatie", "printerpositie__printer").order_by("pk")
+        ).select_related("filament", "opslagplek__locatie", "printerpositie__printer").annotate(
+            laatst_gedroogd_op=Max("droogbeurten__gedroogd_op"),
+        ).order_by("pk")
 
 
 @login_required
