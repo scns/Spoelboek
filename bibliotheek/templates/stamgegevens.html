@@ -23,12 +23,12 @@
 {% if soort == "printer" %}
 <td>{{ record.type_printer|default:"—" }}</td><td>{% include "bedrag.html" with bedrag=record.kostprijs_per_uur valuta=record.valuta %}</td>
 <td>{{ record.aantal }}</td>
-<td><a href="{% url 'printer_bewerken' record.pk %}">Bewerken</a> · <a href="{% url 'printer_posities' record.pk %}">Geladen rollen</a>{% if record.printimport %} · <a href="{% url 'printer_import' record.pk %}">Printverbruik ophalen</a>{% endif %}{% if record.creality_ip %} · <a href="{% url 'creality_cfs' record.pk %}?live=1">Live printerstatus</a>{% endif %} · <a href="{% url 'opdracht_nieuw' %}?printer={{ record.pk }}">Nieuwe opdracht</a></td>
+<td><a href="{% url 'printer_bewerken' record.pk %}">Bewerken</a> · <a href="{% url 'printer_posities' record.pk %}">Geladen rollen</a>{% if record.printimport %} · <a href="{% url 'printer_import' record.pk %}">Printverbruik ophalen</a>{% endif %}{% if record.creality_ip %} · <a href="{% url 'creality_cfs' record.pk %}?live=1">Live printerstatus</a>{% endif %} · <a href="{% url 'opdracht_nieuw' %}?printer={{ record.pk }}">Nieuwe opdracht</a> · <a href="{% url 'printer_verwijderen' record.pk %}">Verwijderen</a></td>
 {% else %}
 <td>{{ record.contactpersoon|default:"—" }}</td>
 <td>{{ record.email }}{% if record.telefoon %}<br>{{ record.telefoon }}{% endif %}</td>
 <td><a href="{% url 'orderboek' %}?klant={{ record.pk }}">{{ record.aantal }} bekijken</a></td>
-<td><a href="{% url 'klant_bewerken' record.pk %}">Bewerken</a> · <a href="{% url 'opdracht_nieuw' %}?klant={{ record.pk }}">Nieuwe opdracht</a> · <a href="{% url 'klant_verzendlabel' record.pk %}">Verzendlabel</a></td>
+<td><a href="{% url 'klant_bewerken' record.pk %}">Bewerken</a> · <a href="{% url 'opdracht_nieuw' %}?klant={{ record.pk }}">Nieuwe opdracht</a> · <a href="{% url 'klant_verzendlabel' record.pk %}">Verzendlabel</a> · <a href="{% url 'klant_verwijderen' record.pk %}">Verwijderen</a></td>
 {% endif %}
 </tr>
 {% endfor %}</tbody>
