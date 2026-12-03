@@ -114,6 +114,32 @@ class Aankoopregel(models.Model):
         return None
 
 
+    @property
+    def inkoopprijs_inclusief_per_rol(self):
+        if self.prijs_per_rol is None:
+            return None
+        aankoop = self.aankoop
+        if not (aankoop.verzending or aankoop.korting or aankoop.kortingspercentage):
+            return self.prijs_per_rol
+        totaal = aankoop.totaal
+        if totaal is None or totaal < 0:
+            return None
+        subtotaal = aankoop.filamentbedrag
+        if subtotaal:
+            aandeel = self.prijs_per_rol / subtotaal
+        else:
+            aantal = sum(regel.aantal for regel in aankoop.regels.all())
+            if not aantal:
+                return None
+            aandeel = Decimal(1) / aantal
+        return totaal * aandeel
+
+    @property
+    def inkoopprijs_inclusief_per_kilo(self):
+        prijs = self.inkoopprijs_inclusief_per_rol
+        return prijs * 1000 / self.gewicht_gram if prijs is not None and self.gewicht_gram else None
+
+
 class RollenQuerySet(models.QuerySet):
     def binnen(self):
         return self.exclude(aankoopregel__binnen=False)

@@ -27,11 +27,13 @@ from .voorraadplanning import ACTIEVE_STATUSSEN, geraakte_opdrachten, voorraadpl
 def _laatste_prijsregels():
     return Aankoopregel.objects.filter(prijs_per_rol__isnull=False).order_by(
         "-aankoop__datum", "-aankoop_id", "-pk",
-    ).select_related("aankoop__leverancier")
+    ).select_related("aankoop__leverancier").prefetch_related("aankoop__regels")
 
 
 def _inkoopprijs_per_kg(regel):
-    prijs = regel.prijs_per_kilo if regel else None
+    prijs = regel.inkoopprijs_inclusief_per_kilo if regel else None
+    if prijs is None and regel:
+        prijs = regel.prijs_per_kilo
     if prijs is None or prijs > Decimal("9999999.99"):
         return None
     return prijs.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
