@@ -351,6 +351,18 @@ class Opdracht(models.Model):
 
     class Meta:
         ordering = ["-datum", "-pk"]
+        constraints = [
+            models.UniqueConstraint(
+                models.functions.Lower("ordernummer"),
+                condition=~models.Q(ordernummer=""),
+                name="uniek_opdrachtnummer",
+            ),
+            models.UniqueConstraint(
+                models.functions.Lower(models.functions.Substr("ordernummer", 5)),
+                condition=models.Q(ordernummer__istartswith="OFF-") | models.Q(ordernummer__istartswith="ORD-"),
+                name="uniek_opdrachtnummer_zonder_prefix",
+            ),
+        ]
 
     def __str__(self):
         return self.ordernummer or self.naam
