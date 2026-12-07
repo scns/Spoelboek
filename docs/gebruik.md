@@ -222,11 +222,16 @@ wijziging in de algemene instellingen verschijnt in het logboek.
 
 ### Een opdracht van offerte tot levering
 
-Spoelboek kent automatisch een nummer toe, bijvoorbeeld `OFF-202612-0001`
-voor een offerte of `ORD-202612-0001` voor een order. Beide reeksen beginnen
-per maand bij 0001 en gebruiken de maand van de opdrachtdatum. Bij het omzetten
-van een offerte naar een order krijgt de opdracht een nieuw ORD-nummer.
-Eerder handmatig ingevulde nummers blijven behouden.
+Spoelboek gebruikt per maand één volgnummerreeks voor offertes en orders.
+De maand komt uit de opdrachtdatum op het moment van nummeruitgifte. Als
+`OFF-202612-0002` een order wordt, krijgt die de aanduiding
+`ORD-202612-0002`. De maand en het volgnummer blijven gelijk, ook als je
+later de opdrachtdatum wijzigt.
+
+Bij het bijwerken behoudt een bestaande order bij een botsing voorrang
+op een offerte met dezelfde nummerbasis. De gewijzigde nummers staan in
+het logboek. Het nummer in een eerder vastgelegde offertemomentopname
+blijft bewaard.
 
 1. Open **Verkoop → Orderboek** en kies **Opdracht toevoegen**.
 2. Kies eventueel een klant en printer. Geef de opdracht een status en stel zo
