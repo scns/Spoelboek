@@ -1,25 +1,13 @@
 {% extends "basis.html" %}
 {% block inhoud %}
-<p><a href="{% url 'orderboek' %}">Orderboek</a></p>
-<div class="row between"><h1>{{ opdracht.weergavenaam }}</h1><div class="actions"><a class="button" href="{% url 'opdracht_bewerken' opdracht.pk %}">Opdracht bewerken</a><a href="{% url 'opdracht_verwijderen' opdracht.pk %}">Opdracht verwijderen</a></div></div>
-<p><a href="{% url 'opdracht_werkbon' opdracht.pk %}">Werkbon openen</a></p>
-<div class="actions"><a href="{% url 'opdracht_offerte' opdracht.pk %}">Offerte als PDF</a>
-{% if opdracht.factuur %}
-<a href="{% url 'opdracht_factuur' opdracht.pk %}">Factuur {{ opdracht.factuur.nummer }} downloaden</a>
-<span>{% if opdracht.factuur.betaald_op %}Betaald op {{ opdracht.factuur.betaald_op|date:"d-m-Y" }}{% else %}Openstaand{% endif %}</span>
-<form method="post" action="{% url 'factuur_betaalstatus' opdracht.pk %}">{% csrf_token %}<button class="secondary" name="betaald" value="{% if opdracht.factuur.betaald_op %}0{% else %}1{% endif %}">{% if opdracht.factuur.betaald_op %}Markeer als openstaand{% else %}Markeer als betaald{% endif %}</button></form>
-{% elif opdracht.klant_id and opdracht.status != "offerte" and opdracht.status != "geannuleerd" %}<a href="{% url 'opdracht_factuur' opdracht.pk %}">Factuur uitreiken</a>{% endif %}</div>
-<p><a href="{% url 'printpogingen' opdracht.pk %}">Printpogingen bekijken of toevoegen</a></p>
-{% if opdracht.project_3mf_id and opdracht.printer_id %}<p><a href="{% url 'opdracht_printer_controle' opdracht.pk %}">Printer en geladen rollen controleren</a></p>{% endif %}
-{% include "opdracht_status.html" %}
-<p>{{ opdracht.datum }}{% if opdracht.klant %} · {{ opdracht.klant }}{% endif %}{% if opdracht.printer %} · {{ opdracht.printer }}{% endif %}{% if opdracht.leverdatum %} · Leveren op {{ opdracht.leverdatum }}{% endif %}</p>
+{% include "opdracht_kop.html" %}
 {% if opdracht.status == "gereed" or opdracht.status == "verzonden" or opdracht.vervoerder or opdracht.trackingcode or opdracht.trackinglink %}
 <section class="panel">
 <h2>Verzending</h2>
 {% if opdracht.vervoerder %}<p>{{ opdracht.vervoerder }}</p>{% endif %}
 {% if opdracht.trackinglink %}<p><a href="{{ opdracht.trackinglink }}">{{ opdracht.trackingcode|default:"Track-and-trace" }}</a></p>
 {% elif opdracht.trackingcode %}<p>Track-and-trace · {{ opdracht.trackingcode }}</p>{% endif %}
-<a href="{% url 'opdracht_verzending' opdracht.pk %}">Verzendgegevens wijzigen</a>
+<a class="button secondary" href="{% url 'opdracht_verzending' opdracht.pk %}">Verzendgegevens wijzigen</a>
 </section>
 {% endif %}
 {% if opdracht.notities %}{{ opdracht.notities|linebreaks }}{% endif %}
@@ -27,7 +15,7 @@
 <div class="split">
 <section class="panel"><h2>Verzendadres</h2>
 {% for regel in opdracht.klant.verzendregels %}{{ regel }}<br>{% empty %}<p>Geen verzendadres ingevuld.</p>{% endfor %}
-<p><a href="{% url 'klant_verzendlabel' opdracht.klant_id %}">Verzendlabel printen</a></p>
+<p><a class="button secondary" href="{% url 'klant_verzendlabel' opdracht.klant_id %}">Verzendlabel printen</a></p>
 </section>
 <section class="panel"><h2>Factuuradres</h2>
 {% for regel in opdracht.klant.factuurregels %}{{ regel }}<br>{% empty %}<p>Geen factuuradres ingevuld.</p>{% endfor %}
@@ -90,7 +78,7 @@
 </table>
 </div>
 {% endif %}
-<p><a href="{% url 'rollen' %}?opdracht={{ opdracht.pk }}">Verbruik boeken vanaf een rol</a></p>
+<p><a class="button secondary" href="{% url 'rollen' %}?opdracht={{ opdracht.pk }}">Verbruik boeken vanaf een rol</a></p>
 
 </section>
 </div>
@@ -111,7 +99,7 @@
 {% endwith %}
 {% endif %}
 {% if opdracht.project_3mf_id %}
-<p><a href="{% url 'project3mf' opdracht.project_3mf_id %}">Gekoppeld 3MF-project</a> · <a href="{% url 'opdracht_materiaalposities' opdracht.pk %}">3MF-materiaalposities</a></p>
+<p class="actions"><a class="button secondary" href="{% url 'project3mf' opdracht.project_3mf_id %}">Gekoppeld 3MF-project</a> <a class="button secondary" href="{% url 'opdracht_materiaalposities' opdracht.pk %}">3MF-materiaalposities</a></p>
 {% endif %}
 {% include "reserveringen.html" %}
 <section class="panel">
@@ -120,7 +108,7 @@
 <p>{{ opdracht.filament }} · {{ voorraad.gram }} g bekende voorraad{% if voorraad.onbekend %} · {{ voorraad.onbekend }} met onbekend gewicht{% endif %}</p>
 {% if tekort %}<p>Op basis van het bekende restgewicht kom je {{ tekort }} g tekort voor de volledige raming.</p>{% endif %}
 {% endif %}
-<p><a href="{% url 'aankoop_nieuw' %}?opdracht={{ opdracht.pk }}{% if opdracht.filament_id %}&amp;kleur={{ opdracht.filament_id }}{% endif %}">Filamentinkoop registreren</a></p>
+<p><a class="button secondary" href="{% url 'aankoop_nieuw' %}?opdracht={{ opdracht.pk }}{% if opdracht.filament_id %}&amp;kleur={{ opdracht.filament_id }}{% endif %}">Filamentinkoop registreren</a></p>
 <ul>{% for aankoop in aankopen %}
 <li><a href="{% url 'aankopen' %}#aankoop-{{ aankoop.pk }}">{{ aankoop.datum }} · {{ aankoop.leverancier }}</a>
 · {% include "bedrag.html" with bedrag=aankoop.totaal valuta=aankoop.valuta %}</li>
@@ -141,4 +129,7 @@
 </table>
 </div>
 {% endif %}
+<div class="opdracht-verwijderactie">
+  <a class="button secondary opdracht-verwijderknop" href="{% url 'opdracht_verwijderen' opdracht.pk %}">Opdracht verwijderen</a>
+</div>
 {% endblock %}

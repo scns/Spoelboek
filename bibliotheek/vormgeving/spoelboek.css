@@ -256,3 +256,20 @@ legend { font-weight: 700; margin-bottom: .5rem }
 }
 
 .printer-camera { display: block; width: min(100%, 56rem); aspect-ratio: 16 / 9; background: #17251f; border-radius: .75rem; }
+
+.opdracht-kop { padding: clamp(1.15rem, 3vw, 2rem) }
+.opdracht-titel { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1.1rem 2rem }
+.opdracht-titel > div { flex: 1 1 25rem; min-width: 0 }
+.opdracht-titel h1 { margin: 0; font-size: clamp(1.85rem, 4vw, 3.2rem) }
+.opdracht-nummer { margin: 0 0 .45rem; color: var(--accent); font-size: .95rem; font-weight: 720; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
+.opdracht-samenvatting { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1.2rem 1.8rem; border-top: 1px solid var(--line); margin-top: 1.25rem; padding-top: 1rem }
+.opdracht-gegevens { display: flex; flex: 1 1 22rem; flex-wrap: wrap; gap: .75rem 1.8rem; margin: 0; min-width: 0 }
+.opdracht-gegevens dt, .opdracht-statuskeuze h2 { color: var(--muted); font-size: .88rem; font-weight: 700; margin: 0 0 .25rem }
+.opdracht-statuskeuze { min-width: 0 }
+.opdracht-statuskeuze select { width: auto; max-width: 100% }
+.opdracht-actiegroepen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; margin-block: 1rem }
+.opdracht-actiegroepen > .panel { margin: 0 }
+.opdracht-betaalstatus { margin-top: .8rem }
+.opdracht-verwijderactie { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line) }
+.opdracht-verwijderknop { color: #962e20; border-color: #e0bdb4 }
+.opdracht-verwijderknop:hover { background: #faeee9 }

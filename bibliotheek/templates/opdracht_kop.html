@@ -1,0 +1,56 @@
+<div class="opdracht-terug">
+  <a class="button secondary" href="{% url 'orderboek' %}">Terug naar orderboek</a>
+</div>
+<header class="panel opdracht-kop">
+  <div class="opdracht-titel">
+    <div>
+      {% if opdracht.ordernummer %}<p class="opdracht-nummer">{{ opdracht.ordernummer }}</p>{% endif %}
+      <h1>{{ opdracht.naam }}</h1>
+    </div>
+    <a class="button" href="{% url 'opdracht_bewerken' opdracht.pk %}">Opdracht bewerken</a>
+  </div>
+  <div class="opdracht-samenvatting">
+    <dl class="opdracht-gegevens">
+      <div><dt>Datum</dt><dd>{{ opdracht.datum|date:"j F Y" }}</dd></div>
+      {% if opdracht.klant %}<div><dt>Klant</dt><dd>{{ opdracht.klant }}</dd></div>{% endif %}
+      {% if opdracht.printer %}<div><dt>Printer</dt><dd>{{ opdracht.printer }}</dd></div>{% endif %}
+      {% if opdracht.leverdatum %}<div><dt>Leverdatum</dt><dd>{{ opdracht.leverdatum|date:"j F Y" }}</dd></div>{% endif %}
+    </dl>
+    <div class="opdracht-statuskeuze">
+      <h2>Status</h2>
+      {% include "opdracht_status.html" %}
+    </div>
+  </div>
+</header>
+<div class="opdracht-actiegroepen">
+  <section class="panel" aria-labelledby="opdracht-print-acties">
+    <h2 id="opdracht-print-acties">Printen</h2>
+    <div class="actions">
+      <a class="button secondary" href="{% url 'opdracht_werkbon' opdracht.pk %}">Werkbon openen</a>
+      <a class="button secondary" href="{% url 'printpogingen' opdracht.pk %}">Printpogingen</a>
+      {% if opdracht.project_3mf_id and opdracht.printer_id %}
+      <a class="button secondary" href="{% url 'opdracht_printer_controle' opdracht.pk %}">Printer en rollen controleren</a>
+      {% endif %}
+    </div>
+  </section>
+  <section class="panel" aria-labelledby="opdracht-document-acties">
+    <h2 id="opdracht-document-acties">Documenten</h2>
+    <div class="actions">
+      <a class="button secondary" href="{% url 'opdracht_offerte' opdracht.pk %}">Offerte als PDF</a>
+      {% if opdracht.factuur %}
+      <a class="button secondary" href="{% url 'opdracht_factuur' opdracht.pk %}">Factuur {{ opdracht.factuur.nummer }} downloaden</a>
+      {% elif opdracht.klant_id and opdracht.status != "offerte" and opdracht.status != "geannuleerd" %}
+      <a class="button secondary" href="{% url 'opdracht_factuur' opdracht.pk %}">Factuur uitreiken</a>
+      {% endif %}
+    </div>
+    {% if opdracht.factuur %}
+    <div class="actions opdracht-betaalstatus">
+      <span class="pill">{% if opdracht.factuur.betaald_op %}Betaald op {{ opdracht.factuur.betaald_op|date:"d-m-Y" }}{% else %}Openstaand{% endif %}</span>
+      <form method="post" action="{% url 'factuur_betaalstatus' opdracht.pk %}">
+        {% csrf_token %}
+        <button class="secondary" name="betaald" value="{% if opdracht.factuur.betaald_op %}0{% else %}1{% endif %}">{% if opdracht.factuur.betaald_op %}Markeer als openstaand{% else %}Markeer als betaald{% endif %}</button>
+      </form>
+    </div>
+    {% endif %}
+  </section>
+</div>
