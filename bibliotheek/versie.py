@@ -1,5 +1,6 @@
-VERSIE = "0.0.43"
+VERSIE = "0.0.50b02"
+VERSIELABEL = "V0.0.50 Beta 2"
 
 
 def context(request):
-    return {"spoelboek_versie": VERSIE}
+    return {"spoelboek_versie": VERSIE, "spoelboek_versielabel": VERSIELABEL}

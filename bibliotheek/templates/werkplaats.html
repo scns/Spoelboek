@@ -1,41 +1,72 @@
 {% extends "basis.html" %}
 {% block inhoud %}
-<div class="row between pagina-kop"><h1>Werkplaats</h1>
-<div class="actions">
-<a class="button" href="{% url 'orderboek' %}">Orderboek</a>
-<a class="button secondary" href="{% url 'rolscanner' %}">Rol en vak scannen</a>
-<a class="button secondary" href="{% url 'voorraadplanning' %}">Voorraadplanning</a>
-</div></div>
-<div class="split werkplaats-panelen">
-<section class="panel">
-<h2>Klaar om te printen</h2>
-{% include "werkplaats_opdrachten.html" with opdrachten=klaar leeg="Geen opdrachten klaar om te printen." %}
+<header class="panel werkplaats-kop">
+  <div class="row between">
+    <h1>Werkplaats</h1>
+    <div class="actions">
+      <a class="button" href="{% url 'opdracht_nieuw' %}">Nieuwe opdracht</a>
+      <a class="button secondary" href="{% url 'orderboek' %}">Orderboek</a>
+      <a class="button secondary" href="{% url 'rolscanner' %}">Rol en vak scannen</a>
+      <a class="button secondary" href="{% url 'voorraadplanning' %}">Voorraadplanning</a>
+    </div>
+  </div>
+  <nav class="werkplaats-sneloverzicht" aria-label="Snel naar onderdelen van de Werkplaats">
+    <a href="#openstaande-offertes"><strong>{{ offertes|length }}</strong><span>Openstaande offertes</span></a>
+    <a href="#klaar-voor-print"><strong>{{ klaar|length }}</strong><span>Klaar om te printen</span></a>
+    <a href="#opdrachten-gereed"><strong>{{ gereed|length }}</strong><span>Opdrachten gereed</span></a>
+    <a href="#opdrachten-verzonden"><strong>{{ verzonden|length }}</strong><span>Verzonden opdrachten</span></a>
+  </nav>
+</header>
+
+<section class="werkplaats-stap" aria-labelledby="werkplaats-verkoop">
+  <div class="row between werkplaats-sectiekop">
+    <h2 id="werkplaats-verkoop">Verkoop</h2>
+    <a class="button secondary" href="{% url 'orderboek' %}?status=offerte">Offertes in het orderboek</a>
+  </div>
+  <div class="panel werkplaats-paneel" id="openstaande-offertes">
+    <h3>Openstaande offertes</h3>
+    {% include "werkplaats_opdrachten.html" with opdrachten=offertes offerte=True leeg="Geen openstaande offertes." %}
+  </div>
 </section>
-<section class="panel">
-<h2>Opdrachten gereed</h2>
-<p>Klaar om te verzenden of te leveren.</p>
-{% include "werkplaats_opdrachten.html" with opdrachten=gereed afhandelen=True leeg="Geen opdrachten klaar voor verzending of levering." %}
+
+<section class="werkplaats-stap" aria-labelledby="werkplaats-productie">
+  <div class="werkplaats-sectiekop"><h2 id="werkplaats-productie">Productie</h2></div>
+  <div class="werkplaats-panelen">
+    <div class="panel werkplaats-paneel" id="klaar-voor-print">
+      <h3>Klaar om te printen</h3>
+      {% include "werkplaats_opdrachten.html" with opdrachten=klaar leeg="Geen opdrachten klaar om te printen." %}
+    </div>
+    <div class="panel werkplaats-paneel">
+      <h3>Planning aanvullen</h3>
+      <p class="muted">Deze opdrachten missen een printer of materiaalgegevens.</p>
+      {% include "werkplaats_opdrachten.html" with opdrachten=controleren leeg="Geen ontbrekende planningsgegevens." %}
+    </div>
+    <div class="panel werkplaats-paneel{% if tekort or inkoop %} voorraad-waarschuwing{% endif %}">
+      <h3>Filamenttekort</h3>
+      {% include "werkplaats_opdrachten.html" with opdrachten=tekort leeg="Geen materiaaltekorten bij open opdrachten." %}
+      {% if inkoop %}<ul class="werkplaats-lijst">{% for regel in inkoop %}<li>{{ regel.filament }} · {{ regel.tekort }} g ordertekort{% if regel.onder_minimum %} · {{ regel.onder_minimum }} g onder minimum{% endif %}{% if regel.bijbestellen %} · {{ regel.bijbestellen }} g bijbestellen{% endif %}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <div class="panel werkplaats-paneel">
+      <h3>Verwachte leveringen</h3>
+      <ul class="werkplaats-lijst">{% for levering in leveringen %}
+        <li><a href="{% url 'aankopen' %}#aankoop-{{ levering.aankoop_id }}">{{ levering.aankoop__leverancier__naam }}{% if levering.aankoop__bestelnummer %} · {{ levering.aankoop__bestelnummer }}{% endif %}</a>
+        <p class="muted">{{ levering.rollen }} onderweg · {{ levering.aankoop__verwachte_leverdatum|date:"d-m-Y"|default:"Datum onbekend" }}</p></li>
+      {% empty %}<li class="muted">Geen openstaande leveringen.</li>{% endfor %}</ul>
+    </div>
+  </div>
 </section>
-<section class="panel">
-<h2>Verzonden opdrachten</h2>
-{% include "werkplaats_opdrachten.html" with opdrachten=verzonden afhandelen=True leeg="Geen verzonden opdrachten die nog geleverd moeten worden." %}
+
+<section class="werkplaats-stap" aria-labelledby="werkplaats-verzending">
+  <div class="werkplaats-sectiekop"><h2 id="werkplaats-verzending">Verzending en afhalen</h2></div>
+  <div class="werkplaats-panelen">
+    <div class="panel werkplaats-paneel" id="opdrachten-gereed">
+      <h3>Opdrachten gereed</h3>
+      {% include "werkplaats_opdrachten.html" with opdrachten=gereed afhandelen=True leeg="Geen opdrachten klaar voor verzending of levering." %}
+    </div>
+    <div class="panel werkplaats-paneel" id="opdrachten-verzonden">
+      <h3>Verzonden opdrachten</h3>
+      {% include "werkplaats_opdrachten.html" with opdrachten=verzonden afhandelen=True leeg="Geen verzonden opdrachten die nog geleverd moeten worden." %}
+    </div>
+  </div>
 </section>
-<section class="panel{% if tekort or inkoop %} voorraad-waarschuwing{% endif %}">
-<h2>Filament tekort</h2>
-{% include "werkplaats_opdrachten.html" with opdrachten=tekort leeg="Geen materiaaltekorten bij open opdrachten." %}
-{% if inkoop %}<ul>{% for regel in inkoop %}<li>{{ regel.filament }} · {{ regel.tekort }} g ordertekort{% if regel.onder_minimum %} · {{ regel.onder_minimum }} g onder minimum{% endif %}{% if regel.bijbestellen %} · {{ regel.bijbestellen }} g bijbestellen{% endif %}</li>{% endfor %}</ul>{% endif %}
-</section>
-<section class="panel">
-<h2>Verwachte leveringen</h2>
-<ul>{% for levering in leveringen %}
-<li><a href="{% url 'aankopen' %}#aankoop-{{ levering.aankoop_id }}">{{ levering.aankoop__leverancier__naam }}{% if levering.aankoop__bestelnummer %} · {{ levering.aankoop__bestelnummer }}{% endif %}</a>
- · {{ levering.rollen }} onderweg · {{ levering.aankoop__verwachte_leverdatum|date:"d-m-Y"|default:"Datum onbekend" }}</li>
-{% empty %}<li>Geen openstaande leveringen.</li>{% endfor %}</ul>
-</section>
-<section class="panel">
-<h2>Planning aanvullen</h2>
-<p>Deze opdrachten missen een printer of materiaalgegevens.</p>
-{% include "werkplaats_opdrachten.html" with opdrachten=controleren leeg="Geen ontbrekende planningsgegevens." %}
-</section>
-</div>
 {% endblock %}
