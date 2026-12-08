@@ -25,7 +25,9 @@ def dashboard(request):
         "aankoop_id", "aankoop__leverancier__naam", "aankoop__bestelnummer", "aankoop__verwachte_leverdatum",
     ).annotate(rollen=Sum("aantal")).order_by(F("aankoop__verwachte_leverdatum").asc(nulls_last=True), "aankoop_id")
     return render(request, "werkplaats.html", {
-        **groep, "gereed": opdrachten.filter(status=Opdracht.Status.GEREED),
+        **groep,
+        "offertes": opdrachten.filter(status=Opdracht.Status.OFFERTE).order_by("-datum", "-pk"),
+        "gereed": opdrachten.filter(status=Opdracht.Status.GEREED),
         "verzonden": opdrachten.filter(status=Opdracht.Status.VERZONDEN),
         "leveringen": onderweg, "inkoop": inkoopvoorstel(kleuren),
     })

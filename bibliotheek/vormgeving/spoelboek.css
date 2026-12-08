@@ -273,3 +273,31 @@ legend { font-weight: 700; margin-bottom: .5rem }
 .opdracht-verwijderactie { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line) }
 .opdracht-verwijderknop { color: #962e20; border-color: #e0bdb4 }
 .opdracht-verwijderknop:hover { background: #faeee9 }
+
+.werkplaats-kop { padding: clamp(1.15rem, 3vw, 2rem); background: #edf2e8 }
+.werkplaats-kop h1 { margin: 0 }
+.werkplaats-sneloverzicht {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: .75rem; margin-top: 1.25rem;
+}
+.werkplaats-sneloverzicht a {
+    display: grid; gap: .18rem; padding: .8rem 1rem; border: 1px solid #d6e0d1; border-radius: 12px;
+    background: var(--surface); color: var(--ink); text-decoration: none;
+}
+.werkplaats-sneloverzicht a:hover { border-color: var(--accent) }
+.werkplaats-sneloverzicht strong { color: #355a46; font-size: 1.85rem; line-height: 1.1; font-variant-numeric: tabular-nums }
+.werkplaats-sneloverzicht span { font-size: .92rem }
+.werkplaats-stap { margin-top: 1.75rem }
+.werkplaats-sectiekop { margin-bottom: .7rem }
+.werkplaats-sectiekop h2 { margin: 0 }
+.werkplaats-panelen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1rem }
+.werkplaats-paneel { margin: 0; scroll-margin-top: 6rem }
+.werkplaats-paneel:target { outline: 2px solid var(--focus); outline-offset: 3px }
+.werkplaats-lijst { list-style: none; padding: 0; margin: .25rem 0 0 }
+.werkplaats-lijst > li { padding: .65rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere }
+.werkplaats-lijst > li:last-child { padding-bottom: 0 }
+.werkplaats-lijst p { margin: .15rem 0 0 }
+.werkplaats-orderregel { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .6rem 1.3rem }
+.werkplaats-ordermeta { display: flex; gap: .2rem .8rem; flex-wrap: wrap; font-size: .88rem }
+.werkplaats-lijst .actions { margin-top: .45rem }
+.werkplaats-lijst .actions .actions { margin-top: 0 }
