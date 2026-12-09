@@ -310,6 +310,8 @@ class Opdracht(models.Model):
         KLAAR_OM_TE_PRINTEN = "bezig", "Klaar om te printen"
         NABEWERKING = "nabewerking", "Nabewerking"
         GEREED = "gereed", "Gereed"
+        TE_VERZENDEN = "te_verzenden", "Te verzenden"
+        AF_TE_HALEN = "af_te_halen", "Af te halen"
         VERZONDEN = "verzonden", "Verzonden"
         GELEVERD = "geleverd", "Geleverd"
         AFGEHAALD = "afgehaald", "Afgehaald"
