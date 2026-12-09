@@ -1,5 +1,9 @@
 # Versielogboek van Spoelboek
 
+## v0.0.50b04
+
+- Kies vanuit Gereed voor Te verzenden of Af te halen. Beide statussen hebben een eigen wachtrij in de Werkplaats en een kolom en filter in het Orderboek.
+
 ## v0.0.50b03
 
 - De Werkplaats toont Klaar om te printen en Nabewerking als aparte productiestappen. Bestaande opdrachten met In uitvoering krijgen het label Klaar om te printen.
