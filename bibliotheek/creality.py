@@ -181,19 +181,34 @@ def _duurtekst(seconden):
     return f"{minuten // 60} u {minuten % 60:02d} min" if minuten >= 60 else f"{minuten} min"
 
 
+def cfs_kleur(waarde):
+    return f"#{waarde.lstrip('#').upper()}" if re.fullmatch(r"#?[0-9a-fA-F]{6}", waarde) else ""
+
+
+def gram_per_mm(filament):
+    dichtheid = re.fullmatch(r"([0-9]+(?:[.,][0-9]+)?)\s*(?:g/cm[³3])?", filament.dichtheid.strip(), re.IGNORECASE)
+    if dichtheid:
+        soortelijk = float(dichtheid[1].replace(",", "."))
+        if soortelijk > 0:
+            return pi * (float(filament.diameter) / 2) ** 2 * soortelijk / 1000
+    return None
+
+
+def _kleurverschil(data, positie):
+    kleur = cfs_kleur(data.get("kleur", ""))
+    if not kleur or not positie or not positie.rol_id:
+        return False
+    kleuren = positie.rol.filament.hexkleuren
+    return bool(kleuren and kleur not in {code.upper() for code in kleuren})
+
+
 def _rolmeting(sleuf, positie):
     if not positie or not positie.rol_id:
         return None
     filament = positie.rol.filament
-    dichtheid = re.fullmatch(r"([0-9]+(?:[.,][0-9]+)?)\s*(?:g/cm[³3])?", filament.dichtheid.strip(), re.IGNORECASE)
-    gram_per_mm = None
-    if dichtheid:
-        soortelijk = float(dichtheid[1].replace(",", "."))
-        if soortelijk > 0:
-            gram_per_mm = pi * (float(filament.diameter) / 2) ** 2 * soortelijk / 1000
     return {
         "sleuf": sleuf, "rol": str(positie.rol_id), "filament": str(filament),
-        "gram_per_mm": gram_per_mm,
+        "gram_per_mm": gram_per_mm(filament),
     }
 
 
@@ -350,21 +365,29 @@ def filamentmeting(telemetrie, koppelingen):
         return {"staat": "standby", "job": ""}
     if printinfo["mm"] is None:
         return None
-    actief = [(sleuf["box"], sleuf["sleuf"]) for sleuf in telemetrie["sleuven"] if sleuf["actief"]]
-    rol = None
-    if len(actief) == 1 and telemetrie["synchroon"]:
-        box, sleuf = actief[0]
-        rol = _rolmeting(f"CFS{box:02d}-S{sleuf:02d}", koppelingen.get((box, sleuf)))
+    actieve_sleuven = [sleuf for sleuf in telemetrie["sleuven"] if sleuf["actief"]]
+    rol = sleufdata = None
+    diagnose = ""
     if not telemetrie["synchroon"]:
         diagnose = "CFS en teller niet synchroon"
-    elif len(actief) != 1:
+    elif len(actieve_sleuven) != 1:
         diagnose = "Geen eenduidige actieve CFS-sleuf"
-    elif not rol:
-        diagnose = "Actieve CFS-sleuf zonder gekoppelde rol"
     else:
-        diagnose = ""
+        data = actieve_sleuven[0]
+        box, sleuf = data["box"], data["sleuf"]
+        code = f"CFS{box:02d}-S{sleuf:02d}"
+        sleufdata = {"code": code, "naam": data.get("naam", ""), "materiaal": data.get("materiaal", ""),
+                     "kleur": cfs_kleur(data.get("kleur", ""))}
+        positie = koppelingen.get((box, sleuf))
+        if _kleurverschil(data, positie):
+            diagnose = "Printerkleur wijkt af van gekoppelde rol"
+        else:
+            rol = _rolmeting(code, positie)
+            if not rol:
+                diagnose = "Actieve CFS-sleuf zonder gekoppelde rol"
     return {"mm": printinfo["mm"], "job": printinfo["job"], "duur": printinfo["duur"],
-            "staat": printinfo["staat"], "tijd": telemetrie["tijd"], "rol": rol, "diagnose": diagnose}
+            "staat": printinfo["staat"], "tijd": telemetrie["tijd"], "rol": rol, "sleuf": sleufdata,
+            "diagnose": diagnose}
 
 
 def _opdracht_bij_print(printer, printinfo):
@@ -402,11 +425,9 @@ def overzicht(request, pk):
         for nummer in range(1, 5):
             data = gemelde_sleuven.get((box, nummer), {})
             positie = koppelingen.get((box, nummer))
-            kleur = data.get("kleur", "")
-            kleur = f"#{kleur.lstrip('#')}" if re.fullmatch(r"#?[0-9a-fA-F]{6}", kleur) else ""
-            if positie and positie.rol_id and positie.rol.filament.hexkleuren:
-                kleur = positie.rol.filament.hexkleuren[0]
-            sleuf = {**data, "kleur": kleur, "sleuf": nummer, "positie": positie}
+            kleur = cfs_kleur(data.get("kleur", ""))
+            sleuf = {**data, "kleur": kleur, "sleuf": nummer, "positie": positie,
+                     "kleurverschil": _kleurverschil(data, positie)}
             per_box.setdefault(box, []).append(sleuf)
             if data.get("actief"):
                 actieves.append(f"CFS{box:02d}-S{nummer:02d}")

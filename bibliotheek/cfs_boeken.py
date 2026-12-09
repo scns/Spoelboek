@@ -9,6 +9,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.timezone import now
 from django.views.decorators.http import require_http_methods
 
+from .creality import gram_per_mm
 from .models import CFSPrintmeting, Opdracht, Rol
 from .opslag import RolKeuze
 from .verbruiksboeking import boek_verbruik
@@ -25,31 +26,51 @@ class BoekingForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.fields["opdracht"].queryset = Opdracht.objects.filter(printer=meting.printer)
         rollen = Rol.objects.op_voorraad().select_related("filament", "opslagplek__locatie", "printerpositie__printer")
-        schattingen = defaultdict(float)
-        for regel in meting.gegevens.get("rollen", {}).values():
-            schattingen[int(regel["rol"])] += regel["gram"]
-        geldig = rollen.in_bulk(schattingen)
-        self.ontbrekende_rollen = sorted(set(schattingen) - set(geldig))
-        presets = [(pk, gram) for pk, gram in schattingen.items() if pk in geldig]
+        metingen = list(meting.gegevens.get("rollen", {}).values())
+        gemeten_rollen = {int(regel["rol"]) for regel in metingen}
+        geldig = rollen.in_bulk(gemeten_rollen)
+        self.ontbrekende_rollen = sorted(gemeten_rollen - set(geldig))
+        handmatig = meting.gegevens.get("handmatige_sleuven", {})
+        invoer = [
+            (regel["sleuf"], geldig.get(int(regel["rol"])),
+             None if regel.get("onbekend_gewicht") else regel["gram"], regel["mm"], {})
+            for regel in metingen
+        ]
+        invoer.extend((code, None, None, regel["mm"], regel) for code, regel in sorted(handmatig.items()))
+        invoer.extend(("Extra boekingsregel", None, None, None, {}) for _ in range(4))
         self.regels = []
-        for i, (pk, gram) in enumerate([*presets, (None, 0), (None, 0), (None, 0), (None, 0)]):
+        for i, (sleuf, rol, gram, mm, details) in enumerate(invoer):
             rolveld, gramveld = f"rol_{i}", f"gram_{i}"
-            self.fields[rolveld] = RolKeuze(queryset=rollen, required=False, label="Rol", initial=pk)
+            self.fields[rolveld] = RolKeuze(queryset=rollen, required=False, label="Rol", initial=rol.pk if rol else None)
             self.fields[gramveld] = forms.IntegerField(
                 min_value=1, max_value=2147483647, required=False, label="Te boeken gewicht (g)",
-                initial=int(Decimal(str(gram)).quantize(Decimal("1"), rounding=ROUND_HALF_UP)) or None,
+                initial=self._afronden(gram) if rol and gram is not None else None,
             )
-            self.regels.append((self[rolveld], self[gramveld]))
+            zelf_berekenen = mm is not None and not details.get("gewijzigd") and (gram is None or rol is None)
+            self.regels.append((sleuf, self[rolveld], self[gramveld], mm, details, zelf_berekenen))
+
+    @staticmethod
+    def _afronden(gram):
+        return int(Decimal(str(gram)).quantize(Decimal("1"), rounding=ROUND_HALF_UP)) or None
 
     def clean(self):
         data = super().clean()
         self.gewichten = defaultdict(int)
-        for rolveld, gramveld in self.regels:
+        for _, rolveld, gramveld, mm, _, zelf_berekenen in self.regels:
+            if rolveld.name in self.errors or gramveld.name in self.errors:
+                continue
             rol, gram = data.get(rolveld.name), data.get(gramveld.name)
             if gram is not None and not rol:
                 self.add_error(rolveld.name, "Kies een rol voor dit gewicht.")
-            elif rol and gram:
-                self.gewichten[rol.pk] += gram
+            elif rol:
+                if gram is None and zelf_berekenen:
+                    factor = gram_per_mm(rol.filament)
+                    if factor is not None and 0 < mm * factor < 2147483647.5:
+                        gram = self._afronden(mm * factor)
+                if gram is not None and 1 <= gram <= 2147483647:
+                    self.gewichten[rol.pk] += gram
+                else:
+                    self.add_error(gramveld.name, "Vul het te boeken gewicht in.")
         if not self.gewichten and not self.errors:
             raise forms.ValidationError("Vul bij minstens één rol het te boeken gewicht in.")
         return data

@@ -5,11 +5,19 @@
 <section class="panel">{% include "cfs_printmeting.html" with printmeting=meting.gegevens %}</section>
 {% if meting.geboekt_op %}<p role="status">Deze print is geboekt op {{ meting.geboekt_op|date:"d-m-Y H:i" }}.</p>
 {% else %}
-<p>Controleer het netto gewicht per rol. Verdeel eventuele onzekere millimeters zelf over de rollen op basis van gemeten of geschat gewicht.</p>
+<p>Kies voor elke te boeken sleuf de voorraadrol die je voor deze print hebt gebruikt. Controleer de ingevulde grammen als je een voorgestelde rol wijzigt. Onzekere millimeters zonder eenduidige sleuf kun je via een extra regel boeken.</p>
 {% if form.ontbrekende_rollen %}<p>De volgende gemeten rollen zijn niet meer beschikbaar: {{ form.ontbrekende_rollen|join:", " }}.</p>{% endif %}
 <form method="post" class="panel stack">
 {% csrf_token %}{{ form.non_field_errors }}{{ form.opdracht.as_field_group }}{{ form.mislukt.as_field_group }}
-{% for rol, gram in form.regels %}<div class="row"><div>{{ rol.as_field_group }}</div><div>{{ gram.as_field_group }}</div></div>{% endfor %}
+{% for sleuf, rol, gram, mm, details, zelf_berekenen in form.regels %}
+<fieldset>
+<legend>{{ sleuf }}{% if mm != None %} · {{ mm|floatformat:2 }} mm{% endif %}</legend>
+{% if details.naam or details.materiaal or details.kleur %}<p>Volgens printer · {{ details.naam }} {{ details.materiaal }} {{ details.kleur }}</p>{% endif %}
+{% if details.gewijzigd %}<p>Controleer het gewicht. De printergegevens voor deze sleuf veranderden tijdens de print.</p>{% endif %}
+<div class="row"><div>{{ rol.as_field_group }}</div><div>{{ gram.as_field_group }}</div></div>
+{% if zelf_berekenen %}<small>Laat het gewicht leeg om het te berekenen met de diameter en dichtheid van de gekozen rol.</small>{% endif %}
+</fieldset>
+{% endfor %}
 {% if geraakt %}<ul>{% for o in geraakt %}<li><a href="{% url 'opdracht_detail' o.pk %}">{{ o }}</a></li>{% endfor %}</ul>{% endif %}
 {{ form.tekort_akkoord.as_field_group }}
 <button>Verbruik boeken</button>
