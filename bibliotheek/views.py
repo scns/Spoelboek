@@ -498,7 +498,7 @@ def _bewaar_aankoopregels(regels, vorige_regels):
                 overtollig.delete()
         rollen.exclude(filament=regel.filament).update(filament=regel.filament)
         Rol.objects.bulk_create([
-            Rol(filament=regel.filament, aankoopregel=regel)
+            Rol(filament=regel.filament, aankoopregel=regel, restgewicht_gram=regel.gewicht_gram)
             for _ in range(regel.aantal - vorig_aantal)
         ])
 

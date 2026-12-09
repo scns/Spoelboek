@@ -23,7 +23,8 @@ class Releasestromen(TestCase):
         })
         self.assertEqual(antwoord.status_code, 302)
         regel = Aankoop.objects.get().regels.get()
-        self.assertEqual(Rol.objects.op_voorraad().filter(aankoopregel=regel).count(), 2)
+        rollen = Rol.objects.op_voorraad().filter(aankoopregel=regel)
+        self.assertEqual(list(rollen.values_list("restgewicht_gram", flat=True)), [1000, 1000])
 
     def test_verbruik_boeken_verplaatsen_en_verwijderen(self):
         bron = Rol.objects.create(filament=self.kleur, restgewicht_gram=100)
