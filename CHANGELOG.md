@@ -1,5 +1,10 @@
 # Versielogboek van Spoelboek
 
+## v0.0.50b06
+
+- Bekijk de filamentgegevens van de printer per CFS-sleuf en kies zelf welke voorraadrol in de sleuf zit.
+- Wijs bij het boeken van printverbruik een voorraadrol toe per gemeten sleuf. Millimeters zonder betrouwbare sleuf blijven onverdeeld.
+
 ## v0.0.50b05
 
 - Nieuwe rollen nemen het gewicht per rol uit de aankoopregel over als netto restgewicht.
