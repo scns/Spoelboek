@@ -1,5 +1,9 @@
 # Versielogboek van Spoelboek
 
+## v0.0.50b08
+
+- De Werkplaats toont tellers voor orders die op filament wachten, inkoopvoorstellen en verwachte leveringen.
+
 ## v0.0.50b07
 
 - Toon de ingestelde Creality-kleuren als kleurvakjes met HEX-code per CFS-sleuf, ook bij sleuven met meerdere kleuren.

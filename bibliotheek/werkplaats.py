@@ -24,6 +24,7 @@ def dashboard(request):
     onderweg = Aankoopregel.objects.filter(binnen=False).values(
         "aankoop_id", "aankoop__leverancier__naam", "aankoop__bestelnummer", "aankoop__verwachte_leverdatum",
     ).annotate(rollen=Sum("aantal")).order_by(F("aankoop__verwachte_leverdatum").asc(nulls_last=True), "aankoop_id")
+    inkoop = [regel for regel in inkoopvoorstel(kleuren) if regel["bijbestellen"] > 0]
     return render(request, "werkplaats.html", {
         **groep,
         "offertes": opdrachten.filter(status=Opdracht.Status.OFFERTE).order_by("-datum", "-pk"),
@@ -33,5 +34,5 @@ def dashboard(request):
         "te_verzenden": opdrachten.filter(status=Opdracht.Status.TE_VERZENDEN),
         "af_te_halen": opdrachten.filter(status=Opdracht.Status.AF_TE_HALEN),
         "verzonden": opdrachten.filter(status=Opdracht.Status.VERZONDEN),
-        "leveringen": onderweg, "inkoop": inkoopvoorstel(kleuren),
+        "leveringen": onderweg, "inkoop": inkoop,
     })

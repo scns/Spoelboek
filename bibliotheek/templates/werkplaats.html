@@ -12,6 +12,9 @@
   </div>
   <nav class="werkplaats-sneloverzicht" aria-label="Snel naar onderdelen van de Werkplaats">
     <a href="#openstaande-offertes"><strong>{{ offertes|length }}</strong><span>Openstaande offertes</span></a>
+    <a href="#orders-wachten-op-filament"><strong>{{ tekort|length }}</strong><span>Orders wachten op filament</span></a>
+    <a href="#inkoopvoorstellen"><strong>{{ inkoop|length }}</strong><span>Inkoopvoorstellen</span></a>
+    <a href="#verwachte-leveringen"><strong>{{ leveringen|length }}</strong><span>Verwachte leveringen</span></a>
     <a href="#klaar-voor-print"><strong>{{ klaar|length }}</strong><span>Klaar om te printen</span></a>
     <a href="#nabewerking"><strong>{{ nabewerking|length }}</strong><span>Nabewerking</span></a>
     <a href="#opdrachten-gereed"><strong>{{ gereed|length }}</strong><span>Opdrachten gereed</span></a>
@@ -52,12 +55,18 @@
       <p class="muted">Deze opdrachten missen een printer of materiaalgegevens.</p>
       {% include "werkplaats_opdrachten.html" with opdrachten=controleren leeg="Geen ontbrekende planningsgegevens." %}
     </div>
-    <div class="panel werkplaats-paneel{% if tekort or inkoop %} voorraad-waarschuwing{% endif %}">
-      <h3>Filamenttekort</h3>
+    <div class="panel werkplaats-paneel{% if tekort %} voorraad-waarschuwing{% endif %}" id="orders-wachten-op-filament">
+      <h3>Orders wachten op filament</h3>
       {% include "werkplaats_opdrachten.html" with opdrachten=tekort leeg="Geen materiaaltekorten bij open opdrachten." %}
-      {% if inkoop %}<ul class="werkplaats-lijst">{% for regel in inkoop %}<li>{{ regel.filament }} · {{ regel.tekort }} g ordertekort{% if regel.onder_minimum %} · {{ regel.onder_minimum }} g onder minimum{% endif %}{% if regel.bijbestellen %} · {{ regel.bijbestellen }} g bijbestellen{% endif %}</li>{% endfor %}</ul>{% endif %}
     </div>
-    <div class="panel werkplaats-paneel">
+    <div class="panel werkplaats-paneel{% if inkoop %} voorraad-waarschuwing{% endif %}" id="inkoopvoorstellen">
+      <h3>Inkoopvoorstellen</h3>
+      <ul class="werkplaats-lijst">{% for regel in inkoop %}
+        <li>{{ regel.filament }} · {{ regel.bijbestellen }} g bijbestellen</li>
+      {% empty %}<li class="muted">Geen filament bij te bestellen.</li>{% endfor %}</ul>
+      <a href="{% url 'voorraadplanning' %}">Voorraadplanning bekijken</a>
+    </div>
+    <div class="panel werkplaats-paneel" id="verwachte-leveringen">
       <h3>Verwachte leveringen</h3>
       <ul class="werkplaats-lijst">{% for levering in leveringen %}
         <li><a href="{% url 'aankopen' %}#aankoop-{{ levering.aankoop_id }}">{{ levering.aankoop__leverancier__naam }}{% if levering.aankoop__bestelnummer %} · {{ levering.aankoop__bestelnummer }}{% endif %}</a>
