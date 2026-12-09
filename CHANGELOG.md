@@ -1,5 +1,9 @@
 # Versielogboek van Spoelboek
 
+## v0.0.50b05
+
+- Nieuwe rollen nemen het gewicht per rol uit de aankoopregel over als netto restgewicht.
+
 ## v0.0.50b04
 
 - Kies vanuit Gereed voor Te verzenden of Af te halen. Beide statussen hebben een eigen wachtrij in de Werkplaats en een kolom en filter in het Orderboek.
