@@ -1,5 +1,10 @@
 # Versielogboek van Spoelboek
 
+## v0.0.50b03
+
+- De Werkplaats toont Klaar om te printen en Nabewerking als aparte productiestappen. Bestaande opdrachten met In uitvoering krijgen het label Klaar om te printen.
+- Dupliceer een offerte of order als nieuwe offerte met een eigen offertenummer. De raming en filamentregels gaan mee.
+
 ## v0.0.43
 
 - Bekijk de livecamera van je Creality K2 op de live printerpagina. Start en stop het beeld met de cameraknoppen.
