@@ -7,7 +7,13 @@
       {% if opdracht.ordernummer %}<p class="opdracht-nummer">{{ opdracht.ordernummer }}</p>{% endif %}
       <h1>{{ opdracht.naam }}</h1>
     </div>
-    <a class="button" href="{% url 'opdracht_bewerken' opdracht.pk %}">Opdracht bewerken</a>
+    <div class="actions">
+      <a class="button" href="{% url 'opdracht_bewerken' opdracht.pk %}">Opdracht bewerken</a>
+      <form method="post" action="{% url 'opdracht_dupliceren' opdracht.pk %}">
+        {% csrf_token %}
+        <button class="secondary" type="submit">Dupliceren als offerte</button>
+      </form>
+    </div>
   </div>
   <div class="opdracht-samenvatting">
     <dl class="opdracht-gegevens">
