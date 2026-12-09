@@ -30,6 +30,8 @@ def dashboard(request):
         "klaar": opdrachten.filter(status=Opdracht.Status.KLAAR_OM_TE_PRINTEN),
         "nabewerking": opdrachten.filter(status=Opdracht.Status.NABEWERKING),
         "gereed": opdrachten.filter(status=Opdracht.Status.GEREED),
+        "te_verzenden": opdrachten.filter(status=Opdracht.Status.TE_VERZENDEN),
+        "af_te_halen": opdrachten.filter(status=Opdracht.Status.AF_TE_HALEN),
         "verzonden": opdrachten.filter(status=Opdracht.Status.VERZONDEN),
         "leveringen": onderweg, "inkoop": inkoopvoorstel(kleuren),
     })

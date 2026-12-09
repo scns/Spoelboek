@@ -1,7 +1,7 @@
 {% extends "basis.html" %}
 {% block inhoud %}
 {% include "opdracht_kop.html" %}
-{% if opdracht.status == "gereed" or opdracht.status == "verzonden" or opdracht.vervoerder or opdracht.trackingcode or opdracht.trackinglink %}
+{% if opdracht.status == "te_verzenden" or opdracht.status == "gereed" or opdracht.status == "verzonden" or opdracht.vervoerder or opdracht.trackingcode or opdracht.trackinglink %}
 <section class="panel">
 <h2>Verzending</h2>
 {% if opdracht.vervoerder %}<p>{{ opdracht.vervoerder }}</p>{% endif %}

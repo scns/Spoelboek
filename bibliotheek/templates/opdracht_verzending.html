@@ -6,7 +6,7 @@
 <form method="post" class="panel stack narrow">{% csrf_token %}{{ form.as_div }}
 <div class="actions">
 <button class="secondary" name="actie" value="opslaan">Verzendgegevens opslaan</button>
-{% if opdracht.status == "gereed" %}<button name="actie" value="verzonden">Markeer als verzonden</button>{% endif %}
+{% if opdracht.status == "gereed" or opdracht.status == "te_verzenden" %}<button name="actie" value="verzonden">Markeer als verzonden</button>{% endif %}
 </div>
 </form>
 {% endblock %}

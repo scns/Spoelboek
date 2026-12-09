@@ -16,16 +16,26 @@
   {% if offerte %}<a class="button secondary" href="{% url 'opdracht_detail' opdracht.pk %}">Offerte openen</a>{% endif %}
 </div>
 {% if afhandelen %}
+{% if opdracht.status != "af_te_halen" %}
 {% if opdracht.trackingcode %}<div>Track-and-trace · {% if opdracht.trackinglink %}<a href="{{ opdracht.trackinglink }}">{{ opdracht.trackingcode }}</a>{% else %}{{ opdracht.trackingcode }}{% endif %}</div>
 {% elif opdracht.trackinglink %}<div><a href="{{ opdracht.trackinglink }}">Track-and-trace</a></div>{% endif %}
+{% endif %}
 <div class="actions">
+{% if opdracht.status != "af_te_halen" %}
 {% if opdracht.klant_id %}<a class="button secondary" href="{% url 'klant_verzendlabel' opdracht.klant_id %}">Verzendlabel</a>{% endif %}
-<a class="button secondary" href="{% url 'opdracht_verzending' opdracht.pk %}?werkplaats=1">{% if opdracht.status == "gereed" %}Verzending vastleggen{% else %}Verzendgegevens wijzigen{% endif %}</a>
+<a class="button secondary" href="{% url 'opdracht_verzending' opdracht.pk %}?werkplaats=1">{% if opdracht.status == "gereed" or opdracht.status == "te_verzenden" %}Verzending vastleggen{% else %}Verzendgegevens wijzigen{% endif %}</a>
+{% endif %}
+{% if opdracht.status != "te_verzenden" %}
 <form method="post" class="actions" action="{% url 'opdracht_status' opdracht.pk %}?werkplaats=1">
 {% csrf_token %}
-{% if opdracht.status == "gereed" %}<button class="secondary" name="status" value="afgehaald">Afgehaald</button>{% endif %}
-<button class="secondary" name="status" value="geleverd">Geleverd</button>
+{% if opdracht.status == "gereed" %}
+<button class="secondary" name="status" value="te_verzenden">Te verzenden</button>
+<button class="secondary" name="status" value="af_te_halen">Af te halen</button>
+{% endif %}
+{% if opdracht.status == "gereed" or opdracht.status == "af_te_halen" %}<button class="secondary" name="status" value="afgehaald">Afgehaald</button>{% endif %}
+{% if opdracht.status != "af_te_halen" %}<button class="secondary" name="status" value="geleverd">Geleverd</button>{% endif %}
 </form>
+{% endif %}
 </div>
 {% endif %}
 </li>

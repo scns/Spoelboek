@@ -15,6 +15,8 @@
     <a href="#klaar-voor-print"><strong>{{ klaar|length }}</strong><span>Klaar om te printen</span></a>
     <a href="#nabewerking"><strong>{{ nabewerking|length }}</strong><span>Nabewerking</span></a>
     <a href="#opdrachten-gereed"><strong>{{ gereed|length }}</strong><span>Opdrachten gereed</span></a>
+    <a href="#te-verzenden"><strong>{{ te_verzenden|length }}</strong><span>Te verzenden</span></a>
+    <a href="#af-te-halen"><strong>{{ af_te_halen|length }}</strong><span>Af te halen</span></a>
     <a href="#opdrachten-verzonden"><strong>{{ verzonden|length }}</strong><span>Verzonden opdrachten</span></a>
   </nav>
 </header>
@@ -71,6 +73,14 @@
     <div class="panel werkplaats-paneel" id="opdrachten-gereed">
       <h3>Opdrachten gereed</h3>
       {% include "werkplaats_opdrachten.html" with opdrachten=gereed afhandelen=True leeg="Geen opdrachten klaar voor verzending of levering." %}
+    </div>
+    <div class="panel werkplaats-paneel" id="te-verzenden">
+      <h3>Te verzenden</h3>
+      {% include "werkplaats_opdrachten.html" with opdrachten=te_verzenden afhandelen=True leeg="Geen opdrachten te verzenden." %}
+    </div>
+    <div class="panel werkplaats-paneel" id="af-te-halen">
+      <h3>Af te halen</h3>
+      {% include "werkplaats_opdrachten.html" with opdrachten=af_te_halen afhandelen=True leeg="Geen opdrachten af te halen." %}
     </div>
     <div class="panel werkplaats-paneel" id="opdrachten-verzonden">
       <h3>Verzonden opdrachten</h3>

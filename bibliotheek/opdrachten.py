@@ -206,12 +206,13 @@ def orderboek(request):
         _, reserveringen, _ = voorraadplanning()
         kolommen = {naam: [] for naam in (
             "Offerte", "Wacht op filament", "Planning aanvullen", "Gepland", "Klaar om te printen", "Nabewerking",
-            "Klaar voor verzending of afhalen", "Verzonden", "Geleverd", "Afgehaald", "Geannuleerd",
+            "Gereed", "Te verzenden", "Af te halen", "Verzonden", "Geleverd", "Afgehaald", "Geannuleerd",
         )}
         vaste_fases = {
             Opdracht.Status.KLAAR_OM_TE_PRINTEN: "Klaar om te printen",
             Opdracht.Status.NABEWERKING: "Nabewerking",
-            Opdracht.Status.OFFERTE: "Offerte", Opdracht.Status.GEREED: "Klaar voor verzending of afhalen",
+            Opdracht.Status.OFFERTE: "Offerte", Opdracht.Status.GEREED: "Gereed",
+            Opdracht.Status.TE_VERZENDEN: "Te verzenden", Opdracht.Status.AF_TE_HALEN: "Af te halen",
             Opdracht.Status.VERZONDEN: "Verzonden", Opdracht.Status.AFGEHAALD: "Afgehaald",
             Opdracht.Status.GELEVERD: "Geleverd", Opdracht.Status.GEANNULEERD: "Geannuleerd",
         }
@@ -385,6 +386,9 @@ def opdracht_status(request, pk):
                 opdracht = get_object_or_404(Opdracht.objects.select_for_update(), pk=pk)
                 status = form.cleaned_data["status"]
                 if request.GET.get("werkplaats") == "1" and (opdracht.status, status) not in {
+                    (Opdracht.Status.GEREED, Opdracht.Status.TE_VERZENDEN),
+                    (Opdracht.Status.GEREED, Opdracht.Status.AF_TE_HALEN),
+                    (Opdracht.Status.AF_TE_HALEN, Opdracht.Status.AFGEHAALD),
                     (Opdracht.Status.GEREED, Opdracht.Status.AFGEHAALD),
                     (Opdracht.Status.GEREED, Opdracht.Status.GELEVERD),
                     (Opdracht.Status.VERZONDEN, Opdracht.Status.GELEVERD),
@@ -439,8 +443,8 @@ def opdracht_verzending(request, pk):
     form = VerzendingForm(request.POST if request.method == "POST" else None, instance=opdracht)
     if form.is_valid():
         markeren = request.POST.get("actie") == "verzonden"
-        if markeren and opdracht.status != Opdracht.Status.GEREED:
-            form.add_error(None, "Alleen een gereedgemelde order kan als verzonden worden gemarkeerd.")
+        if markeren and opdracht.status not in {Opdracht.Status.GEREED, Opdracht.Status.TE_VERZENDEN}:
+            form.add_error(None, "Alleen een order met status Gereed of Te verzenden kan als verzonden worden gemarkeerd.")
         else:
             opdracht = form.save(commit=False)
             velden = ["vervoerder", "trackingcode", "trackinglink"]
