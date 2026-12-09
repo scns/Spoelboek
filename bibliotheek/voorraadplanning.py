@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404, render
 from .models import Aankoopregel, AlgemeneInstellingen, Filament, Opdracht, Rol
 
 
-ACTIEVE_STATUSSEN = (Opdracht.Status.GEPLAND, Opdracht.Status.BEZIG)
+ACTIEVE_STATUSSEN = (Opdracht.Status.GEPLAND, Opdracht.Status.KLAAR_OM_TE_PRINTEN)
 
 
 @transaction.atomic

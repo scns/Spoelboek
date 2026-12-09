@@ -13,6 +13,7 @@
   <nav class="werkplaats-sneloverzicht" aria-label="Snel naar onderdelen van de Werkplaats">
     <a href="#openstaande-offertes"><strong>{{ offertes|length }}</strong><span>Openstaande offertes</span></a>
     <a href="#klaar-voor-print"><strong>{{ klaar|length }}</strong><span>Klaar om te printen</span></a>
+    <a href="#nabewerking"><strong>{{ nabewerking|length }}</strong><span>Nabewerking</span></a>
     <a href="#opdrachten-gereed"><strong>{{ gereed|length }}</strong><span>Opdrachten gereed</span></a>
     <a href="#opdrachten-verzonden"><strong>{{ verzonden|length }}</strong><span>Verzonden opdrachten</span></a>
   </nav>
@@ -32,9 +33,17 @@
 <section class="werkplaats-stap" aria-labelledby="werkplaats-productie">
   <div class="werkplaats-sectiekop"><h2 id="werkplaats-productie">Productie</h2></div>
   <div class="werkplaats-panelen">
+    <div class="panel werkplaats-paneel" id="gepland">
+      <h3>Gepland</h3>
+      {% include "werkplaats_opdrachten.html" with opdrachten=gepland leeg="Geen geplande opdrachten met een volledige planning." %}
+    </div>
     <div class="panel werkplaats-paneel" id="klaar-voor-print">
       <h3>Klaar om te printen</h3>
       {% include "werkplaats_opdrachten.html" with opdrachten=klaar leeg="Geen opdrachten klaar om te printen." %}
+    </div>
+    <div class="panel werkplaats-paneel" id="nabewerking">
+      <h3>Nabewerking</h3>
+      {% include "werkplaats_opdrachten.html" with opdrachten=nabewerking leeg="Geen opdrachten in nabewerking." %}
     </div>
     <div class="panel werkplaats-paneel">
       <h3>Planning aanvullen</h3>

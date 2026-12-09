@@ -204,26 +204,26 @@ def orderboek(request):
     if bord:
         _, reserveringen, _ = voorraadplanning()
         kolommen = {naam: [] for naam in (
-            "Offerte", "Wacht op filament", "Planning aanvullen", "Klaar om te printen", "In uitvoering",
+            "Offerte", "Wacht op filament", "Planning aanvullen", "Gepland", "Klaar om te printen", "Nabewerking",
             "Klaar voor verzending of afhalen", "Verzonden", "Geleverd", "Afgehaald", "Geannuleerd",
         )}
-        eindstatus = {
+        vaste_fases = {
+            Opdracht.Status.KLAAR_OM_TE_PRINTEN: "Klaar om te printen",
+            Opdracht.Status.NABEWERKING: "Nabewerking",
             Opdracht.Status.OFFERTE: "Offerte", Opdracht.Status.GEREED: "Klaar voor verzending of afhalen",
             Opdracht.Status.VERZONDEN: "Verzonden", Opdracht.Status.AFGEHAALD: "Afgehaald",
             Opdracht.Status.GELEVERD: "Geleverd", Opdracht.Status.GEANNULEERD: "Geannuleerd",
         }
         for order in opdrachten.order_by(F("leverdatum").asc(nulls_last=True), "datum", "pk"):
             regels = reserveringen.get(order.pk, [])
-            fase = eindstatus.get(order.status)
+            fase = vaste_fases.get(order.status)
             if fase is None:
                 if any(regel["tekort"] for regel in regels):
                     fase = "Wacht op filament"
-                elif order.status == Opdracht.Status.BEZIG:
-                    fase = "In uitvoering"
                 elif not order.printer_id or not regels or any(regel["onbekend"] for regel in regels):
                     fase = "Planning aanvullen"
                 else:
-                    fase = "Klaar om te printen"
+                    fase = "Gepland"
             kolommen[fase].append(order)
     return render(request, "orderboek.html", {
         "opdrachten": opdrachten, "status": status, "statussen": Opdracht.Status.choices,
