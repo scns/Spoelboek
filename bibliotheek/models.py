@@ -307,7 +307,8 @@ class Opdracht(models.Model):
     class Status(models.TextChoices):
         OFFERTE = "offerte", "Offerte"
         GEPLAND = "gepland", "Gepland"
-        BEZIG = "bezig", "In uitvoering"
+        KLAAR_OM_TE_PRINTEN = "bezig", "Klaar om te printen"
+        NABEWERKING = "nabewerking", "Nabewerking"
         GEREED = "gereed", "Gereed"
         VERZONDEN = "verzonden", "Verzonden"
         GELEVERD = "geleverd", "Geleverd"

@@ -36,7 +36,7 @@ class PrintpogingForm(forms.ModelForm):
 
     def clean_opnieuw_plannen(self):
         opnieuw = self.cleaned_data["opnieuw_plannen"]
-        if opnieuw and self.opdracht.status not in {Opdracht.Status.GEPLAND, Opdracht.Status.BEZIG, Opdracht.Status.GEREED}:
+        if opnieuw and self.opdracht.status not in {Opdracht.Status.GEPLAND, Opdracht.Status.KLAAR_OM_TE_PRINTEN, Opdracht.Status.NABEWERKING, Opdracht.Status.GEREED}:
             raise forms.ValidationError("Deze order kan vanuit de huidige status niet opnieuw worden gepland.")
         return opnieuw
 

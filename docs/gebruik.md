@@ -125,7 +125,7 @@ de stream af te sluiten.
 
 ### Voorraad reserveren en rollen pakken
 
-- Zet een opdracht op **Gepland** of **In uitvoering** om het resterende
+- Zet een opdracht op **Gepland** of **Klaar om te printen** om het resterende
   filament per kleur te reserveren. Spoelboek verdeelt bekend restgewicht op
   volgorde van leverdatum. Opdrachten zonder leverdatum volgen daarna.
 - Open vanuit de opdracht de **Picklijst** voor rolnummers, vakcodes en grammen.

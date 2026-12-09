@@ -45,7 +45,7 @@ class Releasestromen(TestCase):
     def test_geleverde_order_blijft_alleen_in_kleurhistorie(self):
         order = Opdracht.objects.create(
             naam="Testorder", datum=date.today(), filament=self.kleur, ordernummer="ORD-TEST",
-            status=Opdracht.Status.BEZIG,
+            status=Opdracht.Status.KLAAR_OM_TE_PRINTEN,
         )
         self.assertContains(self.client.get(reverse("collectie")), "ORD-TEST")
         status = reverse("opdracht_status", args=[order.pk])
