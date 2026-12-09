@@ -1,5 +1,9 @@
 # Versielogboek van Spoelboek
 
+## v0.0.50b07
+
+- Toon de ingestelde Creality-kleuren als kleurvakjes met HEX-code per CFS-sleuf, ook bij sleuven met meerdere kleuren.
+
 ## v0.0.50b06
 
 - Bekijk de filamentgegevens van de printer per CFS-sleuf en kies zelf welke voorraadrol in de sleuf zit.
