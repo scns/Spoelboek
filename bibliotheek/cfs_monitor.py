@@ -14,7 +14,7 @@ def _nieuwe_print(meting):
     return {
         "vorige": meting, "job": meting["job"], "hoogste": meting["mm"], "onverdeeld": meting["mm"],
         "rollen": {}, "resultaat": "", "oorzaken": {"Tellerstand bij start": meting["mm"]},
-        "wissels": {},
+        "wissels": {}, "handmatige_sleuven": {},
     }
 
 
@@ -26,6 +26,7 @@ def verwerk_meting(log, meting, interval):
     if not meting or not meting["job"]:
         if log and not log["resultaat"]:
             log["vorige"]["rol"] = None
+            log["vorige"]["sleuf"] = None
             log["vorige"]["diagnose"] = "Telemetrie tijdelijk onderbroken"
         return log, None
 
@@ -46,6 +47,7 @@ def verwerk_meting(log, meting, interval):
         return log, None
     if vorige["job"] != meting["job"] or staat not in ACTIEF | AFGESLOTEN:
         log["vorige"]["rol"] = None
+        log["vorige"]["sleuf"] = None
         if staat == "standby" or vorige["job"] != meting["job"]:
             log["resultaat"] = "Onvolledig"
             return log, log
@@ -56,6 +58,8 @@ def verwerk_meting(log, meting, interval):
     tijd = meting["tijd"] - vorige["tijd"]
     aaneengesloten = 0 < tijd <= interval * 2 + 1 and vorige["mm"] == log["hoogste"]
     zelfde_rol = rol and rol == vorige["rol"]
+    sleuf, vorige_sleuf = meting.get("sleuf"), vorige.get("sleuf")
+    zelfde_sleuf = sleuf and vorige_sleuf and sleuf["code"] == vorige_sleuf["code"]
     if verschil and aaneengesloten and zelfde_rol and vorige["staat"] == staat == "printing":
         sleutel = f'{rol["sleuf"]}:{rol["rol"]}'
         regel = log["rollen"].setdefault(sleutel, {**rol, "mm": 0, "gram": 0, "onbekend_gewicht": False})
@@ -64,6 +68,19 @@ def verwerk_meting(log, meting, interval):
             regel["onbekend_gewicht"] = True
         else:
             regel["gram"] += verschil * rol["gram_per_mm"]
+    elif (verschil and aaneengesloten and zelfde_sleuf and vorige["staat"] == staat == "printing"
+          and (not rol or not vorige["rol"])):
+        regel = log.setdefault("handmatige_sleuven", {}).setdefault(
+            sleuf["code"], {**sleuf, "mm": 0, "gewijzigd": False, "diagnose": ""},
+        )
+        regel["mm"] += verschil
+        regel["diagnose"] = meting.get("diagnose") or vorige.get("diagnose", "")
+        for veld in ("naam", "materiaal", "kleur"):
+            waarden = {sleuf[veld], vorige_sleuf[veld], regel[veld]} - {""}
+            if len(waarden) > 1:
+                regel["gewijzigd"] = True
+            if not regel[veld]:
+                regel[veld] = sleuf[veld] or vorige_sleuf[veld]
     elif verschil:
         log["onverdeeld"] += verschil
         oorzaak = ""

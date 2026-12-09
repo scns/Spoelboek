@@ -8,7 +8,17 @@
 {% endfor %}</tbody>
 </table>
 {% endif %}
-<p>{{ printmeting.onverdeeld|floatformat:2 }} mm kon niet aan een rol worden toegewezen.</p>
+{% if printmeting.handmatige_sleuven %}
+<table>
+<caption>Sleuven om handmatig aan een rol toe te wijzen</caption>
+<thead><tr><th>Sleuf</th><th>Volgens printer</th><th>Millimeters</th><th>Controle</th></tr></thead>
+<tbody>{% for regel in printmeting.handmatige_sleuven.values %}
+<tr><th scope="row">{{ regel.code }}</th><td>{{ regel.naam }} {{ regel.materiaal }} {{ regel.kleur }}</td>
+<td>{{ regel.mm|floatformat:2 }}</td><td>{{ regel.diagnose }}{% if regel.gewijzigd %} · Printergegevens veranderd tijdens de print{% endif %}</td></tr>
+{% endfor %}</tbody>
+</table>
+{% endif %}
+<p>{{ printmeting.onverdeeld|floatformat:2 }} mm is onzeker en staat buiten de bovenstaande slotregels.</p>
 {% if printmeting.onverdeeld and printmeting.oorzaken %}
 <details>
 <summary>Waarom millimeters niet zijn toegewezen</summary>

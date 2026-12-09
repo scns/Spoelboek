@@ -51,11 +51,14 @@
 <div class="cfs-spoel" {% if sleuf.kleur %}style="--spoelkleur:{{ sleuf.kleur }}"{% endif %} aria-hidden="true"></div>
 <h3>Sleuf {{ sleuf.sleuf|stringformat:"02d" }}{% if sleuf.actief %} · Actief{% endif %}</h3>
 {% if sleuf.positie %}
-<a href="{% url 'printer_positie_bewerken' printer.pk sleuf.positie.pk %}">{% if sleuf.positie.rol_id %}Rol {{ sleuf.positie.rol_id }} · {{ sleuf.positie.rol.filament }}{% else %}Rol kiezen{% endif %}</a>
+<a href="{% url 'printer_positie_bewerken' printer.pk sleuf.positie.pk %}">{% if sleuf.positie.rol_id %}Rol {{ sleuf.positie.rol_id }} · {{ sleuf.positie.rol.filament }} · Koppeling wijzigen{% else %}Rol koppelen{% endif %}</a>
 {% else %}
 <a href="{% url 'printer_posities' printer.pk %}?cfs_box={{ box }}&amp;cfs_sleuf={{ sleuf.sleuf }}">Printerpositie toevoegen</a>
 {% endif %}
-{% if sleuf.naam or sleuf.materiaal %}<p>{{ sleuf.naam }} {{ sleuf.materiaal }}</p>{% endif %}
+{% if sleuf.naam or sleuf.materiaal or sleuf.kleur %}
+<p><strong>Volgens printer</strong><br>{{ sleuf.naam }} {{ sleuf.materiaal }}{% if sleuf.kleur %} {{ sleuf.kleur }}{% endif %}</p>
+{% else %}<p class="muted">Geen materiaalgegevens ontvangen.</p>{% endif %}
+{% if sleuf.kleurverschil %}<p>De printerkleur wijkt af van de gekoppelde rol. Controleer de koppeling.</p>{% endif %}
 {% if sleuf.percentage != None %}<small>CFS-indicatie {{ sleuf.percentage }}%</small>{% endif %}
 </article>
 {% endfor %}
@@ -63,7 +66,7 @@
 </section>
 {% empty %}<p>Geen CFS-boxen gevonden. <a href="{% url 'printer_bewerken' printer.pk %}">Stel het aantal CFS-boxen in</a>.</p>{% endfor %}
 <section class="panel table-wrap">
-<h2>Geschat verbruik per rol</h2>
+<h2>Geschat verbruik per CFS-sleuf</h2>
 <p id="cfs-monitor-status" role="status">{% if actief_monitor %}De achtergrondmonitor meet ook als deze pagina gesloten is.{% else %}De achtergrondmonitor heeft geen recente meting. Controleer of de CFS-monitorservice draait.{% endif %}</p>
 {% if bijgewerkt %}<p>Laatst uitgelezen {{ bijgewerkt|date:"d-m-Y H:i:s" }}</p>{% endif %}
 {% if meting %}
