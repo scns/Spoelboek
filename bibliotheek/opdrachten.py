@@ -9,6 +9,7 @@ from django.core.paginator import Paginator
 from django.db import OperationalError, transaction
 from django.db.models import Count, F, Q, Sum, Window
 from django.db.models.functions import RowNumber
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.timezone import localdate, now
@@ -256,6 +257,49 @@ def _materiaalvergelijking(opdracht, verbruik):
         gepland = rij["gepland"]
         rij["verschil"] = rij["geboekt"] - gepland if gepland is not None and not rij["onbekend"] else None
     return regels.values()
+
+
+@login_required
+@require_POST
+def opdracht_dupliceren(request, pk):
+    try:
+        with transaction.atomic():
+            bron = get_object_or_404(Opdracht.objects.select_for_update(), pk=pk)
+            kopie = Opdracht(
+                naam=bron.naam,
+                datum=localdate(),
+                status=Opdracht.Status.OFFERTE,
+                klant_id=bron.klant_id,
+                project_3mf_id=bron.project_3mf_id,
+                printer_id=bron.printer_id,
+                valuta=bron.valuta,
+                filament_id=bron.filament_id,
+                materiaalposities=bron.materiaalposities,
+                kleurplan=bron.kleurplan,
+                materiaal_gram=bron.materiaal_gram,
+                prijs_per_kg=bron.prijs_per_kg,
+                printuren=bron.printuren,
+                machine_uurtarief=bron.machine_uurtarief,
+                overige_kosten=bron.overige_kosten,
+                opslag=bron.opslag,
+                verkoopprijs=bron.verkoopprijs,
+                notities=bron.notities,
+            )
+            geef_ordernummer(kopie)
+            kopie.save()
+            OpdrachtFilament.objects.bulk_create(
+                OpdrachtFilament(opdracht=kopie, filament_id=regel.filament_id,
+                                 gram=regel.gram, prijs_per_kg=regel.prijs_per_kg)
+                for regel in bron.extra_filamenten.all()
+            )
+            registreer(request, kopie, "Toegevoegd")
+    except forms.ValidationError as fout:
+        return HttpResponse(" ".join(fout.messages), status=409, content_type="text/plain")
+    except OperationalError as fout:
+        if "locked" not in str(fout).lower():
+            raise
+        return HttpResponse("Probeer de opdracht opnieuw te dupliceren.", status=409, content_type="text/plain")
+    return redirect("opdracht_detail", pk=kopie.pk)
 
 
 @login_required

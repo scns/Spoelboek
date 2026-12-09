@@ -222,6 +222,8 @@ wijziging in de algemene instellingen verschijnt in het logboek.
 
 ### Een opdracht van offerte tot levering
 
+Open een offerte of order en klik op **Dupliceren als offerte**. De kopie krijgt de status **Offerte**, de datum van vandaag en een nieuw offertenummer. Klant, printer, 3MF-project, filamentregels en raming gaan mee. Leverdatum, verbruik, printpogingen, factuur en verzendgegevens blijven bij de oorspronkelijke opdracht.
+
 Spoelboek gebruikt per maand één volgnummerreeks voor offertes en orders.
 De maand komt uit de opdrachtdatum op het moment van nummeruitgifte. Als
 `OFF-202612-0002` een order wordt, krijgt die de aanduiding

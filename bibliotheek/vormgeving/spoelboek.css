@@ -259,7 +259,7 @@ legend { font-weight: 700; margin-bottom: .5rem }
 
 .opdracht-kop { padding: clamp(1.15rem, 3vw, 2rem) }
 .opdracht-titel { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1.1rem 2rem }
-.opdracht-titel > div { flex: 1 1 25rem; min-width: 0 }
+.opdracht-titel > div:first-child { flex: 1 1 25rem; min-width: 0 }
 .opdracht-titel h1 { margin: 0; font-size: clamp(1.85rem, 4vw, 3.2rem) }
 .opdracht-nummer { margin: 0 0 .45rem; color: var(--accent); font-size: .95rem; font-weight: 720; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
 .opdracht-samenvatting { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1.2rem 1.8rem; border-top: 1px solid var(--line); margin-top: 1.25rem; padding-top: 1rem }

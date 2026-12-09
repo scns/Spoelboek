@@ -62,6 +62,7 @@ urlpatterns = [
     path("orderboek/nieuw/", opdrachten.opdracht_form, name="opdracht_nieuw"),
     path("orderboek/<int:pk>/verzending/", opdrachten.opdracht_verzending, name="opdracht_verzending"),
     path("orderboek/<int:pk>/status/", opdrachten.opdracht_status, name="opdracht_status"),
+    path("orderboek/<int:pk>/dupliceren/", opdrachten.opdracht_dupliceren, name="opdracht_dupliceren"),
     path("orderboek/<int:pk>/", opdrachten.opdracht_detail, name="opdracht_detail"),
     path("orderboek/<int:pk>/bewerken/", opdrachten.opdracht_form, name="opdracht_bewerken"),
     path("3mf/", projectbestanden.projecten, name="projecten3mf"),
