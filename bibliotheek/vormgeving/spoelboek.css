@@ -218,6 +218,9 @@ legend { font-weight: 700; margin-bottom: .5rem }
 .cfs-sleuven { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem }
 .cfs-sleuf { min-width: 0; padding: .8rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--surface) }
 .cfs-actief { outline: 2px solid var(--accent) }
+.cfs-printerkleuren { display: flex; flex-wrap: wrap; gap: .3rem .6rem; list-style: none; padding: 0 }
+.cfs-printerkleuren li { display: inline-flex; gap: .35rem; align-items: center }
+.cfs-printerkleuren span { width: .9rem; height: .9rem; border: 1px solid #676861; border-radius: .2rem }
 .cfs-spoel {
     width: min(100%, 5rem); aspect-ratio: 1; margin: 0 auto .75rem; border-radius: 50%;
     background: radial-gradient(circle, #f8f6ee 17%, #37433c 19% 23%, transparent 25%),

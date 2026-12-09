@@ -41,6 +41,21 @@ class CFSSleufboekingTests(TestCase):
         positie.refresh_from_db()
         self.assertEqual(positie.rol, self.rol)
 
+    @patch("bibliotheek.creality.lees_telemetrie")
+    def test_toont_alle_ingestelde_creality_kleuren_zonder_opvulteken(self, uitlezen):
+        positie = self.printer.posities.create(naam="CFS01-S01", cfs_box=1, cfs_sleuf=1, rol=self.rol)
+        data = self.telemetrie(0, 0, kleur="#0ff3311; #0000000,#FFFFFF")
+        data["sleuven"][0]["naam"] = "Generic PLA"
+        uitlezen.return_value = data
+        pagina = self.client.get(reverse("creality_cfs", args=[self.printer.pk]))
+        for kleur in ("#FF3311", "#000000", "#FFFFFF"):
+            self.assertContains(pagina, f"background-color:{kleur}")
+        self.assertNotContains(pagina, "Generic PLA PLA")
+        self.assertNotContains(pagina, "De printerkleur wijkt af")
+        meting = filamentmeting(data, {(1, 1): positie})
+        self.assertEqual(meting["sleuf"]["kleur"], "#FF3311, #000000, #FFFFFF")
+        self.assertEqual(meting["rol"]["rol"], str(self.rol.pk))
+
     def test_ontbrekende_rol_per_sleuf_boeken_zonder_wissel_te_raden(self):
         log = {}
         for mm, tijd, sleuf, synchroon in (
