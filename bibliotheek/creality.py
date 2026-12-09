@@ -181,8 +181,13 @@ def _duurtekst(seconden):
     return f"{minuten // 60} u {minuten % 60:02d} min" if minuten >= 60 else f"{minuten} min"
 
 
-def cfs_kleur(waarde):
-    return f"#{waarde.lstrip('#').upper()}" if re.fullmatch(r"#?[0-9a-fA-F]{6}", waarde) else ""
+def cfs_kleuren(waarde):
+    # Creality kan vóór de zes RGB-tekens één opvulteken meesturen.
+    return [
+        f"#{code[-6:].upper()}"
+        for deel in re.split(r"[,;]", waarde)
+        if re.fullmatch(r"#?[0-9a-fA-F]{6,7}", code := deel.strip())
+    ]
 
 
 def gram_per_mm(filament):
@@ -195,11 +200,11 @@ def gram_per_mm(filament):
 
 
 def _kleurverschil(data, positie):
-    kleur = cfs_kleur(data.get("kleur", ""))
-    if not kleur or not positie or not positie.rol_id:
+    printerkleuren = cfs_kleuren(data.get("kleur", ""))
+    if not printerkleuren or not positie or not positie.rol_id:
         return False
     kleuren = positie.rol.filament.hexkleuren
-    return bool(kleuren and kleur not in {code.upper() for code in kleuren})
+    return bool(kleuren and set(printerkleuren).isdisjoint(code.upper() for code in kleuren))
 
 
 def _rolmeting(sleuf, positie):
@@ -377,7 +382,7 @@ def filamentmeting(telemetrie, koppelingen):
         box, sleuf = data["box"], data["sleuf"]
         code = f"CFS{box:02d}-S{sleuf:02d}"
         sleufdata = {"code": code, "naam": data.get("naam", ""), "materiaal": data.get("materiaal", ""),
-                     "kleur": cfs_kleur(data.get("kleur", ""))}
+                     "kleur": ", ".join(cfs_kleuren(data.get("kleur", "")))}
         positie = koppelingen.get((box, sleuf))
         if _kleurverschil(data, positie):
             diagnose = "Printerkleur wijkt af van gekoppelde rol"
@@ -425,8 +430,11 @@ def overzicht(request, pk):
         for nummer in range(1, 5):
             data = gemelde_sleuven.get((box, nummer), {})
             positie = koppelingen.get((box, nummer))
-            kleur = cfs_kleur(data.get("kleur", ""))
-            sleuf = {**data, "kleur": kleur, "sleuf": nummer, "positie": positie,
+            kleuren = cfs_kleuren(data.get("kleur", ""))
+            naam, materiaal = data.get("naam", ""), data.get("materiaal", "")
+            if materiaal and naam.casefold().split()[-1:] == [materiaal.casefold()]:
+                materiaal = ""
+            sleuf = {**data, "kleuren": kleuren, "materiaal": materiaal, "sleuf": nummer, "positie": positie,
                      "kleurverschil": _kleurverschil(data, positie)}
             per_box.setdefault(box, []).append(sleuf)
             if data.get("actief"):
