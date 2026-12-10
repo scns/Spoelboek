@@ -22,6 +22,7 @@ from .models import Aankoopregel, AlgemeneInstellingen, Berekening3MF, Filament,
 from .opslag import scanplek
 from .ordernummers import geef_ordernummer
 from .stl import materiaalraming
+from .tracktrace import VERVOERDERS, controleer_link
 from .voorraadplanning import ACTIEVE_STATUSSEN, geraakte_opdrachten, voorraadplanning
 
 
@@ -424,11 +425,14 @@ class VerzendingForm(forms.ModelForm):
         model = Opdracht
         fields = ["vervoerder", "trackingcode", "trackinglink"]
 
+        widgets = {"vervoerder": forms.TextInput(attrs={"list": "tracktrace-vervoerders"})}
+        help_texts = {
+            "trackingcode": "Voor PostNL en DHL gebruikt Spoelboek de verzendpostcode van de klant.",
+            "trackinglink": "Optioneel. Een eigen link krijgt voorrang.",
+        }
+
     def clean_trackinglink(self):
-        link = self.cleaned_data["trackinglink"]
-        if link and not link.lower().startswith(("https://", "http://")):
-            raise forms.ValidationError("Gebruik een HTTP- of HTTPS-link.")
-        return link
+        return controleer_link(self.cleaned_data["trackinglink"])
 
 
 @login_required
@@ -455,7 +459,7 @@ def opdracht_verzending(request, pk):
             registreer(request, opdracht, "Bewerkt", voor)
             return redirect(terug)
     return render(request, "opdracht_verzending.html", {
-        "opdracht": opdracht, "form": form, "terug": terug,
+        "opdracht": opdracht, "form": form, "terug": terug, "vervoerders": VERVOERDERS,
     })
 
 

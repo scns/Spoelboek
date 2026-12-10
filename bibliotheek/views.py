@@ -23,6 +23,7 @@ from .models import Aankoop, Aankoopregel, Filament, Klant, Leverancier, Logboek
 from .opslagzoeken import zoek_vakken
 from .voorraadfilters import PLEKKEN
 from .prijsgrafiek import prijsgrafieken
+from .tracktrace import VERVOERDERS
 
 
 def _proefprints():
@@ -565,7 +566,7 @@ def aankoop_form(request, pk=None, bron_pk=None):
         registreer(request, aankoop, "Bewerkt" if pk else "Toegevoegd", voor)
         return redirect(f"{reverse('aankopen')}#aankoop-{aankoop.pk}")
     return render(request, "aankoop_form.html", {
-        "form": form, "regels": regels, "bewerken": bool(pk), "origineel": origineel,
+        "form": form, "regels": regels, "bewerken": bool(pk), "origineel": origineel, "vervoerders": VERVOERDERS,
         "barcodes": {code.upper(): kleur for code, kleur in
                      Filament.objects.exclude(barcode__isnull=True).values_list("barcode", "pk")},
     })

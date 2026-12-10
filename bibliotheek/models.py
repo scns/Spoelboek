@@ -5,6 +5,7 @@ from django.core.validators import MaxValueValidator, MinValueValidator, RegexVa
 
 
 from .labelformaten import KEUZES, STANDAARD
+from .tracktrace import volgurl
 
 
 class Filament(models.Model):
@@ -66,6 +67,15 @@ class Aankoop(models.Model):
         validators=[MinValueValidator(0), MaxValueValidator(100)],
     )
     factuurlink = models.URLField(blank=True)
+
+    vervoerder = models.CharField(max_length=100, blank=True)
+    trackingcode = models.CharField("track-and-tracecode", max_length=160, blank=True)
+    trackinglink = models.URLField("track-and-tracelink", blank=True)
+    trackingpostcode = models.CharField("postcode van het afleveradres", max_length=20, blank=True)
+
+    @property
+    def tracktrace_url(self):
+        return volgurl(self.vervoerder, self.trackingcode, self.trackinglink, self.trackingpostcode)
 
     class Meta:
         ordering = ["-datum", "-pk"]
@@ -366,6 +376,12 @@ class Opdracht(models.Model):
                 name="uniek_opdrachtnummer_zonder_prefix",
             ),
         ]
+
+    @property
+    def tracktrace_url(self):
+        klant = self.klant
+        return volgurl(self.vervoerder, self.trackingcode, self.trackinglink,
+                       klant.verzendpostcode if klant else "", klant.verzendland if klant else "")
 
     def __str__(self):
         return self.ordernummer or self.naam

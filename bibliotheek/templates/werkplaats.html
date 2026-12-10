@@ -23,6 +23,12 @@
     <a href="#opdrachten-verzonden"><strong>{{ verzonden|length }}</strong><span>Verzonden opdrachten</span></a>
   </nav>
 </header>
+{% if leveringen_vandaag %}
+<p class="panel voorraad-waarschuwing"><a href="#verwachte-leveringen">
+  {% if leveringen_vandaag == 1 %}Vandaag verwacht je 1 levering.{% else %}Vandaag verwacht je {{ leveringen_vandaag }} leveringen.{% endif %}
+</a></p>
+{% endif %}
+
 
 <section class="werkplaats-stap" aria-labelledby="werkplaats-verkoop">
   <div class="row between werkplaats-sectiekop">
@@ -69,8 +75,10 @@
     <div class="panel werkplaats-paneel" id="verwachte-leveringen">
       <h3>Verwachte leveringen</h3>
       <ul class="werkplaats-lijst">{% for levering in leveringen %}
-        <li><a href="{% url 'aankopen' %}#aankoop-{{ levering.aankoop_id }}">{{ levering.aankoop__leverancier__naam }}{% if levering.aankoop__bestelnummer %} · {{ levering.aankoop__bestelnummer }}{% endif %}</a>
-        <p class="muted">{{ levering.rollen }} onderweg · {{ levering.aankoop__verwachte_leverdatum|date:"d-m-Y"|default:"Datum onbekend" }}</p></li>
+        <li><a href="{% url 'aankopen' %}#aankoop-{{ levering.pk }}">{{ levering.leverancier.naam }}{% if levering.bestelnummer %} · {{ levering.bestelnummer }}{% endif %}</a>
+        {% if levering.verwachte_leverdatum == vandaag %}<span class="pill">Vandaag verwacht</span>{% endif %}
+        {% include "tracktrace_link.html" with zending=levering only %}
+        <p class="muted">{{ levering.rollen_onderweg }} onderweg · {{ levering.verwachte_leverdatum|date:"d-m-Y"|default:"Datum onbekend" }}</p></li>
       {% empty %}<li class="muted">Geen openstaande leveringen.</li>{% endfor %}</ul>
     </div>
   </div>
