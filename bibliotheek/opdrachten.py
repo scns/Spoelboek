@@ -427,7 +427,7 @@ class VerzendingForm(forms.ModelForm):
 
         widgets = {"vervoerder": forms.TextInput(attrs={"list": "tracktrace-vervoerders"})}
         help_texts = {
-            "trackingcode": "Voor PostNL en DHL gebruikt Spoelboek de verzendpostcode van de klant.",
+            "trackingcode": "Voor PostNL gebruikt Spoelboek de verzendpostcode van de klant.",
             "trackinglink": "Optioneel. Een eigen link krijgt voorrang.",
         }
 

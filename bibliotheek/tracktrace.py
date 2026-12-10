@@ -22,10 +22,7 @@ def volgurl(vervoerder, code, handmatige_link, postcode="", land=""):
     postcode = re.sub(r"\s+", "", postcode).upper()
     vervoerder = vervoerder.strip().casefold()
     if vervoerder in {"dhl", "dhl parcel", "dhl ecommerce"}:
-        parameters = {"tc": code}
-        if postcode:
-            parameters["pc"] = postcode
-        return "https://www.dhlecommerce.nl/nl/consument/track-en-trace?" + urlencode(parameters)
+        return f"https://my.dhlecommerce.nl/home/tracktrace/{quote(code, safe='')}?lang=nl_NL"
     if vervoerder == "gls":
         return "https://gls-group.com/GROUP/en/parcel-tracking?" + urlencode({"match": code})
     if vervoerder == "postnl":
