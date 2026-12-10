@@ -1,5 +1,10 @@
 # Versielogboek van Spoelboek
 
+## v0.0.50b09
+
+- De Werkplaats meldt openstaande leveringen die vandaag worden verwacht.
+- Voeg bij aankopen en uitgaande orders een directe track-and-tracelink voor DHL, GLS of PostNL toe.
+
 ## v0.0.50b08
 
 - De Werkplaats toont tellers voor orders die op filament wachten, inkoopvoorstellen en verwachte leveringen.
