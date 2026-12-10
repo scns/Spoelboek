@@ -9,4 +9,5 @@
 {% if opdracht.status == "gereed" or opdracht.status == "te_verzenden" %}<button name="actie" value="verzonden">Markeer als verzonden</button>{% endif %}
 </div>
 </form>
+<datalist id="tracktrace-vervoerders">{% for optie in vervoerders %}<option value="{{ optie }}"></option>{% endfor %}</datalist>
 {% endblock %}

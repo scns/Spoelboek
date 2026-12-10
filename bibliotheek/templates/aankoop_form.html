@@ -23,6 +23,7 @@
 <template id="lege-regel">{% include "aankoop_regel.html" with regel=regels.empty_form %}</template>
 <button type="button" class="secondary" id="regel-toevoegen">Aankoopregel toevoegen</button>
 </fieldset><p></p><div class="actions"><button>Aankoop opslaan</button><a href="{% url 'aankopen' %}{% if bewerken %}#aankoop-{{ form.instance.pk }}{% elif origineel %}#aankoop-{{ origineel.pk }}{% endif %}">Annuleren</a></div></form>
+<datalist id="tracktrace-vervoerders">{% for optie in vervoerders %}<option value="{{ optie }}"></option>{% endfor %}</datalist>
 <script>
 {
   const leverancier = document.getElementById('{{ form.leverancier.id_for_label|escapejs }}');

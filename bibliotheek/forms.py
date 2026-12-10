@@ -1,6 +1,7 @@
 from datetime import date
 from django import forms
 from django.forms import BaseInlineFormSet, inlineformset_factory
+from .tracktrace import controleer_link
 from .models import Aankoop, Aankoopregel, Filament, Leverancier, Proefprint, Rol
 
 from .models import Spoeltype
@@ -199,6 +200,7 @@ class AankoopForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["vervoerder"].widget.attrs["list"] = "tracktrace-vervoerders"
         self.fields["leverancier"].required = False
         self.fields["leverancier"].empty_label = "Nieuwe leverancier invoeren"
 
@@ -214,12 +216,17 @@ class AankoopForm(forms.ModelForm):
             self.add_error("kortingspercentage", "Vul een vast kortingsbedrag of een percentage in.")
         return gegevens
 
+    def clean_trackinglink(self):
+        return controleer_link(self.cleaned_data["trackinglink"])
+
     class Meta:
         model = Aankoop
         fields = ["leverancier", "nieuwe_leverancier", "webshop", "datum", "verwachte_leverdatum",
-                  "bestelnummer", "valuta", "verzending", "korting", "kortingspercentage", "factuurlink", "opdracht"]
+                  "bestelnummer", "vervoerder", "trackingcode", "trackingpostcode", "trackinglink", "valuta", "verzending", "korting", "kortingspercentage", "factuurlink", "opdracht"]
         labels = {"korting": "Vast kortingsbedrag"}
         help_texts = {
+            "trackingpostcode": "Voor de directe PostNL-link en de postcodecontrole bij DHL.",
+            "trackinglink": "Optioneel. Een eigen link krijgt voorrang.",
             "korting": "In de valuta van de aankoop. Laat leeg als je een percentage gebruikt.",
             "kortingspercentage": "Berekend over het filamentbedrag vóór verzending.",
         }

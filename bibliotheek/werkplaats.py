@@ -1,8 +1,9 @@
 from django.contrib.auth.decorators import login_required
-from django.db.models import F, Sum
+from django.db.models import F, Q, Sum
 from django.shortcuts import render
+from django.utils.timezone import localdate
 
-from .models import Aankoopregel, Opdracht
+from .models import Aankoop, Opdracht
 from .voorraadplanning import ACTIEVE_STATUSSEN, inkoopvoorstel, voorraadplanning
 
 
@@ -21,9 +22,12 @@ def dashboard(request):
             groep["controleren"].append(opdracht)
         elif opdracht.status == Opdracht.Status.GEPLAND:
             groep["gepland"].append(opdracht)
-    onderweg = Aankoopregel.objects.filter(binnen=False).values(
-        "aankoop_id", "aankoop__leverancier__naam", "aankoop__bestelnummer", "aankoop__verwachte_leverdatum",
-    ).annotate(rollen=Sum("aantal")).order_by(F("aankoop__verwachte_leverdatum").asc(nulls_last=True), "aankoop_id")
+    vandaag = localdate()
+    onderweg = list(Aankoop.objects.select_related("leverancier")
+                    .annotate(rollen_onderweg=Sum("regels__aantal", filter=Q(regels__binnen=False)))
+                    .filter(rollen_onderweg__gt=0)
+                    .order_by(F("verwachte_leverdatum").asc(nulls_last=True), "pk"))
+    leveringen_vandaag = sum(levering.verwachte_leverdatum == vandaag for levering in onderweg)
     inkoop = [regel for regel in inkoopvoorstel(kleuren) if regel["bijbestellen"] > 0]
     return render(request, "werkplaats.html", {
         **groep,
@@ -34,5 +38,5 @@ def dashboard(request):
         "te_verzenden": opdrachten.filter(status=Opdracht.Status.TE_VERZENDEN),
         "af_te_halen": opdrachten.filter(status=Opdracht.Status.AF_TE_HALEN),
         "verzonden": opdrachten.filter(status=Opdracht.Status.VERZONDEN),
-        "leveringen": onderweg, "inkoop": inkoop,
+        "leveringen": onderweg, "leveringen_vandaag": leveringen_vandaag, "vandaag": vandaag, "inkoop": inkoop,
     })

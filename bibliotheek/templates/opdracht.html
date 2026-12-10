@@ -4,9 +4,7 @@
 {% if opdracht.status == "te_verzenden" or opdracht.status == "gereed" or opdracht.status == "verzonden" or opdracht.vervoerder or opdracht.trackingcode or opdracht.trackinglink %}
 <section class="panel">
 <h2>Verzending</h2>
-{% if opdracht.vervoerder %}<p>{{ opdracht.vervoerder }}</p>{% endif %}
-{% if opdracht.trackinglink %}<p><a href="{{ opdracht.trackinglink }}">{{ opdracht.trackingcode|default:"Track-and-trace" }}</a></p>
-{% elif opdracht.trackingcode %}<p>Track-and-trace · {{ opdracht.trackingcode }}</p>{% endif %}
+{% include "tracktrace_link.html" with zending=opdracht only %}
 <a class="button secondary" href="{% url 'opdracht_verzending' opdracht.pk %}">Verzendgegevens wijzigen</a>
 </section>
 {% endif %}

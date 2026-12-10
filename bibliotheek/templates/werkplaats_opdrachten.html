@@ -17,8 +17,7 @@
 </div>
 {% if afhandelen %}
 {% if opdracht.status != "af_te_halen" %}
-{% if opdracht.trackingcode %}<div>Track-and-trace · {% if opdracht.trackinglink %}<a href="{{ opdracht.trackinglink }}">{{ opdracht.trackingcode }}</a>{% else %}{{ opdracht.trackingcode }}{% endif %}</div>
-{% elif opdracht.trackinglink %}<div><a href="{{ opdracht.trackinglink }}">Track-and-trace</a></div>{% endif %}
+{% include "tracktrace_link.html" with zending=opdracht only %}
 {% endif %}
 <div class="actions">
 {% if opdracht.status != "af_te_halen" %}
