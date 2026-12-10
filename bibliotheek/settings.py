@@ -9,6 +9,7 @@ PRINTERIMPORT = json.loads(os.environ.get("SPOELBOEK_PRINTERIMPORT", "{}"))
 SECRET_KEY = os.environ["FILAMENT_SECRET_KEY"]
 GO2RTC_URL = os.environ.get("SPOELBOEK_GO2RTC_URL", "").strip()
 VOORRAAD_API_TOKEN = os.environ.get("SPOELBOEK_API_TOKEN", "")
+TRACKING_17TRACK_TOKEN = os.environ.get("SPOELBOEK_17TRACK_TOKEN", "").strip()
 HTTPS = os.environ.get("FILAMENT_HTTPS") == "1"
 ALLOWED_HOSTS = os.environ.get("FILAMENT_HOSTS", "localhost,127.0.0.1").split(",")
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = HTTPS

@@ -497,3 +497,54 @@ Pas het adres en de streamnaam aan je printer aan. Voor JPEG-omzetting heeft
 go2rtc FFmpeg nodig. Kies op de live printerpagina **Beeld via server**.
 Als de directe verbinding vastloopt en go2rtc is ingesteld, probeert
 Spoelboek dit beeld automatisch te openen.
+
+### Pakketstatus automatisch ophalen
+
+Maak een API-sleutel aan bij [17TRACK](https://api.17track.net/en/doc) en
+voeg `SPOELBOEK_17TRACK_TOKEN` toe aan je serveromgeving, bijvoorbeeld
+in `/etc/spoelboek.env`. De koppeling gebruikt het tegoed van je eigen
+17TRACK-account. Spoelboek verstuurt het trackingnummer en het vervoerders-ID.
+Voor PostNL en GLS stuurt Spoelboek waar beschikbaar de benodigde afleverpostcode
+mee, en voor PostNL ook het bestemmingsland. Vul bij een inkomende PostNL-zending
+de Nederlandse afleverpostcode in. Voor uitgaande zendingen gebruikt Spoelboek
+het verzendadres van de klant.
+
+Voer na het bijwerken `python manage.py migrate` uit. Met
+`python manage.py werk_pakketstatus_bij` kun je een ronde starten. Laat dit
+commando op Linux periodiek uitvoeren. Maak hiervoor
+`/etc/systemd/system/spoelboek-pakketstatus.service` aan:
+
+```ini
+[Unit]
+Description=Spoelboek pakketstatus ophalen
+
+[Service]
+Type=oneshot
+User=spoelboek
+WorkingDirectory=/opt/spoelboek
+EnvironmentFile=/etc/spoelboek.env
+ExecStart=/opt/spoelboek/.venv/bin/python manage.py werk_pakketstatus_bij
+```
+
+Maak daarnaast `/etc/systemd/system/spoelboek-pakketstatus.timer` aan:
+
+```ini
+[Unit]
+Description=Spoelboek pakketstatus elk kwartier bijwerken
+
+[Timer]
+OnCalendar=*:0/15
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
+Activeer de timer met `sudo systemctl daemon-reload` en
+`sudo systemctl enable --now spoelboek-pakketstatus.timer`. Met
+`sudo systemctl start spoelboek-pakketstatus.service` start je meteen een ronde.
+
+De nieuwste opgehaalde status verschijnt bij de track-and-tracelink. Nieuwe
+trackingcodes worden geregistreerd bij de eerstvolgende ronde en krijgen een
+status zodra de dienst gegevens heeft. Pakketstatus en orderstatus worden los
+bijgehouden. Je markeert orders en ontvangen rollen zelf.

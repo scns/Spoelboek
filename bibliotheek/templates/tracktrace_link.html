@@ -5,3 +5,10 @@
 {% elif zending.trackingcode %}{{ zending.trackingcode }}{% endif %}</p>
 {% endif %}
 {% endwith %}
+{% with status=zending.actuele_pakketstatus %}
+{% if status %}
+<p><strong>{{ status.label }}</strong>{% if status.details %} · {{ status.details }}{% endif %}
+  <br><small>Laatst opgehaald <time datetime="{{ status.opgehaald|date:"c" }}">{{ status.opgehaald|date:"d-m-Y H:i" }}</time></small>
+</p>
+{% endif %}
+{% endwith %}

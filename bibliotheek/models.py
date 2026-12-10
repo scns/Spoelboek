@@ -6,6 +6,7 @@ from django.core.validators import MaxValueValidator, MinValueValidator, RegexVa
 
 from .labelformaten import KEUZES, STANDAARD
 from .tracktrace import volgurl
+from .pakketstatus import pakketgegevens, zichtbare_pakketstatus
 
 
 class Filament(models.Model):
@@ -71,7 +72,17 @@ class Aankoop(models.Model):
     vervoerder = models.CharField(max_length=100, blank=True)
     trackingcode = models.CharField("track-and-tracecode", max_length=160, blank=True)
     trackinglink = models.URLField("track-and-tracelink", blank=True)
+    pakketstatus = models.JSONField(default=dict, blank=True, editable=False)
     trackingpostcode = models.CharField("postcode van het afleveradres", max_length=20, blank=True)
+
+    @property
+    def pakketgegevens(self):
+        return pakketgegevens(self.vervoerder, self.trackingcode,
+                              self.trackingpostcode, "")
+
+    @property
+    def actuele_pakketstatus(self):
+        return zichtbare_pakketstatus(self)
 
     @property
     def tracktrace_url(self):
@@ -340,6 +351,7 @@ class Opdracht(models.Model):
     vervoerder = models.CharField(max_length=100, blank=True)
     trackingcode = models.CharField("track-and-tracecode", max_length=160, blank=True)
     trackinglink = models.URLField("track-and-tracelink", blank=True)
+    pakketstatus = models.JSONField(default=dict, blank=True, editable=False)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.OFFERTE)
     valuta = models.CharField(max_length=3, default="EUR", validators=[RegexValidator(r"^[A-Z]{3}$")])
     filament = models.ForeignKey(Filament, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="gepland filament")
@@ -376,6 +388,16 @@ class Opdracht(models.Model):
                 name="uniek_opdrachtnummer_zonder_prefix",
             ),
         ]
+
+    @property
+    def pakketgegevens(self):
+        klant = self.klant
+        return pakketgegevens(self.vervoerder, self.trackingcode,
+                              klant.verzendpostcode if klant else "", klant.verzendland if klant else "")
+
+    @property
+    def actuele_pakketstatus(self):
+        return zichtbare_pakketstatus(self)
 
     @property
     def tracktrace_url(self):
