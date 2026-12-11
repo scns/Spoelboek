@@ -1,5 +1,11 @@
 # Versielogboek van Spoelboek
 
+## v0.0.50b11
+
+- Print de SKU op rollabels.
+- Kies bij een handmatige verbruiksboeking uit opdrachten met status Gepland, Klaar om te printen of Nabewerking.
+- Scan EAN-codes en barcodes met de mobiele camera bij filamentkleuren en aankopen.
+
 ## v0.0.50b10
 
 - Corrigeer de directe DHL-link en open track-and-tracelinks in een nieuw tabblad.
