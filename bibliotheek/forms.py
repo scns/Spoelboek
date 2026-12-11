@@ -14,7 +14,7 @@ class HexkleurInvoer(forms.TextInput):
 class FilamentForm(forms.ModelForm):
     eigen_velden = forms.CharField(
         required=False, max_length=4000, widget=forms.Textarea(attrs={"rows": 4}),
-        help_text="Eén veld per regel. Gebruik bijvoorbeeld SKU: AB123 of Droogtemperatuur: 50 °C.",
+        help_text="Eén veld per regel. Gebruik bijvoorbeeld Droogtemperatuur: 50 °C.",
     )
     suggestievelden = ("merk", "materiaal", "productlijn", "kleur", "diameter")
 
@@ -65,9 +65,13 @@ class FilamentForm(forms.ModelForm):
     class Meta:
         model = Filament
         fields = "__all__"
-        labels = {"hexkleur": "HEX-kleuren"}
+        labels = {"hexkleur": "HEX-kleuren", "barcode": "EAN / barcode"}
         widgets = {"hexkleur": HexkleurInvoer(attrs={"placeholder": "#FF6600, #0044CC", "spellcheck": "false"})}
-        help_texts = {"hexkleur": "Kies kleuren of typ HEX-codes met komma’s ertussen, bijvoorbeeld #FF6600, #0044CC."}
+        help_texts = {
+            "hexkleur": "Kies kleuren of typ HEX-codes met komma’s ertussen, bijvoorbeeld #FF6600, #0044CC.",
+            "barcode": "Typ of scan de barcode op de verpakking, bijvoorbeeld een EAN.",
+            "sku": "Artikelnummer van het filament, bijvoorbeeld de SKU van de fabrikant.",
+        }
 
 
 class LeverancierForm(forms.ModelForm):

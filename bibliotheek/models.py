@@ -21,6 +21,7 @@ class Filament(models.Model):
     minimumvoorraad_gram = models.PositiveIntegerField("minimum vrije voorraad (g)", null=True, blank=True)
 
     barcode = models.CharField(max_length=80, unique=True, null=True, blank=True)
+    sku = models.CharField("SKU", max_length=80, blank=True)
     eigen_velden = models.JSONField(default=dict, blank=True, editable=False)
 
     diameter = models.DecimalField(max_digits=4, decimal_places=2, default="1.75", validators=[MinValueValidator(0.01)])
