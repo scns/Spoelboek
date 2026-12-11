@@ -28,7 +28,7 @@
 </dl>
 {% endif %}
 {% else %}<p>Printerstatus niet beschikbaar via Moonraker.</p>{% endif %}
-{% if actieve_sleuven %}<p>Actief volgens CFS · {{ actieve_sleuven|join:", " }}</p>{% endif %}
+{% if actieve_sleuven %}<p>Actief volgens printer · {{ actieve_sleuven|join:", " }}</p>{% endif %}
 <div class="actions">
 <a href="{% url 'creality_cfs' printer.pk %}{% if box_filter %}?box={{ box_filter }}{% endif %}">{% if automatisch %}Automatisch verversen stoppen{% else %}Nu verversen{% endif %}</a>
 {% if printer.creality_ip and not automatisch %}<a href="?{% if box_filter %}box={{ box_filter }}&amp;{% endif %}live=1">Elke {{ interval }} seconden verversen</a>{% endif %}
@@ -37,6 +37,13 @@
 </section>
 {% if fout %}<p role="status">{{ fout }} <a href="{% url 'printer_bewerken' printer.pk %}">Printer bewerken</a></p>{% endif %}
 {% if onbekende_boxen %}<p>De printer meldt ook box-ID {{ onbekende_boxen|join:", " }}. Controleer het ingestelde aantal en het eerste box-ID.</p>{% endif %}
+{% if printer.creality_ip and not box_filter %}
+<section class="panel cfs-box" aria-label="Externe spoelhouder">
+<div class="cfs-sleuven">
+{% include "creality_spoelkaart.html" with sleuf=extern extern=True %}
+</div>
+</section>
+{% endif %}
 {% for box, sleuven, klimaat in boxweergave %}
 <section class="panel cfs-box">
 <h2>CFS{{ box|stringformat:"02d" }}</h2>
@@ -47,31 +54,13 @@
 {% endif %}
 <div class="cfs-sleuven">
 {% for sleuf in sleuven %}
-<article class="cfs-sleuf{% if sleuf.actief %} cfs-actief{% endif %}">
-<div class="cfs-spoel" {% if sleuf.kleuren %}style="--spoelkleur:{{ sleuf.kleuren.0 }}"{% endif %} aria-hidden="true"></div>
-<h3>Sleuf {{ sleuf.sleuf|stringformat:"02d" }}{% if sleuf.actief %} · Actief{% endif %}</h3>
-{% if sleuf.positie %}
-<a href="{% url 'printer_positie_bewerken' printer.pk sleuf.positie.pk %}">{% if sleuf.positie.rol_id %}Rol {{ sleuf.positie.rol_id }} · {{ sleuf.positie.rol.filament }} · Koppeling wijzigen{% else %}Rol koppelen{% endif %}</a>
-{% else %}
-<a href="{% url 'printer_posities' printer.pk %}?cfs_box={{ box }}&amp;cfs_sleuf={{ sleuf.sleuf }}">Printerpositie toevoegen</a>
-{% endif %}
-{% if sleuf.naam or sleuf.materiaal or sleuf.kleuren %}
-<p><strong>Volgens printer</strong>{% if sleuf.naam or sleuf.materiaal %}<br>{{ sleuf.naam }} {{ sleuf.materiaal }}{% endif %}</p>
-{% if sleuf.kleuren %}
-<ul class="cfs-printerkleuren" aria-label="Ingestelde filamentkleuren">
-{% for kleur in sleuf.kleuren %}<li><span style="background-color:{{ kleur }}" aria-hidden="true"></span>{{ kleur }}</li>{% endfor %}
-</ul>
-{% else %}<p class="muted">Geen kleur doorgegeven.</p>{% endif %}
-{% else %}<p class="muted">Geen materiaalgegevens ontvangen.</p>{% endif %}
-{% if sleuf.kleurverschil %}<p>De printerkleur wijkt af van de gekoppelde rol. Controleer de koppeling.</p>{% endif %}
-{% if sleuf.percentage != None %}<small>CFS-indicatie {{ sleuf.percentage }}%</small>{% endif %}
-</article>
+{% include "creality_spoelkaart.html" with extern=False %}
 {% endfor %}
 </div>
 </section>
-{% empty %}<p>Geen CFS-boxen gevonden. <a href="{% url 'printer_bewerken' printer.pk %}">Stel het aantal CFS-boxen in</a>.</p>{% endfor %}
+{% empty %}{% if printer.aantal_cfs != 0 %}<p>Geen CFS-boxen gevonden. <a href="{% url 'printer_bewerken' printer.pk %}">Stel het aantal CFS-boxen in</a>.</p>{% endif %}{% endfor %}
 <section class="panel table-wrap">
-<h2>Geschat verbruik per CFS-sleuf</h2>
+<h2>Geschat verbruik per filamentbron</h2>
 <p id="cfs-monitor-status" role="status">{% if actief_monitor %}De achtergrondmonitor meet ook als deze pagina gesloten is.{% else %}De achtergrondmonitor heeft geen recente meting. Controleer of de CFS-monitorservice draait.{% endif %}</p>
 {% if bijgewerkt %}<p>Laatst uitgelezen {{ bijgewerkt|date:"d-m-Y H:i:s" }}</p>{% endif %}
 {% if meting %}

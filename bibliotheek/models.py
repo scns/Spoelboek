@@ -644,11 +644,18 @@ class Printerpositie(models.Model):
     cfs_sleuf = models.PositiveSmallIntegerField(
         "CFS-sleuf", null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(4)],
     )
+    externe_spoel = models.BooleanField("Externe spoelhouder", default=False)
     rol = models.OneToOneField(Rol, on_delete=models.SET_NULL, null=True, blank=True, related_name="printerpositie")
 
     class Meta:
         ordering = ["naam", "pk"]
         constraints = [
+            models.UniqueConstraint(fields=["printer"], condition=models.Q(externe_spoel=True),
+                                    name="unieke_externe_spoel_per_printer"),
+            models.CheckConstraint(
+                condition=models.Q(externe_spoel=False) | models.Q(cfs_box__isnull=True, cfs_sleuf__isnull=True),
+                name="externe_spoel_zonder_cfs",
+            ),
             models.UniqueConstraint(fields=["printer", "naam"], name="unieke_printerpositie"),
             models.UniqueConstraint(fields=["printer", "cfs_box", "cfs_sleuf"], name="unieke_cfs_printerpositie"),
         ]

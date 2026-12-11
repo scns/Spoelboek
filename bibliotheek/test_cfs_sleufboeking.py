@@ -5,7 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from .cfs_monitor import verwerk_meting
-from .creality import filamentmeting
+from .creality import _lees_sleuven, cfs_koppelingen, filamentmeting
 from .models import CFSPrintmeting, Filament, Printer, Rol, Verbruik
 
 
@@ -55,6 +55,37 @@ class CFSSleufboekingTests(TestCase):
         meting = filamentmeting(data, {(1, 1): positie})
         self.assertEqual(meting["sleuf"]["kleur"], "#FF3311, #000000, #FFFFFF")
         self.assertEqual(meting["rol"]["rol"], str(self.rol.pk))
+
+    @patch("bibliotheek.creality.lees_telemetrie")
+    def test_externe_spoel_koppelen_en_meten_zonder_cfs(self, uitlezen):
+        self.printer.aantal_cfs = 0
+        self.printer.save(update_fields=["aantal_cfs"])
+        uitlezen.return_value = data = self.telemetrie(20, 1)
+        dozen = {"materialBoxs": [
+            {"type": 1, "id": 0, "materials": [
+                {"id": 0, "selected": 1, "type": "PLA", "color": "#0ff3311"},
+            ]},
+        ]}
+        data["sleuven"] = _lees_sleuven(dozen)
+        dashboard = reverse("creality_cfs", args=[self.printer.pk])
+        self.assertContains(self.client.get(dashboard), "Externe spoel koppelen")
+        url = reverse("printer_posities", args=[self.printer.pk])
+        self.assertRedirects(self.client.post(url + "?extern=1", {
+            "naam": "Externe spoel", "externe_spoel": "on", "rol": self.rol.pk,
+        }), url)
+        self.assertContains(self.client.get(dashboard), "Externe spoel · Actief")
+        koppelingen = cfs_koppelingen(self.printer)
+        eerste = filamentmeting(data, koppelingen)
+        tweede = filamentmeting({**data, "printinfo": {**data["printinfo"], "mm": 1020}, "tijd": 2}, koppelingen)
+        log, _ = verwerk_meting({}, eerste, interval=1)
+        log, _ = verwerk_meting(log, tweede, interval=1)
+        regel = next(iter(log["rollen"].values()))
+        self.assertEqual((regel["sleuf"], regel["rol"], regel["mm"]), ("Externe spoel", str(self.rol.pk), 1000))
+
+        dozen["materialBoxs"].append({"type": 0, "id": 0, "materials": [{"id": 0, "selected": 1}]})
+        data["sleuven"] = _lees_sleuven(dozen)
+        self.assertEqual(len(data["sleuven"]), 2)
+        self.assertIsNone(filamentmeting(data, koppelingen)["rol"])
 
     def test_ontbrekende_rol_per_sleuf_boeken_zonder_wissel_te_raden(self):
         log = {}
