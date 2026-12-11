@@ -7,7 +7,7 @@ from .models import Aankoop, AlgemeneInstellingen, Opslaglocatie, Opslagplek, Ro
 
 
 ROLVELDEN = {"code": "Rolnummer", "naam": "Kleurnaam", "merk": "Merk", "productlijn": "Productlijn", "materiaal": "Materiaal",
-             "diameter": "Diameter", "batch": "Batch", "kleur": "Kleurvlak", "qr": "QR-code"}
+             "sku": "SKU", "diameter": "Diameter", "batch": "Batch", "kleur": "Kleurvlak", "qr": "QR-code"}
 VAKVELDEN = {"code": "Vakcode", "naam": "Locatie", "rol": "Gekoppelde rol", "materiaal": "Materiaal",
              "kleur": "Kleurvlak", "qr": "QR-code"}
 
@@ -15,6 +15,7 @@ VAKVELDEN = {"code": "Vakcode", "naam": "Locatie", "rol": "Gekoppelde rol", "mat
 def _rol_label(rol):
     f = rol.filament
     return {"code": f"Rol {rol.pk}", "naam": f.kleur, "merk": f.merk, "productlijn": f.productlijn, "materiaal": f.materiaal,
+            "sku": f"SKU {f.sku}" if f.sku else "",
             "diameter": f"{f.diameter:g} mm", "batch": f"Batch {rol.batch}" if rol.batch else "", "kleuren": f.hexkleuren,
             "qr": reverse("rol_qr", args=[rol.pk])}
 
@@ -71,7 +72,7 @@ def afdrukken(request, pk, soort):
         preset = standaardformaat
     beschikbare = ROLVELDEN if roltype else VAKVELDEN
     sleutel = "rollabel_velden" if roltype else "vaklabel_velden"
-    standaard = ["code", "naam", "qr", "merk", "materiaal"] if roltype else ["code", "naam", "qr"]
+    standaard = ["code", "naam", "qr", "merk", "materiaal", "sku"] if roltype else ["code", "naam", "qr"]
     if soort == "rol":
         standaard = [*standaard, "productlijn", "diameter", "batch"]
     velden = request.session.get(sleutel, standaard)
