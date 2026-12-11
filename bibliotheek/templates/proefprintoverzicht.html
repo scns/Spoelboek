@@ -1,0 +1,46 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+<h1>Proefprints</h1>
+<form class="panel row filters" method="get">
+  <label class="search">Zoeken<input type="search" name="q" value="{{ q }}" placeholder="Code, kleur, merk of bewaarplek"></label>
+  <label>Materiaal
+    <select name="materiaal">
+      <option value="">Alle materialen</option>
+      {% for optie in materialen %}<option{% if optie == materiaal %} selected{% endif %}>{{ optie }}</option>{% endfor %}
+    </select>
+  </label>
+  <button>Filteren</button>
+  {% if q or materiaal %}<a href="{% url 'proefprintoverzicht' %}">Filters wissen</a>{% endif %}
+</form>
+<div class="grid">
+  {% for proef in pagina %}
+  {% url 'detail' proef.filament_id as kleur_url %}
+  <article class="tile">
+    <a class="kleurkaart-link" href="{{ kleur_url }}?tab=proefprints#proefprint-{{ proef.pk }}">
+      {% if proef.eerste_foto %}<img class="swatch" src="{% url 'proefprintfoto' proef.eerste_foto %}" alt="" loading="lazy">
+      {% else %}{% include "kleur_banner.html" with kleur=proef.filament alleen_hex=True only %}{% endif %}
+      <h2>{{ proef.code }} · {{ proef.filament.kleur }}</h2>
+      <p class="muted">{{ proef.filament.merk }} · {{ proef.filament.materiaal }}</p>
+    </a>
+    {% if proef.datum or proef.printer or proef.bewaarplek or proef.aantal_fotos %}
+    <dl>
+      {% if proef.datum %}<dt>Datum</dt><dd>{{ proef.datum|date:"d-m-Y" }}</dd>{% endif %}
+      {% if proef.printer %}<dt>Printer</dt><dd>{{ proef.printer }}</dd>{% endif %}
+      {% if proef.bewaarplek %}<dt>Bewaarplek</dt><dd>{{ proef.bewaarplek }}</dd>{% endif %}
+      {% if proef.aantal_fotos %}<dt>Foto’s</dt><dd>{{ proef.aantal_fotos }}</dd>{% endif %}
+    </dl>
+    {% endif %}
+    {% if not request.werkplaats_gebruiker %}<a href="{% url 'proefprint_bewerken' proef.filament_id proef.pk %}">Bewerken</a>{% endif %}
+  </article>
+  {% empty %}
+  <p>{% if q or materiaal %}Geen proefprints gevonden voor deze filters.{% else %}Nog geen proefprints. Open een kleur in <a href="{% url 'collectie' %}">Mijn kleuren</a> om een proefprint toe te voegen.{% endif %}</p>
+  {% endfor %}
+</div>
+{% if pagina.has_other_pages %}
+<nav class="actions" aria-label="Paginering">
+  {% if pagina.has_previous %}<a href="?{{ filters }}&amp;pagina={{ pagina.previous_page_number }}">Vorige</a>{% endif %}
+  <span>Pagina {{ pagina.number }} van {{ pagina.paginator.num_pages }}</span>
+  {% if pagina.has_next %}<a href="?{{ filters }}&amp;pagina={{ pagina.next_page_number }}">Volgende</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

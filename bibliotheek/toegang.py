@@ -13,7 +13,7 @@ from .models import Logboekregel
 
 WERKPLAATS = "Werkplaats"
 WERKPLAATS_ROUTES = {
-    "login", "logout", "vormgeving", "collectie", "detail", "foto", "proefprintfoto", "handleiding",
+    "login", "logout", "vormgeving", "collectie", "detail", "foto", "proefprintfoto", "proefprintoverzicht", "handleiding",
     "rollen", "rol_bewerken", "rol_label", "rol_label_indeling", "rol_qr", "rolgeschiedenis", "rolscanner",
     "rol_drogen", "droogbeurt_bewerken", "droogbeurt_verwijderen",
     "verbruik_boeken", "verbruik_verplaatsen", "verbruik_verwijderen",

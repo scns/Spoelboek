@@ -23,6 +23,7 @@
 <div class="menu-groep">
 <p class="menu-label">Printen</p>
 <a href="{% url 'printers' %}" {% if route == "printers" or route == "printer_nieuw" or route == "printer_bewerken" or route == "printer_posities" or route == "creality_cfs" or route == "printer_import" %}aria-current="page"{% endif %}>Printers</a>
+<a href="{% url 'proefprintoverzicht' %}"{% if route == "proefprintoverzicht" or route == "proefprint" or route == "proefprint_bewerken" %} aria-current="page"{% endif %}>Proefprints</a>
 <a href="{% url 'projecten3mf' %}" {% if route == "projecten3mf" or route == "project3mf" or route == "stl_calculator" %}aria-current="page"{% endif %}>3MF-projecten</a>
 </div>
 <div class="menu-groep">
