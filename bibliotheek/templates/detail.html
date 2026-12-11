@@ -29,7 +29,7 @@
 <dl><dt>Diameter</dt><dd>{{ kleur.diameter }} mm</dd>
 {% if kleur.nozzle %}<dt>Nozzle (bron)</dt><dd>{{ kleur.nozzle }}</dd>{% endif %}
 {% if kleur.bed %}<dt>Bed (bron)</dt><dd>{{ kleur.bed }}</dd>{% endif %}
-{% if kleur.dichtheid %}<dt>Dichtheid</dt><dd>{{ kleur.dichtheid }} g/cm³</dd>{% endif %}{% if kleur.barcode %}<dt>Barcode</dt><dd>{{ kleur.barcode }}</dd>{% endif %}
+{% if kleur.dichtheid %}<dt>Dichtheid</dt><dd>{{ kleur.dichtheid }} g/cm³</dd>{% endif %}{% if kleur.sku %}<dt>SKU</dt><dd>{{ kleur.sku }}</dd>{% endif %}{% if kleur.barcode %}<dt>EAN / barcode</dt><dd>{{ kleur.barcode }}</dd>{% endif %}
 {% for naam, waarde in eigen_velden %}<dt>{{ naam }}</dt><dd>{{ waarde }}</dd>{% endfor %}</dl>
 {% if kleur.bron %}<a href="{{ kleur.bron }}">Bron bekijken</a>{% endif %}{{ kleur.notities|linebreaks }}</details>
 <div class="row between"><h2>Rollen</h2><a class="button secondary" href="{% url 'rol_nieuw' kleur.pk %}">Losse rol toevoegen</a></div>

@@ -97,7 +97,7 @@ def collectie(request):
     sortering = "tint" if request.GET.get("sortering") == "tint" else "naam"
     if q:
         zoektermen = (Q(kleur__icontains=q) | Q(merk__icontains=q) |
-                      Q(productlijn__icontains=q) | Q(proefprints__code__icontains=q) | Q(barcode__iexact=q))
+                      Q(productlijn__icontains=q) | Q(sku__icontains=q) | Q(proefprints__code__icontains=q) | Q(barcode__iexact=q))
         rolnummer = re.fullmatch(r"rol[ -]+([0-9]{1,19})", q, flags=re.IGNORECASE)
         if rolnummer:
             zoektermen |= Q(Exists(Rol.objects.filter(pk=int(rolnummer[1]), filament_id=OuterRef("pk"))))
@@ -285,7 +285,7 @@ def rollen(request):
         plek = ""
     if q:
         zoektermen = (Q(filament__kleur__icontains=q) | Q(filament__merk__icontains=q) |
-                      Q(filament__materiaal__icontains=q) | Q(batch__icontains=q) | Q(filament__barcode__iexact=q) |
+                      Q(filament__materiaal__icontains=q) | Q(batch__icontains=q) | Q(filament__barcode__iexact=q) | Q(filament__sku__icontains=q) |
                       Q(opslagplek__in=zoek_vakken(q)))
         rolnummer = re.fullmatch(r"(?:rol[ -]+)?([0-9]{1,19})", q, flags=re.IGNORECASE)
         if rolnummer:
