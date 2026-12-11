@@ -2,7 +2,7 @@ from datetime import date
 from django import forms
 from django.forms import BaseInlineFormSet, inlineformset_factory
 from .tracktrace import controleer_link
-from .models import Aankoop, Aankoopregel, Filament, Leverancier, Proefprint, Rol
+from .models import Aankoop, Aankoopregel, Filament, Leverancier, Proefprint, Proefprintfoto, Rol
 
 from .models import Spoeltype
 
@@ -26,6 +26,20 @@ class FilamentForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         if self.instance.pk:
             self.initial["eigen_velden"] = "\n".join(f"{naam}:{waarde}" for naam, waarde in self.instance.eigen_velden.items())
+        fotos = Proefprintfoto.objects.filter(proefprint__filament_id=self.instance.pk).select_related("proefprint").defer("afbeelding")
+        self.bannerfotos = list(fotos)
+        self.fields["bannerfoto"].queryset = fotos
+        self.fields["bannerfoto"].empty_label = "Automatisch (nieuwste proefprint met foto)"
+        self.fields["bannerfoto"].label = "Foto voor de kleurbanner"
+        if not self.bannerfotos:
+            for veld in ("bannerfoto", "banner_x", "banner_y", "banner_zoom"):
+                self.fields.pop(veld)
+
+        elif self.is_bound:
+            for veld in ("bannerfoto", "banner_x", "banner_y", "banner_zoom"):
+                if self.add_prefix(veld) not in self.data:
+                    self.fields.pop(veld)
+
         keuzes = {veld: {} for veld in self.suggestievelden}
         waarden = Filament.objects.order_by().values_list(*self.suggestievelden).distinct()
         for rij in waarden:
@@ -69,10 +83,14 @@ class FilamentForm(forms.ModelForm):
     class Meta:
         model = Filament
         fields = "__all__"
-        labels = {"hexkleur": "HEX-kleuren", "barcode": "EAN / barcode"}
+        labels = {"hexkleur": "HEX-kleuren", "barcode": "EAN / barcode", "banner_x": "Horizontale positie",
+                  "banner_y": "Verticale positie", "banner_zoom": "Zoom (%)"}
         widgets = {
             "hexkleur": HexkleurInvoer(attrs={"placeholder": "#FF6600, #0044CC", "spellcheck": "false"}),
             "barcode": BarcodeInvoer(attrs={"autocomplete": "off"}),
+            "banner_x": forms.NumberInput(attrs={"type": "range", "min": 0, "max": 100}),
+            "banner_y": forms.NumberInput(attrs={"type": "range", "min": 0, "max": 100}),
+            "banner_zoom": forms.NumberInput(attrs={"type": "range", "min": 100, "max": 300}),
         }
         help_texts = {
             "hexkleur": "Kies kleuren of typ HEX-codes met komma’s ertussen, bijvoorbeeld #FF6600, #0044CC.",
@@ -96,11 +114,11 @@ class RolForm(forms.ModelForm):
         label="Gemeten gewicht inclusief spoel (g)", required=False, min_value=0, max_value=2147483647,
         help_text="Vul dit samen met het leeggewicht in om het netto restgewicht te berekenen.",
     )
-    field_order = ["op", "verzegeld", "gearchiveerd", "batch", "geopend_op", "spoeltype", "leeggewicht_gram", "brutogewicht_gram", "restgewicht_gram"]
+    field_order = ["op", "verzegeld", "gearchiveerd", "batch", "geopend_op", "spoeltype", "leeggewicht_gram", "brutogewicht_gram", "restgewicht_gram", "alleen_hexkleur"]
 
     class Meta:
         model = Rol
-        fields = ["op", "verzegeld", "gearchiveerd", "batch", "geopend_op", "leeggewicht_gram", "restgewicht_gram"]
+        fields = ["op", "verzegeld", "gearchiveerd", "batch", "geopend_op", "leeggewicht_gram", "restgewicht_gram", "alleen_hexkleur"]
         widgets = {"geopend_op": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})}
         labels = {"op": "Rol is leeg", "restgewicht_gram": "Netto restgewicht (g)"}
         help_texts = {
@@ -170,21 +188,48 @@ class RollenBewerkenForm(forms.Form):
         return wijzigingen
 
 
+class MeerdereAfbeeldingen(forms.ClearableFileInput):
+    allow_multiple_selected = True
+
+
+class ProefprintAfbeeldingen(forms.ImageField):
+    def clean(self, data, initial=None):
+        bestanden = data or []
+        if len(bestanden) > 10:
+            raise forms.ValidationError("Upload maximaal 10 afbeeldingen tegelijk.")
+        afbeeldingen = []
+        for bestand in bestanden:
+            if bestand.size > 10_000_000:
+                raise forms.ValidationError("Elke afbeelding mag maximaal 10 MB zijn.")
+            afbeelding = super().clean(bestand, initial)
+            if afbeelding.image.format not in {"JPEG", "PNG", "WEBP"}:
+                raise forms.ValidationError("Kies JPEG-, PNG- of WebP-afbeeldingen.")
+            afbeeldingen.append(afbeelding)
+        return afbeeldingen
+
+
 class ProefprintForm(forms.ModelForm):
-    afbeelding = forms.ImageField(required=False, help_text="JPEG, PNG of WebP, maximaal 10 MB.")
+    afbeelding = ProefprintAfbeeldingen(
+        required=False, label="Afbeeldingen", widget=MeerdereAfbeeldingen,
+        help_text="Kies maximaal 10 JPEG-, PNG- of WebP-bestanden van maximaal 10 MB per bestand.",
+    )
+    verwijder_fotos = forms.ModelMultipleChoiceField(
+        queryset=Proefprintfoto.objects.none(), required=False,
+        label="Verwijder geselecteerde foto’s", widget=forms.CheckboxSelectMultiple,
+    )
 
-    def clean_code(self):
-        return self.cleaned_data["code"].upper()
-
-    def clean_afbeelding(self):
-        upload = self.cleaned_data["afbeelding"]
-        if upload and (upload.size > 10_000_000 or upload.image.format not in {"JPEG", "PNG", "WEBP"}):
-            raise forms.ValidationError("Kies een JPEG-, PNG- of WebP-bestand van maximaal 10 MB.")
-        return upload
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        fotos = self.instance.fotos.defer("afbeelding") if self.instance.pk else Proefprintfoto.objects.none()
+        self.fotos = list(fotos)
+        if self.fotos:
+            self.fields["verwijder_fotos"].queryset = fotos.select_related("proefprint")
+        else:
+            self.fields.pop("verwijder_fotos")
 
     class Meta:
         model = Proefprint
-        fields = ["code", "bewaarplek", "datum", "printer", "instellingen", "notities"]
+        fields = ["bewaarplek", "datum", "printer", "instellingen", "notities"]
         widgets = {"datum": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
 
 

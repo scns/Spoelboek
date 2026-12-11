@@ -1,0 +1,59 @@
+from io import BytesIO
+
+from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase
+from django.urls import reverse
+from PIL import Image
+
+from .models import Filament, Proefprint, Rol
+
+
+def afbeelding(naam, kleur):
+    uitvoer = BytesIO()
+    Image.new("RGB", (20, 10), kleur).save(uitvoer, "PNG")
+    return SimpleUploadedFile(f"{naam}.png", uitvoer.getvalue(), content_type="image/png")
+
+
+class ProefprintfotoTests(TestCase):
+    def setUp(self):
+        self.client.force_login(get_user_model().objects.create_user("test"))
+        self.kleur = Filament.objects.create(merk="Merk", kleur="Rood", materiaal="PLA", hexkleur="#FF0000")
+
+    def test_nummering_fotos_banner_en_hexvoorkeur_per_rol(self):
+        nieuw = reverse("proefprint", args=[self.kleur.pk])
+        resultaat = self.client.post(nieuw, {"afbeelding": [afbeelding("eerste", "red"), afbeelding("tweede", "blue")]})
+        self.assertEqual(resultaat.status_code, 302)
+        proef = Proefprint.objects.get()
+        self.assertEqual(proef.code, "0001")
+        eerste, tweede = proef.fotos.all()
+        detail = reverse("detail", args=[self.kleur.pk])
+        self.assertContains(self.client.get(detail + "?tab=proefprints"), reverse("proefprintfoto", args=[tweede.pk]))
+        self.assertContains(self.client.get(reverse("collectie")), reverse("proefprintfoto", args=[eerste.pk]))
+
+        bewerken = reverse("filament_bewerken", args=[self.kleur.pk])
+        resultaat = self.client.post(bewerken, {
+            "merk": "Merk", "kleur": "Rood", "materiaal": "PLA", "diameter": "1.75", "hexkleur": "#FF0000",
+            "bannerfoto": tweede.pk, "banner_x": 25, "banner_y": 80, "banner_zoom": 150,
+        })
+        self.assertRedirects(resultaat, detail)
+        self.assertContains(self.client.get(detail), "--banner-x:25%; --banner-y:80%; --banner-zoom:150")
+
+        rol = Rol.objects.create(filament=self.kleur)
+        rollen = reverse("rollen") + f"?rol={rol.pk}"
+        tweede_url = reverse("proefprintfoto", args=[tweede.pk])
+        self.assertContains(self.client.get(rollen), tweede_url)
+        self.assertEqual(self.client.post(reverse("rol_bewerken", args=[rol.pk]), {
+            "alleen_hexkleur": "on",
+        }).status_code, 302)
+        self.assertNotContains(self.client.get(rollen), tweede_url)
+
+        proef_bewerken = reverse("proefprint_bewerken", args=[self.kleur.pk, proef.pk])
+        self.assertEqual(self.client.post(proef_bewerken, {"verwijder_fotos": [tweede.pk]}).status_code, 302)
+        self.assertEqual(self.client.get(tweede_url).status_code, 404)
+        self.kleur.refresh_from_db()
+        self.assertIsNone(self.kleur.bannerfoto_id)
+
+        proef.delete()
+        self.assertEqual(self.client.post(nieuw).status_code, 302)
+        self.assertEqual(Proefprint.objects.get().code, "0002")

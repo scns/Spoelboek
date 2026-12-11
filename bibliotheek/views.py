@@ -6,30 +6,29 @@ from urllib.parse import urlencode
 from PIL import Image, ImageOps
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db import transaction
+from django.db import OperationalError, transaction
 from django.db.models.deletion import ProtectedError
-from django.db.models import Count, Q, Prefetch, Case, When, Value, BooleanField, Exists, OuterRef, Sum, Subquery
+from django.db.models import Count, F, Q, Prefetch, Case, When, Value, Exists, OuterRef, Sum, Subquery
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_safe
 from . import catalogus as bron
 from . import csvexport
 from .forms import AankoopForm, FilamentForm, FinancieelfilterForm, LeverancierForm, ProefprintForm, Regels, RolForm, RollenBewerkenForm
 from .financien import overzicht, verkoopoverzicht
 from .logboek import momentopname, registreer
 from .verbruikscorrectie import recente_boekingen
-from .models import Aankoop, Aankoopregel, Filament, Klant, Leverancier, Logboekregel, Opdracht, Printer, Proefprint, Rol, Verbruik, Voorraadfilter, CFSPrintmeting, Printerpositie, Spoeltype
+from .models import Aankoop, Aankoopregel, Filament, Klant, Leverancier, Logboekregel, Opdracht, Printer, Proefprint, Proefprintfoto, ProefprintNummerReeks, Rol, Verbruik, Voorraadfilter, CFSPrintmeting, Printerpositie, Spoeltype
 from .opslagzoeken import zoek_vakken
 from .voorraadfilters import PLEKKEN
 from .prijsgrafiek import prijsgrafieken
 from .tracktrace import VERVOERDERS
 
 
-def _proefprints():
-    return Proefprint.objects.defer("foto").annotate(
-        heeft_foto=Case(When(foto=b"", then=Value(False)), default=Value(True), output_field=BooleanField()),
-    )
+def _met_banner(kleuren):
+    fotos = Proefprintfoto.objects.filter(proefprint__filament_id=OuterRef("pk")).order_by("-proefprint_id", "pk")
+    return kleuren.annotate(automatische_bannerfoto=Subquery(fotos.values("pk")[:1]))
 
 
 def _tintvolgorde(filament):
@@ -112,7 +111,7 @@ def collectie(request):
         kleuren = kleuren.filter(proefprints__isnull=True)
     elif status == "besteld":
         kleuren = kleuren.filter(besteld__gt=0)
-    kleuren = kleuren.prefetch_related(Prefetch("proefprints", queryset=_proefprints()))
+    kleuren = _met_banner(kleuren).prefetch_related("proefprints")
     kleuren = list(kleuren.order_by("kleur", "merk", "pk"))
     if sortering == "tint":
         kleuren.sort(key=_tintvolgorde)
@@ -127,7 +126,7 @@ def collectie(request):
 
 @login_required
 def detail(request, pk):
-    kleur = get_object_or_404(_met_restgewicht(Filament.objects.all()), pk=pk)
+    kleur = get_object_or_404(_met_banner(_met_restgewicht(Filament.objects.all())), pk=pk)
     tabs = {"rollen": "Rollen", "proefprints": "Proefprints", "aankopen": "Aankopen", "orders": "Orders"}
     if request.werkplaats_gebruiker:
         tabs = {"rollen": "Rollen", "proefprints": "Proefprints"}
@@ -139,7 +138,7 @@ def detail(request, pk):
     if tab == "rollen":
         context["rollen"] = kleur.rollen.select_related("aankoopregel", "opslagplek__locatie", "printerpositie__printer")
     elif tab == "proefprints":
-        context["proeven"] = _proefprints().filter(filament=kleur)
+        context["proeven"] = kleur.proefprints.prefetch_related(Prefetch("fotos", queryset=Proefprintfoto.objects.defer("afbeelding")))
     elif tab == "aankopen":
         regels = kleur.aankoopregels.select_related("aankoop__leverancier").prefetch_related("aankoop__regels").order_by("-aankoop__datum", "-pk")
         context.update(regels=regels, grafieken=prijsgrafieken(regels))
@@ -150,7 +149,7 @@ def detail(request, pk):
 
 @login_required
 def filament_form(request, pk=None):
-    kleur = get_object_or_404(Filament, pk=pk) if pk else None
+    kleur = get_object_or_404(_met_banner(Filament.objects.all()), pk=pk) if pk else None
     initial = {}
     import_id = request.GET.get("import") if pk is None else None
     importfout = ""
@@ -178,47 +177,77 @@ def filament_form(request, pk=None):
         "form": form, "title": "Kleur bewerken" if pk else "Filament toevoegen",
         "label": "Kleur opslaan", "kleur": kleur, "importfout": importfout,
         "importeren": bool(import_id and not importfout),
+        "banner_urls": {foto.pk: reverse("proefprintfoto", args=[foto.pk]) for foto in form.bannerfotos},
+        "automatische_banner": (reverse("proefprintfoto", args=[kleur.automatische_bannerfoto])
+                                if kleur and kleur.automatische_bannerfoto else ""),
     })
 
 
 @login_required
 @require_http_methods(["GET", "POST"])
-@transaction.atomic
 def proefprint(request, pk, proef_pk=None):
     kleur = get_object_or_404(Filament, pk=pk)
-    instantie = get_object_or_404(
-        kleur.proefprints.defer("foto").select_for_update(), pk=proef_pk,
-    ) if proef_pk else None
-    voor = momentopname(instantie) if instantie and request.method == "POST" else None
-    form = ProefprintForm(request.POST or None, request.FILES or None, instance=instantie)
+    instantie = get_object_or_404(kleur.proefprints, pk=proef_pk) if proef_pk else None
+    data = request.POST if request.method == "POST" else None
+    form = ProefprintForm(data, request.FILES if data is not None else None, instance=instantie)
     if form.is_valid():
-        proef = form.save(commit=False)
-        proef.filament = kleur
-        upload = form.cleaned_data["afbeelding"]
-        if upload:
-            try:
+        fotos = []
+        try:
+            for upload in form.cleaned_data["afbeelding"]:
                 with Image.open(upload) as origineel:
                     afbeelding = ImageOps.exif_transpose(origineel).convert("RGB")
                     afbeelding.thumbnail((1800, 1800))
                     buffer = BytesIO()
                     afbeelding.save(buffer, format="JPEG", quality=86)
-                    proef.foto = buffer.getvalue()
-            except (ValueError, OSError, Image.DecompressionBombError):
-                form.add_error("afbeelding", "Deze afbeelding kon niet worden verwerkt.")
+                    fotos.append(buffer.getvalue())
+        except (ValueError, OSError, Image.DecompressionBombError):
+            form.add_error("afbeelding", "Een afbeelding kon niet worden verwerkt.")
         if not form.errors:
-            with transaction.atomic():
-                proef.save()
-                registreer(request, proef, "Bewerkt" if proef_pk else "Toegevoegd", voor)
-            return redirect(f"{reverse('detail', args=[kleur.pk])}?tab=proefprints")
-    return render(request, "formulier.html", {"form": form, "title": "Proefprint bewerken" if proef_pk else "Proefprint toevoegen", "kleur": kleur})
+            try:
+                with transaction.atomic():
+                    voor = None
+                    proef = form.save(commit=False)
+                    proef.filament = kleur
+                    if instantie:
+                        actueel = get_object_or_404(kleur.proefprints.select_for_update(), pk=proef_pk)
+                        proef.code = actueel.code
+                        voor = momentopname(actueel)
+                    else:
+                        reeks = ProefprintNummerReeks.objects.filter(pk=1)
+                        reeks.update(laatst=F("laatst") + 1)
+                        proef.code = f"{reeks.get().laatst:04d}"
+                    proef.save()
+                    te_verwijderen = form.cleaned_data.get("verwijder_fotos")
+                    if te_verwijderen is not None:
+                        te_verwijderen.filter(proefprint=proef).delete()
+                    Proefprintfoto.objects.bulk_create(
+                        Proefprintfoto(proefprint=proef, afbeelding=foto) for foto in fotos
+                    )
+                    registreer(request, proef, "Bewerkt" if instantie else "Toegevoegd", voor)
+                return redirect(f"{reverse('detail', args=[kleur.pk])}?tab=proefprints")
+            except OperationalError as fout:
+                if "locked" not in str(fout).lower():
+                    raise
+                form.add_error(None, "Een andere wijziging wordt opgeslagen. Probeer het opnieuw.")
+    titel = f"Proefprint {instantie.code} bewerken" if instantie else "Proefprint toevoegen"
+    return render(request, "proefprint_form.html", {"form": form, "title": titel, "kleur": kleur})
 
 
 @login_required
+@require_safe
 def foto(request, pk):
-    proef = get_object_or_404(Proefprint, pk=pk)
-    if not proef.foto:
+    eerste = Proefprintfoto.objects.filter(proefprint_id=pk).values_list("pk", flat=True).first()
+    if eerste is None:
         raise Http404
-    return HttpResponse(bytes(proef.foto), content_type="image/jpeg", headers={"Cache-Control": "private, no-store"})
+    return redirect("proefprintfoto", pk=eerste)
+
+
+@login_required
+@require_safe
+def proefprintfoto(request, pk):
+    afbeelding = get_object_or_404(Proefprintfoto, pk=pk)
+    return HttpResponse(bytes(afbeelding.afbeelding), content_type="image/jpeg",
+                        headers={"Cache-Control": "private, no-store"})
 
 
 def _rol_form(request, kleur, instantie=None):
@@ -611,8 +640,6 @@ VERWIJDERBARE_RECORDS = {
 def record_verwijderen(request, soort, pk):
     model, overzicht, blokkade = VERWIJDERBARE_RECORDS[soort]
     records = model.objects.select_for_update() if request.method == "POST" else model.objects.all()
-    if model is Proefprint:
-        records = records.defer("foto")
     record = get_object_or_404(records, pk=pk)
     terug_args = {
         Rol: lambda: [record.filament_id],
@@ -674,7 +701,7 @@ def record_verwijderen(request, soort, pk):
             annuleren = reverse("opdracht_detail", args=[record.pk])
         elif model is Proefprint:
             naam = record.code
-            uitleg = "De foto en vastgelegde printinstellingen van deze proefprint worden ook verwijderd."
+            uitleg = "De foto’s en vastgelegde printinstellingen van deze proefprint worden ook verwijderd."
         else:
             naam = f"Rol {record.pk} · {record.filament}"
             if record.besteld:
