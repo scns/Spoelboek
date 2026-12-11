@@ -68,3 +68,15 @@ class ProefprintfotoTests(TestCase):
         self.assertContains(reactie, f"?tab=proefprints#proefprint-{eerste.pk}")
         self.assertNotContains(reactie, "0002 · Blauw")
         self.assertContains(self.client.get(url, {"q": "0002"}), "0002 · Blauw")
+
+    def test_accepteert_iphone_heic_en_slaat_de_foto_op_als_jpeg(self):
+        uitvoer = BytesIO()
+        Image.new("RGB", (40, 20), "red").save(uitvoer, "HEIF")
+        foto = SimpleUploadedFile("IMG_0001.HEIC", uitvoer.getvalue(), content_type="image/heic")
+        url = reverse("proefprint", args=[self.kleur.pk])
+        self.assertContains(self.client.get(url), 'accept="image/*,.heic,.heif"')
+        self.assertEqual(self.client.post(url, {"afbeelding": [foto]}).status_code, 302)
+        resultaat = Proefprint.objects.get().fotos.get()
+        with Image.open(BytesIO(resultaat.afbeelding)) as opgeslagen:
+            self.assertEqual(opgeslagen.format, "JPEG")
+            self.assertEqual(opgeslagen.size, (40, 20))
