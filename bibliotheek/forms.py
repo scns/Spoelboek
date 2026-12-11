@@ -11,6 +11,10 @@ class HexkleurInvoer(forms.TextInput):
     template_name = "widgets/hexkleur.html"
 
 
+class BarcodeInvoer(forms.TextInput):
+    template_name = "widgets/barcode.html"
+
+
 class FilamentForm(forms.ModelForm):
     eigen_velden = forms.CharField(
         required=False, max_length=4000, widget=forms.Textarea(attrs={"rows": 4}),
@@ -66,7 +70,10 @@ class FilamentForm(forms.ModelForm):
         model = Filament
         fields = "__all__"
         labels = {"hexkleur": "HEX-kleuren", "barcode": "EAN / barcode"}
-        widgets = {"hexkleur": HexkleurInvoer(attrs={"placeholder": "#FF6600, #0044CC", "spellcheck": "false"})}
+        widgets = {
+            "hexkleur": HexkleurInvoer(attrs={"placeholder": "#FF6600, #0044CC", "spellcheck": "false"}),
+            "barcode": BarcodeInvoer(attrs={"autocomplete": "off"}),
+        }
         help_texts = {
             "hexkleur": "Kies kleuren of typ HEX-codes met komma’s ertussen, bijvoorbeeld #FF6600, #0044CC.",
             "barcode": "Typ of scan de barcode op de verpakking, bijvoorbeeld een EAN.",
@@ -240,7 +247,7 @@ class AankoopForm(forms.ModelForm):
 class AankoopregelForm(forms.ModelForm):
     barcode = forms.CharField(max_length=80, required=False, label="Barcode scannen",
                               help_text="Een bekende barcode selecteert de kleur. Koppel een nieuwe barcode vanaf de status Binnen.",
-                              widget=forms.TextInput(attrs={"autocomplete": "off"}))
+                              widget=BarcodeInvoer(attrs={"autocomplete": "off"}))
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
