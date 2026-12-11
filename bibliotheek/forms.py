@@ -3,7 +3,7 @@ from django import forms
 from django.forms import BaseInlineFormSet, inlineformset_factory
 from pillow_heif import register_heif_opener
 from .tracktrace import controleer_link
-from .models import Aankoop, Aankoopregel, Filament, Leverancier, Proefprint, Proefprintfoto, Rol
+from .models import Aankoop, Aankoopregel, Filament, Leverancier, Printer, Proefprint, Proefprintfoto, Rol
 
 from .models import Spoeltype
 
@@ -212,7 +212,14 @@ class ProefprintAfbeeldingen(forms.ImageField):
         return afbeeldingen
 
 
+class ProefprintKleurForm(forms.Form):
+    kleur = forms.ModelChoiceField(
+        queryset=Filament.objects.order_by("kleur", "merk", "pk"), label="Filamentkleur",
+    )
+
+
 class ProefprintForm(forms.ModelForm):
+    printer = forms.ChoiceField(required=False)
     afbeelding = ProefprintAfbeeldingen(
         required=False, label="Afbeeldingen",
         widget=MeerdereAfbeeldingen(attrs={"accept": "image/*,.heic,.heif"}),
@@ -225,6 +232,10 @@ class ProefprintForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        printernamen = list(Printer.objects.values_list("naam", flat=True))
+        if self.instance.printer and self.instance.printer not in printernamen:
+            printernamen.append(self.instance.printer)
+        self.fields["printer"].choices = [("", "Geen printer"), *((naam, naam) for naam in printernamen)]
         fotos = self.instance.fotos.defer("afbeelding") if self.instance.pk else Proefprintfoto.objects.none()
         self.fotos = list(fotos)
         if self.fotos:

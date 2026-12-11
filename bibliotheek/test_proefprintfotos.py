@@ -6,7 +6,7 @@ from django.test import TestCase
 from django.urls import reverse
 from PIL import Image
 
-from .models import Filament, Proefprint, Rol
+from .models import Filament, Printer, Proefprint, Rol
 
 
 def afbeelding(naam, kleur):
@@ -68,6 +68,23 @@ class ProefprintfotoTests(TestCase):
         self.assertContains(reactie, f"?tab=proefprints#proefprint-{eerste.pk}")
         self.assertNotContains(reactie, "0002 · Blauw")
         self.assertContains(self.client.get(url, {"q": "0002"}), "0002 · Blauw")
+
+    def test_toevoegen_vanaf_overzicht_en_printer_kiezen(self):
+        printer = Printer.objects.create(naam="Creality K2", kostprijs_per_uur=0)
+        keuze = reverse("proefprint_kleur_kiezen")
+        nieuw = reverse("proefprint", args=[self.kleur.pk])
+        self.assertContains(self.client.get(reverse("proefprintoverzicht")), keuze)
+        self.assertRedirects(self.client.post(keuze, {"kleur": self.kleur.pk}), nieuw)
+        self.assertContains(self.client.get(nieuw), f'<option value="{printer.naam}">{printer.naam}</option>', html=True)
+        self.assertEqual(self.client.post(nieuw, {"printer": printer.naam}).status_code, 302)
+        proef = Proefprint.objects.get()
+        self.assertEqual(proef.printer, printer.naam)
+
+        proef.printer = "Eerdere printer"
+        proef.save(update_fields=["printer"])
+        bewerken = reverse("proefprint_bewerken", args=[self.kleur.pk, proef.pk])
+        self.assertContains(self.client.get(bewerken), '<option value="Eerdere printer" selected>Eerdere printer</option>', html=True)
+
 
     def test_accepteert_iphone_heic_en_slaat_de_foto_op_als_jpeg(self):
         uitvoer = BytesIO()
