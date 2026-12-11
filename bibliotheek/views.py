@@ -15,7 +15,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_safe
 from . import catalogus as bron
 from . import csvexport
-from .forms import AankoopForm, FilamentForm, FinancieelfilterForm, LeverancierForm, ProefprintForm, Regels, RolForm, RollenBewerkenForm
+from .forms import AankoopForm, FilamentForm, FinancieelfilterForm, LeverancierForm, ProefprintForm, ProefprintKleurForm, Regels, RolForm, RollenBewerkenForm
 from .financien import overzicht, verkoopoverzicht
 from .logboek import momentopname, registreer
 from .verbruikscorrectie import recente_boekingen
@@ -205,6 +205,15 @@ def proefprintoverzicht(request):
         "materialen": Filament.objects.filter(proefprints__isnull=False).order_by("materiaal").values_list("materiaal", flat=True).distinct(),
         "filters": urlencode({"q": zoekterm, "materiaal": materiaal}),
     })
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def proefprint_kleur_kiezen(request):
+    form = ProefprintKleurForm(request.POST if request.method == "POST" else None)
+    if form.is_valid():
+        return redirect("proefprint", pk=form.cleaned_data["kleur"].pk)
+    return render(request, "formulier.html", {"form": form, "title": "Proefprint toevoegen", "label": "Verder"})
 
 
 @login_required

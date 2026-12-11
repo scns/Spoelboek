@@ -40,6 +40,7 @@ urlpatterns = [
     path("kleur/<int:pk>/catalogus-vergelijken/", catalogusvergelijking.vergelijken, name="catalogus_vergelijken"),
     path("kleur/<int:pk>/bewerken/", views.filament_form, name="filament_bewerken"),
     path("proefprints/", views.proefprintoverzicht, name="proefprintoverzicht"),
+    path("proefprints/nieuw/", views.proefprint_kleur_kiezen, name="proefprint_kleur_kiezen"),
     path("kleur/<int:pk>/proefprint/", views.proefprint, name="proefprint"),
     path("kleur/<int:pk>/rol/", views.rol, name="rol_nieuw"),
     path("klanten/", stamgegevens.overzicht, {"soort": "klant"}, name="klanten"),
