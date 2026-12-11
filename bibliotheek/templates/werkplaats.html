@@ -34,6 +34,17 @@
 </a></p>
 {% endif %}
 
+<section class="panel werkplaats-weetjes" aria-labelledby="werkplaats-weetjes">
+  <h2 id="werkplaats-weetjes">Voorraadweetjes</h2>
+  <dl class="printer-metrieken">
+    <div><dt>Filament op voorraad</dt><dd><strong>{{ voorraad.kg|floatformat:"-3" }} kg</strong>
+      {% if voorraad.zonder_gewicht %}<small>{{ voorraad.zonder_gewicht }} {% if voorraad.zonder_gewicht == 1 %}rol{% else %}rollen{% endif %} zonder geregistreerd gewicht</small>{% endif %}</dd></div>
+    <div><dt>Rollen op voorraad</dt><dd><strong>{{ voorraad.rollen }}</strong></dd></div>
+    <div><dt>Kleuren op voorraad</dt><dd><strong>{{ voorraad.kleuren }}</strong></dd></div>
+    <div><dt>Verbruik geboekt deze maand</dt><dd><strong>{{ verbruik_maand_kg|floatformat:"-3" }} kg</strong></dd></div>
+  </dl>
+</section>
+
 <section class="werkplaats-stap" aria-labelledby="werkplaats-verkoop">
   <div class="row between werkplaats-sectiekop">
     <h2 id="werkplaats-verkoop">Verkoop</h2>
