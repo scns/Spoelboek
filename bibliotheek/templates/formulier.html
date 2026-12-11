@@ -2,7 +2,7 @@
 <section class="narrow"><h1>{{ title }}</h1>
 {% if kleur %}<p><a href="{% url 'detail' kleur.pk %}">{{ kleur }}</a></p>{% endif %}
 {% block boven_formulier %}{% endblock %}
-<form method="post" enctype="multipart/form-data" class="panel stack">{% csrf_token %}{{ form.as_div }}
+<form method="post" enctype="multipart/form-data" class="panel stack">{% csrf_token %}{% block formulier_velden %}{{ form.as_div }}{% endblock %}
 {% block formulier_suggesties %}{% endblock %}
 <button>{{ label|default:"Opslaan" }}</button></form>{% block na_formulier %}{% if toon_rolverbruik %}<p><a href="{% url 'rol_drogen' rol.pk %}">Droogbeurten beheren</a></p>{% include "rol_verbruikslog.html" with boekingen=rolboekingen kort_log=True %}{% endif %}{% endblock %}</section>
 {% endblock %}

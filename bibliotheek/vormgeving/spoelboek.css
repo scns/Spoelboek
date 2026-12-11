@@ -327,3 +327,14 @@ legend { font-weight: 700; margin-bottom: .5rem }
 .proefprint-galerij figure { margin: 0 }
 .proefprint-galerij img { display: block; width: 10rem; max-width: 100%; height: 7rem; object-fit: contain }
 #banner-voorbeeld { margin: 0 }
+.banner-editor { display: grid; gap: .75rem; align-items: start; min-width: 0 }
+.banner-editor .kleur-banner { margin-bottom: .3rem }
+.banner-editor-regelaars { min-width: 0 }
+.banner-editor-regelaars > div:has(output) {
+    display: grid; grid-template-columns: minmax(0, 1fr) 4ch; align-items: end; gap: .35rem;
+}
+.banner-editor-regelaars input[type="range"] { width: 100%; padding: 0 }
+.banner-editor-regelaars output { font-variant-numeric: tabular-nums }
+@media (min-width: 720px) {
+    .banner-editor { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) }
+}

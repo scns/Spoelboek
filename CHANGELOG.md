@@ -1,5 +1,9 @@
 # Versielogboek van Spoelboek
 
+## v0.0.50b13
+
+- Bekijk de uitsnede direct bij het kiezen, verschuiven en zoomen van de kleurbanner.
+
 ## v0.0.50b12
 
 - Koppel een externe spoel aan een Creality-printer en volg het verbruik als de printer die als actieve bron meldt.

@@ -8,16 +8,34 @@
 {% if form.suggesties %}<p class="muted">Kies uit eerdere invoer of typ een nieuwe waarde.</p>{% endif %}
 {% endblock %}
 {% block na_formulier %}{% include "barcodescanner.html" %}{% endblock %}
-{% block formulier_suggesties %}
+{% block formulier_velden %}
 {% if banner_urls %}
+{{ form.non_field_errors }}
+<fieldset class="banner-editor">
+<legend>Kleurbanner</legend>
 <figure id="banner-voorbeeld" data-automatische-foto="{{ automatische_banner }}">
-<figcaption>Voorbeeld van de uitsnede</figcaption>
-<div class="kleur-banner"><img alt="" hidden></div>
+  <div class="kleur-banner"><img alt="Uitsnede van de gekozen bannerfoto" hidden></div>
+  <figcaption class="muted">Live voorbeeld</figcaption>
 </figure>
+<div class="stack banner-editor-regelaars">
+  {% if form.bannerfoto %}<div>{{ form.bannerfoto.as_field_group }}</div>{% endif %}
+  {% for veld in form %}{% if veld.name == "banner_x" or veld.name == "banner_y" or veld.name == "banner_zoom" %}
+  <div>{{ veld.as_field_group }} <output for="{{ veld.id_for_label }}"></output></div>
+  {% endif %}{% endfor %}
+</div>
+</fieldset>
 {{ banner_urls|json_script:"bannerfoto-urls" }}
 <script defer src="{% url 'vormgeving' 'banneruitsnede.js' %}?v={{ spoelboek_versie }}"></script>
+{% for veld in form %}
+{% if veld.name != "bannerfoto" and veld.name != "banner_x" and veld.name != "banner_y" and veld.name != "banner_zoom" %}
+<div>{{ veld.as_field_group }}</div>
 {% endif %}
-
+{% endfor %}
+{% else %}
+{{ block.super }}
+{% endif %}
+{% endblock %}
+{% block formulier_suggesties %}
 {% for lijst_id, opties in form.suggesties.items %}
 <datalist id="{{ lijst_id }}">
 {% for optie in opties %}<option value="{{ optie }}"></option>{% endfor %}
