@@ -5,7 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils.timezone import localdate
 
-from .models import Aankoop, Filament, Klant, Leverancier, Opdracht
+from .models import Aankoop, Filament, Klant, Leverancier, Opdracht, Rol
 
 
 class TracktraceTests(TestCase):
@@ -34,6 +34,29 @@ class TracktraceTests(TestCase):
         self.assertContains(dashboard, "Vandaag verwacht</span>", count=1)
         self.assertContains(dashboard, "tc=TEST%26123&amp;pc=1234AB")
         self.assertContains(self.client.get(reverse("aankopen")), "tc=TEST%26123&amp;pc=1234AB")
+
+    def test_te_late_levering_blijft_zichtbaar_tot_ontvangst_vanaf_kleur(self):
+        vandaag = localdate()
+        leverancier = Leverancier.objects.create(naam="Leverancier")
+        filament = Filament.objects.create(merk="Merk", kleur="Goud", materiaal="PLA")
+        aankoop = Aankoop.objects.create(
+            leverancier=leverancier, datum=vandaag - timedelta(days=2),
+            verwachte_leverdatum=vandaag - timedelta(days=1),
+        )
+        regel = aankoop.regels.create(filament=filament, aantal=1, gewicht_gram=1000, binnen=False)
+        Rol.objects.create(filament=filament, aankoopregel=regel, restgewicht_gram=1000)
+        dashboard = reverse("dashboard")
+        detail = reverse("detail", args=[filament.pk])
+        ontvangst = reverse("aankoopregel_ontvangen", args=[regel.pk]) + "?bron=kleur"
+        self.assertContains(self.client.get(dashboard), "1 levering is te laat.")
+        self.assertContains(self.client.get(dashboard), "Te laat</span>")
+        kleurpagina = self.client.get(detail)
+        self.assertIsNone(kleurpagina.context["kleur"].bekende_voorraad)
+        self.assertContains(kleurpagina, ontvangst)
+
+        self.assertRedirects(self.client.post(ontvangst, {"verwacht": 1, "aantal": 1}), detail)
+        self.assertEqual(self.client.get(detail).context["kleur"].bekende_voorraad, 1000)
+        self.assertNotContains(self.client.get(dashboard), "1 levering is te laat.")
 
     def test_te_verzenden_order_krijgt_postnl_link_en_kan_eigen_link_gebruiken(self):
         klant = Klant.objects.create(naam="Klant", verzendpostcode="1234 AB", verzendland="Nederland")

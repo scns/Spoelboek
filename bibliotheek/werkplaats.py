@@ -28,6 +28,10 @@ def dashboard(request):
                     .filter(rollen_onderweg__gt=0)
                     .order_by(F("verwachte_leverdatum").asc(nulls_last=True), "pk"))
     leveringen_vandaag = sum(levering.verwachte_leverdatum == vandaag for levering in onderweg)
+    leveringen_te_laat = sum(
+        levering.verwachte_leverdatum is not None and levering.verwachte_leverdatum < vandaag
+        for levering in onderweg
+    )
     inkoop = [regel for regel in inkoopvoorstel(kleuren) if regel["bijbestellen"] > 0]
     return render(request, "werkplaats.html", {
         **groep,
@@ -38,5 +42,6 @@ def dashboard(request):
         "te_verzenden": opdrachten.filter(status=Opdracht.Status.TE_VERZENDEN),
         "af_te_halen": opdrachten.filter(status=Opdracht.Status.AF_TE_HALEN),
         "verzonden": opdrachten.filter(status=Opdracht.Status.VERZONDEN),
-        "leveringen": onderweg, "leveringen_vandaag": leveringen_vandaag, "vandaag": vandaag, "inkoop": inkoop,
+        "leveringen": onderweg, "leveringen_vandaag": leveringen_vandaag,
+        "leveringen_te_laat": leveringen_te_laat, "vandaag": vandaag, "inkoop": inkoop,
     })

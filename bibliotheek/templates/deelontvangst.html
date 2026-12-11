@@ -1,7 +1,7 @@
 {% extends "basis.html" %}
 {% block inhoud %}
 <section class="narrow">
-<p><a href="{{ terug }}">Terug naar aankoop</a></p>
+<p><a href="{{ terug }}">Terug naar {% if vanaf_kleur %}kleur{% else %}aankoop{% endif %}</a></p>
 <h1>Rollen ontvangen</h1>
 <p>{{ regel.filament }} · {{ regel.aantal }} rollen{% if regel.binnen %} binnen{% else %} onderweg{% endif %}</p>
 {% if not regel.binnen %}
