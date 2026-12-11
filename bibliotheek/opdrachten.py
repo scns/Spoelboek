@@ -152,7 +152,12 @@ ExtraFilamenten = forms.inlineformset_factory(
 class VerbruikForm(forms.Form):
     gram = forms.IntegerField(min_value=1, max_value=2147483647, label="Gebruikt filament (g)",
                               help_text="Vul de af te schrijven grammen filament in, zonder het gewicht van de spoel.")
-    opdracht = forms.ModelChoiceField(queryset=Opdracht.objects.all(), required=False, empty_label="Geen opdracht")
+    opdracht = forms.ModelChoiceField(
+        queryset=Opdracht.objects.filter(status__in=(
+            *ACTIEVE_STATUSSEN, Opdracht.Status.NABEWERKING,
+        )),
+        required=False, empty_label="Geen opdracht",
+    )
     mislukte_print = forms.BooleanField(required=False, label="Mislukte print",
                                        help_text="Schrijft het verbruik af en telt het apart mee als mislukt bij de opdracht.")
     projectnaam = forms.CharField(max_length=160, required=False, label="Projectnotitie")

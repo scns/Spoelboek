@@ -26,6 +26,25 @@ class Releasestromen(TestCase):
         rollen = Rol.objects.op_voorraad().filter(aankoopregel=regel)
         self.assertEqual(list(rollen.values_list("restgewicht_gram", flat=True)), [1000, 1000])
 
+    def test_handmatige_boeking_toont_alleen_productieorders(self):
+        rol = Rol.objects.create(filament=self.kleur, restgewicht_gram=1000)
+        url = reverse("verbruik_boeken", args=[rol.pk])
+        productie = {Opdracht.Status.GEPLAND, Opdracht.Status.KLAAR_OM_TE_PRINTEN, Opdracht.Status.NABEWERKING}
+        opdrachten = {
+            status: Opdracht.objects.create(
+                naam=status.label, datum=date.today(), status=status, ordernummer=f"TEST-{index}",
+            )
+            for index, status in enumerate(Opdracht.Status)
+        }
+        reactie = self.client.get(url)
+        self.assertEqual(set(reactie.context["form"].fields["opdracht"].queryset),
+                         {opdrachten[status] for status in productie})
+        reactie = self.client.post(url, {
+            "gram": 20, "opdracht": opdrachten[Opdracht.Status.TE_VERZENDEN].pk, "boekingscode": uuid4(),
+        })
+        self.assertIn("opdracht", reactie.context["form"].errors)
+        self.assertFalse(rol.verbruik.exists())
+
     def test_verbruik_boeken_verplaatsen_en_verwijderen(self):
         bron = Rol.objects.create(filament=self.kleur, restgewicht_gram=100)
         doel = Rol.objects.create(filament=self.kleur, restgewicht_gram=200)
