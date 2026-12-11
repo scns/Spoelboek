@@ -1,5 +1,9 @@
 # Versielogboek van Spoelboek
 
+## v0.0.50b14
+
+- Sleep en schaal het uitsnedekader over de volledige proefprintfoto en bekijk de kleurbanner live.
+
 ## v0.0.50b13
 
 - Bekijk de uitsnede direct bij het kiezen, verschuiven en zoomen van de kleurbanner.
