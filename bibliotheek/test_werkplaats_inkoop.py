@@ -1,4 +1,5 @@
 from datetime import date
+from uuid import uuid4
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
@@ -30,3 +31,29 @@ class WerkplaatsInkoopTests(TestCase):
         ):
             self.assertContains(pagina, f'<a href="#{doel}"><strong>{aantal}</strong><span>{label}</span></a>', html=True)
             self.assertContains(pagina, f'id="{doel}"')
+
+    def test_voorraadweetjes_tellen_alleen_beschikbare_rollen(self):
+        self.client.force_login(get_user_model().objects.create_user("tester"))
+        rood = Filament.objects.create(merk="Merk", kleur="Rood", materiaal="PLA")
+        blauw = Filament.objects.create(merk="Merk", kleur="Blauw", materiaal="PLA")
+        groen = Filament.objects.create(merk="Merk", kleur="Groen", materiaal="PLA")
+        beschikbare_rol = Rol.objects.create(filament=rood, restgewicht_gram=1025)
+        Rol.objects.create(filament=rood, restgewicht_gram=500)
+        Rol.objects.create(filament=blauw)
+        Rol.objects.create(filament=groen, restgewicht_gram=0)
+        Rol.objects.create(filament=groen, restgewicht_gram=100, op=True)
+        Rol.objects.create(filament=groen, restgewicht_gram=100, gearchiveerd=True)
+        leverancier = Leverancier.objects.create(naam="Leverancier")
+        aankoop = Aankoop.objects.create(leverancier=leverancier, datum=date.today())
+        regel = aankoop.regels.create(filament=groen, aantal=1, binnen=False)
+        Rol.objects.create(filament=groen, aankoopregel=regel, restgewicht_gram=1000)
+
+        self.client.post(reverse("verbruik_boeken", args=[beschikbare_rol.pk]), {"gram": 25, "boekingscode": uuid4()})
+
+        pagina = self.client.get(reverse("dashboard"))
+        voorraad = pagina.context["voorraad"]
+        self.assertEqual((voorraad["gram"], voorraad["rollen"], voorraad["kleuren"], voorraad["zonder_gewicht"]),
+                         (1500, 3, 2, 1))
+        self.assertContains(pagina, "1,500 kg")
+        self.assertContains(pagina, "0,025 kg")
+        self.assertContains(pagina, "1 rol zonder geregistreerd gewicht")

@@ -1,9 +1,11 @@
+from decimal import Decimal
+
 from django.contrib.auth.decorators import login_required
-from django.db.models import F, Q, Sum
+from django.db.models import Count, F, Q, Sum
 from django.shortcuts import render
 from django.utils.timezone import localdate
 
-from .models import Aankoop, Opdracht
+from .models import Aankoop, Opdracht, Rol, Verbruik
 from .voorraadplanning import ACTIEVE_STATUSSEN, inkoopvoorstel, voorraadplanning
 
 
@@ -23,6 +25,18 @@ def dashboard(request):
         elif opdracht.status == Opdracht.Status.GEPLAND:
             groep["gepland"].append(opdracht)
     vandaag = localdate()
+    voorraad = Rol.objects.op_voorraad().filter(
+        Q(restgewicht_gram__gt=0) | Q(restgewicht_gram__isnull=True),
+    ).aggregate(
+        gram=Sum("restgewicht_gram", default=0),
+        rollen=Count("pk"),
+        kleuren=Count("filament_id", distinct=True),
+        zonder_gewicht=Count("pk", filter=Q(restgewicht_gram__isnull=True)),
+    )
+    voorraad["kg"] = Decimal(voorraad["gram"]) / 1000
+    verbruik_maand = Verbruik.objects.filter(
+        tijdstip__year=vandaag.year, tijdstip__month=vandaag.month,
+    ).aggregate(gram=Sum("gram", default=0))["gram"]
     onderweg = list(Aankoop.objects.select_related("leverancier")
                     .annotate(rollen_onderweg=Sum("regels__aantal", filter=Q(regels__binnen=False)))
                     .filter(rollen_onderweg__gt=0)
@@ -35,6 +49,7 @@ def dashboard(request):
     inkoop = [regel for regel in inkoopvoorstel(kleuren) if regel["bijbestellen"] > 0]
     return render(request, "werkplaats.html", {
         **groep,
+        "voorraad": voorraad, "verbruik_maand_kg": Decimal(verbruik_maand) / 1000,
         "offertes": opdrachten.filter(status=Opdracht.Status.OFFERTE).order_by("-datum", "-pk"),
         "klaar": opdrachten.filter(status=Opdracht.Status.KLAAR_OM_TE_PRINTEN),
         "nabewerking": opdrachten.filter(status=Opdracht.Status.NABEWERKING),
