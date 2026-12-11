@@ -13,15 +13,13 @@ from .models import Aankoop, Aankoopregel, Rol
 @require_http_methods(["GET", "POST"])
 def ontvangen(request, pk):
     regel = get_object_or_404(Aankoopregel.objects.select_related("filament"), pk=pk)
-    vanaf_kleur = request.GET.get("bron") == "kleur"
-    terug = (reverse("detail", args=[regel.filament_id]) if vanaf_kleur
-             else reverse("aankopen") + f"#aankoop-{regel.aankoop_id}")
+    terug = reverse("aankopen") + f"#aankoop-{regel.aankoop_id}"
 
     class OntvangstForm(forms.Form):
         aantal = forms.IntegerField(label="Aantal ontvangen rollen", min_value=1, max_value=regel.aantal)
         verwacht = forms.IntegerField(widget=forms.HiddenInput, min_value=1)
 
-    form = OntvangstForm(request.POST if request.method == "POST" else None, initial={"verwacht": regel.aantal, "aantal": 1 if regel.aantal == 1 else None})
+    form = OntvangstForm(request.POST if request.method == "POST" else None, initial={"verwacht": regel.aantal})
     if not regel.binnen and form.is_valid():
         try:
             with transaction.atomic():
@@ -53,4 +51,4 @@ def ontvangen(request, pk):
             if "locked" not in str(fout).lower():
                 raise
             form.add_error(None, "De aankoop wordt tegelijk bijgewerkt. Probeer het opnieuw.")
-    return render(request, "deelontvangst.html", {"regel": regel, "form": form, "terug": terug, "vanaf_kleur": vanaf_kleur})
+    return render(request, "deelontvangst.html", {"regel": regel, "form": form, "terug": terug})
