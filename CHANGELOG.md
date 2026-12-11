@@ -1,5 +1,12 @@
 # Versielogboek van Spoelboek
 
+## v0.0.50b12
+
+- Koppel een externe spoel aan een Creality-printer en volg het verbruik als de printer die als actieve bron meldt.
+- Toon voorraadgewicht en andere voorraadweetjes op de Werkplaats.
+- Nummer proefprints automatisch vanaf 0001. Voeg meerdere foto’s toe, pas kleurbanners aan en kies per rol desgewenst alleen de HEX-kleur.
+- Gebruik duidelijkere voorraadtekst op de filamentpagina’s.
+
 ## v0.0.50b11
 
 - Print de SKU op rollabels.
