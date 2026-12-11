@@ -35,6 +35,23 @@ class TracktraceTests(TestCase):
         self.assertContains(dashboard, "https://my.dhlecommerce.nl/home/tracktrace/TEST%26123?lang=nl_NL")
         self.assertContains(self.client.get(reverse("aankopen")), "https://my.dhlecommerce.nl/home/tracktrace/TEST%26123?lang=nl_NL")
 
+    def test_te_late_levering_blijft_zichtbaar_tot_ontvangst(self):
+        vandaag = localdate()
+        leverancier = Leverancier.objects.create(naam="Leverancier")
+        filament = Filament.objects.create(merk="Merk", kleur="Goud", materiaal="PLA")
+        aankoop = Aankoop.objects.create(
+            leverancier=leverancier, datum=vandaag - timedelta(days=2),
+            verwachte_leverdatum=vandaag - timedelta(days=1),
+        )
+        regel = aankoop.regels.create(filament=filament, aantal=1, gewicht_gram=1000, binnen=False)
+        dashboard = reverse("dashboard")
+        self.assertContains(self.client.get(dashboard), "1 levering is te laat.")
+        self.assertContains(self.client.get(dashboard), "Te laat</span>")
+
+        regel.binnen = True
+        regel.save(update_fields=["binnen"])
+        self.assertNotContains(self.client.get(dashboard), "1 levering is te laat.")
+
     def test_te_verzenden_order_krijgt_postnl_link_en_kan_eigen_link_gebruiken(self):
         klant = Klant.objects.create(naam="Klant", verzendpostcode="1234 AB", verzendland="Nederland")
         opdracht = Opdracht.objects.create(
