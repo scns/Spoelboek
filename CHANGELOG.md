@@ -1,5 +1,11 @@
 # Versielogboek van Spoelboek
 
+## v0.0.50b10
+
+- Corrigeer de directe DHL-link en open track-and-tracelinks in een nieuw tabblad.
+- Voeg een SKU-veld toe aan filamentkleuren en toon EAN als onderdeel van het bestaande barcodeveld.
+- Toon te late leveringen op de Werkplaats zolang er rollen onderweg zijn.
+
 ## v0.0.50b09
 
 - De Werkplaats meldt openstaande leveringen die vandaag worden verwacht.
