@@ -1,5 +1,10 @@
 # Versielogboek van Spoelboek
 
+## v0.0.50b16
+
+- Upload HEIC/HEIF-foto’s van je iPhone bij proefprints.
+- Voeg een proefprint toe vanuit het overzicht en kies een geregistreerde printer uit de keuzelijst.
+
 ## v0.0.50b15
 
 - Open alle proefprints via het menu Printen. Zoek op code, kleur, merk of bewaarplek en filter op materiaal.

@@ -1,5 +1,5 @@
-VERSIE = "0.0.50b15"
-VERSIELABEL = "V0.0.50 Beta 15"
+VERSIE = "0.0.50b16"
+VERSIELABEL = "V0.0.50 Beta 16"
 
 
 def context(request):
