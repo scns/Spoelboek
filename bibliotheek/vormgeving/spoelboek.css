@@ -327,14 +327,21 @@ legend { font-weight: 700; margin-bottom: .5rem }
 .proefprint-galerij figure { margin: 0 }
 .proefprint-galerij img { display: block; width: 10rem; max-width: 100%; height: 7rem; object-fit: contain }
 #banner-voorbeeld { margin: 0 }
-.banner-editor { display: grid; gap: .75rem; align-items: start; min-width: 0 }
+.banner-editor { display: grid; gap: .75rem; min-width: 0 }
+#banner-editor { display: grid; gap: 1rem; align-items: start; justify-items: start }
+.banner-bron { position: relative; overflow: hidden; max-width: 100%; line-height: 0; background: var(--surround) }
+.banner-bron img { display: block; width: auto; height: auto; max-width: 100%; max-height: 55vh }
+.banner-kader {
+    position: absolute; box-sizing: border-box; border: 2px solid white;
+    box-shadow: 0 0 0 1px #222, 0 0 0 200vmax rgb(0 0 0 / 45%);
+    cursor: move; touch-action: none; user-select: none;
+}
+.banner-kader:focus-visible { outline: 3px solid var(--focus); outline-offset: -5px }
+.banner-hoek {
+    position: absolute; right: 0; bottom: 0; width: 32px; height: 32px;
+    padding: 0; border: 1px solid #222; border-radius: 0;
+    background: white; color: #222; cursor: nwse-resize; touch-action: none;
+}
+.banner-hoek::after { content: "↘"; font-size: 1rem }
+#banner-voorbeeld { width: 100% }
 .banner-editor .kleur-banner { margin-bottom: .3rem }
-.banner-editor-regelaars { min-width: 0 }
-.banner-editor-regelaars > div:has(output) {
-    display: grid; grid-template-columns: minmax(0, 1fr) 4ch; align-items: end; gap: .35rem;
-}
-.banner-editor-regelaars input[type="range"] { width: 100%; padding: 0 }
-.banner-editor-regelaars output { font-variant-numeric: tabular-nums }
-@media (min-width: 720px) {
-    .banner-editor { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) }
-}
