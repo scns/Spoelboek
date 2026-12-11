@@ -32,8 +32,8 @@ class TracktraceTests(TestCase):
         dashboard = self.client.get(reverse("dashboard"))
         self.assertContains(dashboard, "Vandaag verwacht je 1 levering.")
         self.assertContains(dashboard, "Vandaag verwacht</span>", count=1)
-        self.assertContains(dashboard, "tc=TEST%26123&amp;pc=1234AB")
-        self.assertContains(self.client.get(reverse("aankopen")), "tc=TEST%26123&amp;pc=1234AB")
+        self.assertContains(dashboard, "https://my.dhlecommerce.nl/home/tracktrace/TEST%26123?lang=nl_NL")
+        self.assertContains(self.client.get(reverse("aankopen")), "https://my.dhlecommerce.nl/home/tracktrace/TEST%26123?lang=nl_NL")
 
     def test_te_verzenden_order_krijgt_postnl_link_en_kan_eigen_link_gebruiken(self):
         klant = Klant.objects.create(naam="Klant", verzendpostcode="1234 AB", verzendland="Nederland")

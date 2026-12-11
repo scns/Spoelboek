@@ -1,7 +1,7 @@
 {% with url=zending.tracktrace_url %}
 {% if url or zending.trackingcode or zending.vervoerder %}
 <p>{% if zending.vervoerder %}{{ zending.vervoerder }}{% if url or zending.trackingcode %} · {% endif %}{% endif %}
-{% if url %}<a href="{{ url }}" rel="noreferrer">Track-and-trace{% if zending.trackingcode %} · {{ zending.trackingcode }}{% endif %}</a>
+{% if url %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">Track-and-trace{% if zending.trackingcode %} · {{ zending.trackingcode }}{% endif %}</a>
 {% elif zending.trackingcode %}{{ zending.trackingcode }}{% endif %}</p>
 {% endif %}
 {% endwith %}

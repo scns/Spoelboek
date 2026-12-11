@@ -225,7 +225,7 @@ class AankoopForm(forms.ModelForm):
                   "bestelnummer", "vervoerder", "trackingcode", "trackingpostcode", "trackinglink", "valuta", "verzending", "korting", "kortingspercentage", "factuurlink", "opdracht"]
         labels = {"korting": "Vast kortingsbedrag"}
         help_texts = {
-            "trackingpostcode": "Voor de directe PostNL-link en de postcodecontrole bij DHL.",
+            "trackingpostcode": "Voor de directe PostNL-link.",
             "trackinglink": "Optioneel. Een eigen link krijgt voorrang.",
             "korting": "In de valuta van de aankoop. Laat leeg als je een percentage gebruikt.",
             "kortingspercentage": "Berekend over het filamentbedrag vóór verzending.",
