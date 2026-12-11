@@ -1,6 +1,7 @@
 from datetime import date
 from django import forms
 from django.forms import BaseInlineFormSet, inlineformset_factory
+from pillow_heif import register_heif_opener
 from .tracktrace import controleer_link
 from .models import Aankoop, Aankoopregel, Filament, Leverancier, Printer, Proefprint, Proefprintfoto, Rol
 
@@ -192,6 +193,9 @@ class MeerdereAfbeeldingen(forms.ClearableFileInput):
     allow_multiple_selected = True
 
 
+register_heif_opener(thumbnails=False)
+
+
 class ProefprintAfbeeldingen(forms.ImageField):
     def clean(self, data, initial=None):
         bestanden = data or []
@@ -202,8 +206,8 @@ class ProefprintAfbeeldingen(forms.ImageField):
             if bestand.size > 10_000_000:
                 raise forms.ValidationError("Elke afbeelding mag maximaal 10 MB zijn.")
             afbeelding = super().clean(bestand, initial)
-            if afbeelding.image.format not in {"JPEG", "PNG", "WEBP"}:
-                raise forms.ValidationError("Kies JPEG-, PNG- of WebP-afbeeldingen.")
+            if afbeelding.image.format not in {"JPEG", "PNG", "WEBP", "HEIF"}:
+                raise forms.ValidationError("Kies een JPEG-, PNG-, WebP- of HEIC/HEIF-afbeelding.")
             afbeeldingen.append(afbeelding)
         return afbeeldingen
 
@@ -217,8 +221,9 @@ class ProefprintKleurForm(forms.Form):
 class ProefprintForm(forms.ModelForm):
     printer = forms.ChoiceField(required=False)
     afbeelding = ProefprintAfbeeldingen(
-        required=False, label="Afbeeldingen", widget=MeerdereAfbeeldingen,
-        help_text="Kies maximaal 10 JPEG-, PNG- of WebP-bestanden van maximaal 10 MB per bestand.",
+        required=False, label="Afbeeldingen",
+        widget=MeerdereAfbeeldingen(attrs={"accept": "image/*,.heic,.heif"}),
+        help_text="Kies maximaal 10 JPEG-, PNG-, WebP- of HEIC/HEIF-bestanden van maximaal 10 MB per bestand.",
     )
     verwijder_fotos = forms.ModelMultipleChoiceField(
         queryset=Proefprintfoto.objects.none(), required=False,
