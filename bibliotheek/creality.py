@@ -10,6 +10,7 @@ from urllib.parse import quote
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
+from django.db.models import Q
 from django.utils.timezone import now
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.cache import never_cache
@@ -51,27 +52,38 @@ def _lees_sleuven(gegevens):
     if not isinstance(dozen, list):
         return []
     per_box = {}
+    externe_sleuven = []
     for doos in dozen:
-        if not isinstance(doos, dict) or _nummer(doos.get("type", 0), 255) != 0:
+        if not isinstance(doos, dict):
             continue
+        boxtype = _nummer(doos.get("type", 0), 255)
         box = _nummer(doos.get("id"), 255)
         materialen = doos.get("materials")
-        if box is None or not isinstance(materialen, list):
+        if boxtype not in {0, 1} or box is None or not isinstance(materialen, list):
             continue
-        sleuven = per_box.setdefault(box, {})
         for vak in materialen:
             if not isinstance(vak, dict):
                 continue
             sleuf = _nummer(vak.get("id"), 3)
             if sleuf is None:
                 continue
-            sleuven[sleuf] = {
+            data = {
                 "box": box, "sleuf": sleuf + 1,
                 "actief": vak.get("selected") is True or _nummer(vak.get("selected"), 1) == 1,
                 "materiaal": _tekst(vak.get("type")), "kleur": _tekst(vak.get("color")),
                 "naam": _tekst(vak.get("name")), "percentage": _nummer(vak.get("percent"), 100),
             }
-    return [per_box[box][sleuf] for box in sorted(per_box)[:MAX_CFS] for sleuf in sorted(per_box[box])]
+            if boxtype == 1:
+                externe_sleuven.append({**data, "box": None, "sleuf": None})
+            else:
+                per_box.setdefault(box, {})[sleuf] = data
+    sleuven = [per_box[box][sleuf] for box in sorted(per_box)[:MAX_CFS] for sleuf in sorted(per_box[box])]
+    actief_extern = [sleuf for sleuf in externe_sleuven if sleuf["actief"]]
+    if len(externe_sleuven) == 1 or len(actief_extern) == 1:
+        sleuven.append((actief_extern or externe_sleuven)[0])
+    elif externe_sleuven:
+        sleuven.append({"box": None, "sleuf": None, "actief": False, "meerdere_actief": bool(actief_extern)})
+    return sleuven
 
 
 def cfs_status(adres):
@@ -358,7 +370,9 @@ def lees_telemetrie(adres):
 def cfs_koppelingen(printer):
     return {
         (positie.cfs_box, positie.cfs_sleuf): positie
-        for positie in printer.actieve_posities().filter(cfs_box__isnull=False).select_related("rol__filament")
+        for positie in printer.actieve_posities().filter(
+            Q(cfs_box__isnull=False) | Q(externe_spoel=True),
+        ).select_related("rol__filament")
     }
 
 
@@ -375,12 +389,12 @@ def filamentmeting(telemetrie, koppelingen):
     diagnose = ""
     if not telemetrie["synchroon"]:
         diagnose = "CFS en teller niet synchroon"
-    elif len(actieve_sleuven) != 1:
-        diagnose = "Geen eenduidige actieve CFS-sleuf"
+    elif len(actieve_sleuven) != 1 or any(sleuf.get("meerdere_actief") for sleuf in telemetrie["sleuven"]):
+        diagnose = "Geen eenduidige actieve filamentbron"
     else:
         data = actieve_sleuven[0]
         box, sleuf = data["box"], data["sleuf"]
-        code = f"CFS{box:02d}-S{sleuf:02d}"
+        code = "Externe spoel" if box is None else f"CFS{box:02d}-S{sleuf:02d}"
         sleufdata = {"code": code, "naam": data.get("naam", ""), "materiaal": data.get("materiaal", ""),
                      "kleur": ", ".join(cfs_kleuren(data.get("kleur", "")))}
         positie = koppelingen.get((box, sleuf))
@@ -389,7 +403,7 @@ def filamentmeting(telemetrie, koppelingen):
         else:
             rol = _rolmeting(code, positie)
             if not rol:
-                diagnose = "Actieve CFS-sleuf zonder gekoppelde rol"
+                diagnose = "Actieve filamentbron zonder gekoppelde rol"
     return {"mm": printinfo["mm"], "job": printinfo["job"], "duur": printinfo["duur"],
             "staat": printinfo["staat"], "tijd": telemetrie["tijd"], "rol": rol, "sleuf": sleufdata,
             "diagnose": diagnose}
@@ -404,6 +418,15 @@ def _opdracht_bij_print(printer, printinfo):
         return None
     opdrachten = list(Opdracht.objects.filter(printer=printer, ordernummer__iexact=nummers.pop())[:2])
     return opdrachten[0] if len(opdrachten) == 1 else None
+
+
+def _sleufkaart(data, positie):
+    kleuren = cfs_kleuren(data.get("kleur", ""))
+    naam, materiaal = data.get("naam", ""), data.get("materiaal", "")
+    if materiaal and naam.casefold().split()[-1:] == [materiaal.casefold()]:
+        materiaal = ""
+    return {**data, "kleuren": kleuren, "materiaal": materiaal, "positie": positie,
+            "kleurverschil": _kleurverschil(data, positie)}
 
 
 @login_required
@@ -424,21 +447,19 @@ def overzicht(request, pk):
     actieves = []
     gemelde_sleuven = {(sleuf["box"], sleuf["sleuf"]): sleuf for sleuf in status}
     box_ids = set(printer.cfs_boxen()) if printer.aantal_cfs is not None else {
-        box for box, _ in koppelingen.keys() | gemelde_sleuven.keys()
+        box for box, _ in koppelingen.keys() | gemelde_sleuven.keys() if box is not None
     }
     for box in sorted(box_ids):
         for nummer in range(1, 5):
             data = gemelde_sleuven.get((box, nummer), {})
             positie = koppelingen.get((box, nummer))
-            kleuren = cfs_kleuren(data.get("kleur", ""))
-            naam, materiaal = data.get("naam", ""), data.get("materiaal", "")
-            if materiaal and naam.casefold().split()[-1:] == [materiaal.casefold()]:
-                materiaal = ""
-            sleuf = {**data, "kleuren": kleuren, "materiaal": materiaal, "sleuf": nummer, "positie": positie,
-                     "kleurverschil": _kleurverschil(data, positie)}
+            sleuf = {**_sleufkaart(data, positie), "sleuf": nummer}
             per_box.setdefault(box, []).append(sleuf)
             if data.get("actief"):
                 actieves.append(f"CFS{box:02d}-S{nummer:02d}")
+    extern = _sleufkaart(gemelde_sleuven.get((None, None), {}), koppelingen.get((None, None)))
+    if extern.get("actief"):
+        actieves.append("Externe spoel")
     box_filter = request.GET.get("box", "")
     if box_filter.isascii() and box_filter.isdecimal() and len(box_filter) <= 3:
         per_box = {box: sleuven for box, sleuven in per_box.items() if box == int(box_filter)}
@@ -451,8 +472,8 @@ def overzicht(request, pk):
         "printinfo": printinfo, "printopdracht": _opdracht_bij_print(printer, printinfo),
         "boxweergave": [(box, sleuven, telemetrie.get("klimaat", {}).get(str(box), {}))
                         for box, sleuven in per_box.items()],
-        "actieve_sleuven": actieves, "box_filter": box_filter,
-        "onbekende_boxen": sorted({box for box, _ in gemelde_sleuven} - box_ids),
+        "actieve_sleuven": actieves, "box_filter": box_filter, "extern": extern,
+        "onbekende_boxen": sorted({box for box, _ in gemelde_sleuven if box is not None} - box_ids),
         "meting": monitor.meting if monitor else {}, "interval": interval,
         "actief_monitor": actief_monitor, "bijgewerkt": monitor.bijgewerkt if monitor else None,
         "eerdere_metingen": CFSPrintmeting.objects.filter(printer=printer)[:10],

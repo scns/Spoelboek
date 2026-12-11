@@ -1,0 +1,21 @@
+<article class="cfs-sleuf{% if sleuf.actief %} cfs-actief{% endif %}">
+<div class="cfs-spoel" {% if sleuf.kleuren %}style="--spoelkleur:{{ sleuf.kleuren.0 }}"{% endif %} aria-hidden="true"></div>
+<h3>{% if extern %}Externe spoel{% else %}Sleuf {{ sleuf.sleuf|stringformat:"02d" }}{% endif %}{% if sleuf.actief %} · Actief{% endif %}</h3>
+{% if sleuf.positie %}
+<a href="{% url 'printer_positie_bewerken' printer.pk sleuf.positie.pk %}">{% if sleuf.positie.rol_id %}Rol {{ sleuf.positie.rol_id }} · {{ sleuf.positie.rol.filament }} · Koppeling wijzigen{% else %}Rol koppelen{% endif %}</a>
+{% elif extern %}
+<a href="{% url 'printer_posities' printer.pk %}?extern=1">Externe spoel koppelen</a>
+{% else %}
+<a href="{% url 'printer_posities' printer.pk %}?cfs_box={{ box }}&amp;cfs_sleuf={{ sleuf.sleuf }}">Printerpositie toevoegen</a>
+{% endif %}
+{% if sleuf.naam or sleuf.materiaal or sleuf.kleuren %}
+<p><strong>Volgens printer</strong>{% if sleuf.naam or sleuf.materiaal %}<br>{{ sleuf.naam }} {{ sleuf.materiaal }}{% endif %}</p>
+{% if sleuf.kleuren %}
+<ul class="cfs-printerkleuren" aria-label="Ingestelde filamentkleuren">
+{% for kleur in sleuf.kleuren %}<li><span style="background-color:{{ kleur }}" aria-hidden="true"></span>{{ kleur }}</li>{% endfor %}
+</ul>
+{% else %}<p class="muted">Geen kleur doorgegeven.</p>{% endif %}
+{% else %}<p class="muted">Geen materiaalgegevens ontvangen.</p>{% endif %}
+{% if sleuf.kleurverschil %}<p>De printerkleur wijkt af van de gekoppelde rol. Controleer de koppeling.</p>{% endif %}
+{% if sleuf.percentage != None %}<small>{% if extern %}Printerindicatie{% else %}CFS-indicatie{% endif %} {{ sleuf.percentage }}%</small>{% endif %}
+</article>
