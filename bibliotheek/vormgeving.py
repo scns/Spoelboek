@@ -13,6 +13,7 @@ BESTANDEN = {
     "printer-camera.js": "text/javascript; charset=utf-8",
     "rolscanner.js": "text/javascript; charset=utf-8",
     "barcodescanner.js": "text/javascript; charset=utf-8",
+    "banneruitsnede.js": "text/javascript; charset=utf-8",
     "zxing-browser-0.1.5.min.js": "text/javascript; charset=utf-8",
     "zxing-browser-LICENSE.txt": "text/plain; charset=utf-8",
     "zxing-library-LICENSE.txt": "text/plain; charset=utf-8",

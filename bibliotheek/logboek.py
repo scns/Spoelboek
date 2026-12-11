@@ -9,9 +9,7 @@ def momentopname(record):
         if veld.primary_key or veld.name in {"boekingscode", "origineel", "stl_origineel", "preview", "toegevoegd", "bijgewerkt", "sleuven", "nummer_automatisch", "offerte_bij_akkoord"}:
             continue
         waarde = getattr(record, veld.attname)
-        if veld.name == "foto":
-            waarde = "Aanwezig" if waarde else "Geen foto"
-        elif veld.is_relation and veld.name in {"filament", "leverancier", "klant", "printer", "standaard_printer"} and waarde is not None:
+        if veld.is_relation and veld.name in {"filament", "leverancier", "klant", "printer", "standaard_printer"} and waarde is not None:
             waarde = f"#{waarde} · {getattr(record, veld.name)}"
         elif isinstance(waarde, Decimal):
             waarde = f"{waarde:.{veld.decimal_places}f}"
@@ -20,6 +18,9 @@ def momentopname(record):
         waarden[str(veld.verbose_name).replace("_", " ").capitalize()] = (
             "" if waarde is None else str(waarde)
         )
+
+    if isinstance(record, Proefprint):
+        waarden["Foto’s"] = ", ".join(str(pk) for pk in record.fotos.values_list("pk", flat=True))
 
     if isinstance(record, Rol):
         waarden["Opslagplek"] = str(record.opslagplek) if hasattr(record, "opslagplek") else ""

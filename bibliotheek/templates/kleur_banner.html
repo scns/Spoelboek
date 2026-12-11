@@ -1,0 +1,10 @@
+{% with foto=kleur.bannerfoto_nummer %}
+{% if foto and not alleen_hex %}
+<div class="kleur-banner">
+<img src="{% url 'proefprintfoto' foto %}" alt="" loading="lazy"
+     style="--banner-x:{{ kleur.banner_x }}%; --banner-y:{{ kleur.banner_y }}%; --banner-zoom:{{ kleur.banner_zoom }}">
+</div>
+{% else %}
+<span class="kleur-banner kleurstrook" aria-hidden="true">{% for hex in kleur.hexkleuren %}<span style="background-color:{{ hex }}"></span>{% endfor %}</span>
+{% endif %}
+{% endwith %}

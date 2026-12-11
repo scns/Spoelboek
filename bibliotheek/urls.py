@@ -124,6 +124,7 @@ urlpatterns = [
     path("rol/<int:pk>/", views.rol_bewerken, name="rol_bewerken"),
     path("rol/<int:pk>/label/", bulklabels.afdrukken, {"soort": "rol"}, name="rol_label"),
     path("foto/<int:pk>/", views.foto, name="foto"),
+    path("proefprintfoto/<int:pk>/", views.proefprintfoto, name="proefprintfoto"),
     path("import/", views.catalogus, name="catalogus"),
     path("backups/", backups.overzicht, name="backups"),
     path("backups/download/", backups.downloaden, name="backup_download"),

@@ -4,6 +4,7 @@
 <a href="?{{ filters }}&amp;pagina={{ pagina.number }}" aria-label="Roldetails sluiten">Sluiten</a>
 </div>
 <p><a href="{% url 'detail' rol.filament_id %}">{{ rol.filament }}</a></p>
+{% include "kleur_banner.html" with kleur=rol.filament alleen_hex=rol.alleen_hexkleur only %}
 {% for hexkleur in rol.filament.hexkleuren %}{% include "kleurvlak.html" %}{% endfor %}
 <dl>
 <dt>Restgewicht</dt><dd>{% if rol.restgewicht_gram != None %}{{ rol.restgewicht_gram }} g{% else %}Onbekend{% endif %}</dd>

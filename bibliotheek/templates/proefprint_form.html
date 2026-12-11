@@ -1,0 +1,8 @@
+{% extends "formulier.html" %}
+{% block boven_formulier %}
+{% if form.fotos %}
+<div class="proefprint-galerij">{% for foto in form.fotos %}
+<figure><a href="{% url 'proefprintfoto' foto.pk %}"><img src="{% url 'proefprintfoto' foto.pk %}" alt="Proefprintfoto {{ foto.pk }}"></a><figcaption>Foto {{ foto.pk }}</figcaption></figure>
+{% endfor %}</div>
+{% endif %}
+{% endblock %}

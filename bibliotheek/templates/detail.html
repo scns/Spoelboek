@@ -5,6 +5,7 @@
 <a href="{% url 'filament_verwijderen' kleur.pk %}">Kleur verwijderen</a>
 <a href="{% url 'catalogus' %}?kleur={{ kleur.pk }}">Vergelijk met SpoolmanDB</a></div></div>
 <p>{% include "restvoorraad.html" with item=kleur only %}{% if kleur.besteld %} · {{ kleur.besteld }} in bestelling{% endif %}</p>
+{% if kleur.bannerfoto_nummer %}{% include "kleur_banner.html" with kleur=kleur only %}{% endif %}
 {% with kleuren=kleur.hexkleuren %}{% if kleuren %}
 <div class="row kleurstalen">{% for hex in kleuren %}{% include "kleurvlak.html" with hexkleur=hex only %}{% endfor %}</div>
 {% endif %}{% endwith %}
@@ -17,7 +18,9 @@
 <section>
 <div class="row between"><h2>Proefprints</h2><a class="button" href="{% url 'proefprint' kleur.pk %}">Proefprint toevoegen</a></div>
 {% for proef in proeven %}<article class="panel">
-{% if proef.heeft_foto %}<img class="preview" src="{% url 'foto' proef.pk %}" alt="Proefprint {{ proef.code }}">{% endif %}
+{% if proef.fotos.all %}<div class="proefprint-galerij">{% for foto in proef.fotos.all %}
+<a href="{% url 'proefprintfoto' foto.pk %}"><img src="{% url 'proefprintfoto' foto.pk %}" loading="lazy" alt="Proefprint {{ proef.code }}, foto {{ forloop.counter }}"></a>
+{% endfor %}</div>{% endif %}
 <h3>{{ proef.code }}</h3><p>{{ proef.bewaarplek }}{% if proef.datum %} · {{ proef.datum }}{% endif %}</p>
 {% if proef.printer %}<p>{{ proef.printer }}</p>{% endif %}
 {% if proef.instellingen %}<h3>Zelf getest</h3>{{ proef.instellingen|linebreaks }}{% endif %}

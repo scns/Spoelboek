@@ -9,6 +9,15 @@
 {% endblock %}
 {% block na_formulier %}{% include "barcodescanner.html" %}{% endblock %}
 {% block formulier_suggesties %}
+{% if banner_urls %}
+<figure id="banner-voorbeeld" data-automatische-foto="{{ automatische_banner }}">
+<figcaption>Voorbeeld van de uitsnede</figcaption>
+<div class="kleur-banner"><img alt="" hidden></div>
+</figure>
+{{ banner_urls|json_script:"bannerfoto-urls" }}
+<script defer src="{% url 'vormgeving' 'banneruitsnede.js' %}?v={{ spoelboek_versie }}"></script>
+{% endif %}
+
 {% for lijst_id, opties in form.suggesties.items %}
 <datalist id="{{ lijst_id }}">
 {% for optie in opties %}<option value="{{ optie }}"></option>{% endfor %}

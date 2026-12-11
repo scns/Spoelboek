@@ -24,6 +24,19 @@ class Filament(models.Model):
     sku = models.CharField("SKU", max_length=80, blank=True)
     eigen_velden = models.JSONField(default=dict, blank=True, editable=False)
 
+    bannerfoto = models.ForeignKey("Proefprintfoto", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    banner_x = models.PositiveSmallIntegerField(default=50, validators=[MaxValueValidator(100)])
+    banner_y = models.PositiveSmallIntegerField(default=50, validators=[MaxValueValidator(100)])
+    banner_zoom = models.PositiveSmallIntegerField(default=100, validators=[MinValueValidator(100), MaxValueValidator(300)])
+
+    @property
+    def bannerfoto_nummer(self):
+        if self.bannerfoto_id:
+            return self.bannerfoto_id
+        if hasattr(self, "automatische_bannerfoto"):
+            return self.automatische_bannerfoto
+        return Proefprintfoto.objects.filter(proefprint__filament=self).order_by("-proefprint_id", "pk").values_list("pk", flat=True).first()
+
     diameter = models.DecimalField(max_digits=4, decimal_places=2, default="1.75", validators=[MinValueValidator(0.01)])
     nozzle = models.CharField(max_length=60, blank=True)
     bed = models.CharField(max_length=60, blank=True)
@@ -164,6 +177,7 @@ class Rol(models.Model):
 
     filament = models.ForeignKey(Filament, on_delete=models.PROTECT, related_name="rollen")
     aankoopregel = models.ForeignKey(Aankoopregel, on_delete=models.PROTECT, null=True, blank=True)
+    alleen_hexkleur = models.BooleanField("Gebruik alleen HEX-kleur op de rolkaart", default=False)
     op = models.BooleanField(default=False)
     batch = models.CharField(max_length=80, blank=True)
     verzegeld = models.BooleanField(default=False)
@@ -205,16 +219,30 @@ class Droogbeurt(models.Model):
 
 class Proefprint(models.Model):
     filament = models.ForeignKey(Filament, on_delete=models.PROTECT, related_name="proefprints")
-    code = models.CharField(max_length=30, unique=True)
+    code = models.CharField(max_length=30, unique=True, editable=False)
     bewaarplek = models.CharField(max_length=120, blank=True)
     datum = models.DateField(null=True, blank=True)
     printer = models.CharField(max_length=100, blank=True)
     instellingen = models.TextField(blank=True)
     notities = models.TextField(blank=True)
-    foto = models.BinaryField(blank=True, default=bytes, editable=False)
 
     class Meta:
         ordering = ["-pk"]
+
+
+class Proefprintfoto(models.Model):
+    proefprint = models.ForeignKey(Proefprint, on_delete=models.CASCADE, related_name="fotos")
+    afbeelding = models.BinaryField(editable=False)
+
+    class Meta:
+        ordering = ["pk"]
+
+    def __str__(self):
+        return f"Proefprint {self.proefprint.code} · foto {self.pk}"
+
+
+class ProefprintNummerReeks(models.Model):
+    laatst = models.PositiveBigIntegerField(default=0)
 
 
 class Logboekregel(models.Model):
