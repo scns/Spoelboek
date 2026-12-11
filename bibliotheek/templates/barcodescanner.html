@@ -1,0 +1,7 @@
+<dialog id="barcodescanner" class="panel" aria-labelledby="barcodescanner-titel">
+<h2 id="barcodescanner-titel">Barcode scannen</h2>
+<p id="barcodescanner-status" role="status"></p>
+<video playsinline muted hidden></video>
+<button type="button" class="secondary" data-scanner-sluiten>Sluiten</button>
+</dialog>
+<script type="module" src="{% url 'vormgeving' 'barcodescanner.js' %}?v={{ spoelboek_versie }}"></script>
