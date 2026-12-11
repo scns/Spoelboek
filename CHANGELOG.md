@@ -1,5 +1,9 @@
 # Versielogboek van Spoelboek
 
+## v0.0.50b15
+
+- Open alle proefprints via het menu Printen. Zoek op code, kleur, merk of bewaarplek en filter op materiaal.
+
 ## v0.0.50b14
 
 - Sleep en schaal het uitsnedekader over de volledige proefprintfoto en bekijk de kleurbanner live.

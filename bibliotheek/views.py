@@ -184,6 +184,30 @@ def filament_form(request, pk=None):
 
 
 @login_required
+@require_safe
+def proefprintoverzicht(request):
+    zoekterm = request.GET.get("q", "").strip()
+    materiaal = request.GET.get("materiaal", "")
+    eerste_foto = Proefprintfoto.objects.filter(proefprint_id=OuterRef("pk")).order_by("pk")
+    proeven = Proefprint.objects.select_related("filament").annotate(
+        eerste_foto=Subquery(eerste_foto.values("pk")[:1]), aantal_fotos=Count("fotos"),
+    )
+    if zoekterm:
+        proeven = proeven.filter(
+            Q(code__icontains=zoekterm) | Q(filament__kleur__icontains=zoekterm)
+            | Q(filament__merk__icontains=zoekterm) | Q(bewaarplek__icontains=zoekterm),
+        )
+    if materiaal:
+        proeven = proeven.filter(filament__materiaal=materiaal)
+    return render(request, "proefprintoverzicht.html", {
+        "pagina": Paginator(proeven, 24).get_page(request.GET.get("pagina")),
+        "q": zoekterm, "materiaal": materiaal,
+        "materialen": Filament.objects.filter(proefprints__isnull=False).order_by("materiaal").values_list("materiaal", flat=True).distinct(),
+        "filters": urlencode({"q": zoekterm, "materiaal": materiaal}),
+    })
+
+
+@login_required
 @require_http_methods(["GET", "POST"])
 def proefprint(request, pk, proef_pk=None):
     kleur = get_object_or_404(Filament, pk=pk)

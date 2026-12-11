@@ -57,3 +57,14 @@ class ProefprintfotoTests(TestCase):
         proef.delete()
         self.assertEqual(self.client.post(nieuw).status_code, 302)
         self.assertEqual(Proefprint.objects.get().code, "0002")
+
+    def test_overzicht_filtert_op_code_en_materiaal_en_linkt_naar_proefprint(self):
+        eerste = Proefprint.objects.create(filament=self.kleur, code="0001", bewaarplek="Lade A")
+        blauw = Filament.objects.create(merk="Merk", kleur="Blauw", materiaal="PETG")
+        Proefprint.objects.create(filament=blauw, code="0002")
+        url = reverse("proefprintoverzicht")
+        reactie = self.client.get(url, {"q": "Lade", "materiaal": "PLA"})
+        self.assertContains(reactie, "0001 · Rood")
+        self.assertContains(reactie, f"?tab=proefprints#proefprint-{eerste.pk}")
+        self.assertNotContains(reactie, "0002 · Blauw")
+        self.assertContains(self.client.get(url, {"q": "0002"}), "0002 · Blauw")
