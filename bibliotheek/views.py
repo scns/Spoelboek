@@ -200,7 +200,7 @@ def proefprintoverzicht(request):
     if materiaal:
         proeven = proeven.filter(filament__materiaal=materiaal)
     return render(request, "proefprintoverzicht.html", {
-        "pagina": Paginator(proeven, 24).get_page(request.GET.get("pagina")),
+        "pagina": Paginator(proeven.order_by("-pk"), 24).get_page(request.GET.get("pagina")),
         "q": zoekterm, "materiaal": materiaal,
         "materialen": Filament.objects.filter(proefprints__isnull=False).order_by("materiaal").values_list("materiaal", flat=True).distinct(),
         "filters": urlencode({"q": zoekterm, "materiaal": materiaal}),
