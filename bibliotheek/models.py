@@ -234,6 +234,11 @@ class Proefprintfoto(models.Model):
     proefprint = models.ForeignKey(Proefprint, on_delete=models.CASCADE, related_name="fotos")
     afbeelding = models.BinaryField(editable=False)
 
+    breedte = models.PositiveIntegerField(null=True, editable=False)
+    hoogte = models.PositiveIntegerField(null=True, editable=False)
+    bestandsgrootte = models.PositiveIntegerField(null=True, editable=False)
+    webp = models.BooleanField(default=False, editable=False)
+
     class Meta:
         ordering = ["pk"]
 

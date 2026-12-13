@@ -86,7 +86,7 @@ class ProefprintfotoTests(TestCase):
         self.assertContains(self.client.get(bewerken), '<option value="Eerdere printer" selected>Eerdere printer</option>', html=True)
 
 
-    def test_accepteert_iphone_heic_en_slaat_de_foto_op_als_jpeg(self):
+    def test_accepteert_iphone_heic_en_slaat_de_foto_op_als_webp(self):
         uitvoer = BytesIO()
         Image.new("RGB", (40, 20), "red").save(uitvoer, "HEIF")
         foto = SimpleUploadedFile("IMG_0001.HEIC", uitvoer.getvalue(), content_type="image/heic")
@@ -95,5 +95,11 @@ class ProefprintfotoTests(TestCase):
         self.assertEqual(self.client.post(url, {"afbeelding": [foto]}).status_code, 302)
         resultaat = Proefprint.objects.get().fotos.get()
         with Image.open(BytesIO(resultaat.afbeelding)) as opgeslagen:
-            self.assertEqual(opgeslagen.format, "JPEG")
+            self.assertEqual(opgeslagen.format, "WEBP")
             self.assertEqual(opgeslagen.size, (40, 20))
+
+        self.assertEqual((resultaat.breedte, resultaat.hoogte), (40, 20))
+        self.assertEqual(resultaat.bestandsgrootte, len(resultaat.afbeelding))
+        self.assertEqual(self.client.get(reverse("proefprintfoto", args=[resultaat.pk]))["Content-Type"], "image/webp")
+        detail = reverse("detail", args=[self.kleur.pk]) + "?tab=proefprints"
+        self.assertContains(self.client.get(detail), "40 × 20 px")
