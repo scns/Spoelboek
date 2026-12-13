@@ -1,5 +1,10 @@
 # Versielogboek van Spoelboek
 
+## v0.0.50b19
+
+- Kies een vrije opslagplek direct vanaf het scherm dat opent na het scannen van een rollabel.
+- Exporteer labels als print-PDF en losse labels als PNG voor DYMO Connect op iPhone.
+
 ## v0.0.50b18
 
 - Toon afmetingen en bestandsgrootte van proefprintfoto’s en sla nieuwe uploads op als WebP.
