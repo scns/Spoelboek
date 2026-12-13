@@ -1,5 +1,10 @@
 # Versielogboek van Spoelboek
 
+## v0.0.50b17
+
+- Groepeer de Werkplaats per werkstroom en zet leveringsmeldingen bovenaan.
+- Open het mobiele menu over de pagina en groepeer filters en weergavekeuzes in de overzichten.
+
 ## v0.0.50b16
 
 - Upload HEIC/HEIF-foto’s van je iPhone bij proefprints.
