@@ -58,7 +58,11 @@ body { font: 1rem system-ui, sans-serif; margin: 1rem; color: #162921 }
 </label>
 <button>Indeling toepassen</button>
 {% if labels %}<button type="button" onclick="window.print()">{% if labels|length == 1 %}Label printen{% else %}Alle labels printen{% endif %}</button>{% endif %}
+{% if labels %}<button type="submit" class="secondary" name="uitvoer" value="pdf" formtarget="_blank">Open print-PDF</button>{% endif %}
+{% if labels|length == 1 %}<button type="submit" class="secondary" name="uitvoer" value="dymo" formtarget="_blank">Afbeelding voor DYMO Connect</button>{% endif %}
 </form>
+{% if labels|length == 1 %}<p>Voor DYMO Connect op iPhone: open de labelafbeelding en bewaar die in Foto’s. Voeg die daarna als afbeelding toe aan een passend etiket in DYMO Connect en druk af.</p>{% endif %}
+<p>Op iPhone met AirPrint: open de print-PDF en kies <strong>Deel → Druk af</strong>. Selecteer een printer die via AirPrint beschikbaar is.</p>
 <p>Kies in het afdrukvenster je printer en hetzelfde papierformaat. Druk af op 100% en schakel kop- en voetteksten uit. Kies minder velden als de tekst niet op het etiket past.</p>
 {% if not labels %}<p>Er zijn geen labels om af te drukken.</p>{% endif %}
 </header>
