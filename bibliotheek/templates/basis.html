@@ -29,6 +29,9 @@
         knop.setAttribute('aria-expanded', String(open));
     }
     knop.addEventListener('click', () => toonMenu(knop.getAttribute('aria-expanded') === 'false'));
+    menu.addEventListener('click', event => {
+        if (event.target.closest('a')) toonMenu(false);
+    });
     document.addEventListener('keydown', event => {
         if (event.key === 'Escape' && knop.getAttribute('aria-expanded') === 'true' && knop.offsetWidth) {
             toonMenu(false);

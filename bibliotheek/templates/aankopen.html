@@ -1,5 +1,5 @@
 {% extends "basis.html" %}{% block inhoud %}
-<div class="row between"><h1>Aankopen</h1><a class="button" href="{% url 'aankoop_nieuw' %}">Aankoop toevoegen</a></div>
+<div class="row between pagina-kop"><h1>Aankopen</h1><a class="button" href="{% url 'aankoop_nieuw' %}">Aankoop toevoegen</a></div>
 <form class="panel row filters">
 <label>Leverancier<select name="leverancier"><option value="">Alle leveranciers</option>{% for item in leveranciers %}<option value="{{ item.pk }}" {% if leverancier == item.pk|stringformat:"s" %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
 <label>Kleur<select name="kleur"><option value="">Alle kleuren</option>{% for item in kleuren %}<option value="{{ item.pk }}" {% if kleur_id == item.pk|stringformat:"s" %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>

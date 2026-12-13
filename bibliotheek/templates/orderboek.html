@@ -5,10 +5,7 @@
 <a class="button secondary" href="{% url 'stl_calculator' %}">STL-calculator</a>
 <a class="button" href="{% url 'opdracht_nieuw' %}">Opdracht toevoegen</a>
 </div></div>
-<nav class="weergavekeuze" aria-label="Weergave orderboek">
-<a class="button{% if bord %} secondary{% endif %}"{% if not bord %} aria-current="true"{% endif %} href="?{{ filters }}">Tabel</a>
-<a class="button{% if not bord %} secondary{% endif %}"{% if bord %} aria-current="true"{% endif %} href="?{{ filters }}&amp;weergave=bord">Orderbord</a>
-</nav>
+
 <form class="panel row filters">
 {% if bord %}<input type="hidden" name="weergave" value="bord">{% endif %}
 {% if klant %}<input type="hidden" name="klant" value="{{ klant }}">{% endif %}
@@ -16,6 +13,12 @@
 <label>Status<select name="status"><option value="">Alle statussen</option>
 {% for code, label in statussen %}<option value="{{ code }}" {% if code == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
 </select></label><button>Toepassen</button>
+<div class="filter-weergave">
+<nav class="weergavekeuze" aria-label="Weergave orderboek">
+<a class="button{% if bord %} secondary{% endif %}"{% if not bord %} aria-current="true"{% endif %} href="?{{ filters }}">Tabel</a>
+<a class="button{% if not bord %} secondary{% endif %}"{% if bord %} aria-current="true"{% endif %} href="?{{ filters }}&amp;weergave=bord">Orderbord</a>
+</nav>
+</div>
 </form>
 {% if bord %}
 <div class="order-fases">
