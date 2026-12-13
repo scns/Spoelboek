@@ -1,12 +1,19 @@
 <nav id="hoofdnavigatie" class="hoofdnavigatie" aria-label="Hoofdnavigatie">
+{% with route=request.resolver_match.url_name %}
 <div class="menu-groep">
 <p class="menu-label">Voorraad</p>
-<a href="{% url 'collectie' %}">Mijn kleuren</a>
-<a href="{% url 'rollen' %}">Rollen</a>
-<a href="{% url 'rolscanner' %}">Rol en vak scannen</a>
-<a href="{% url 'opslag' %}">Kasten en rekken</a>
-<a href="{% url 'proefprintoverzicht' %}"{% if request.resolver_match.url_name == "proefprintoverzicht" %} aria-current="page"{% endif %}>Proefprints</a>
-<a href="{% url 'handleiding' %}">Handleiding</a>
+<a href="{% url 'collectie' %}"{% if route == "collectie" %} aria-current="page"{% endif %}>Mijn kleuren</a>
+<a href="{% url 'rollen' %}"{% if route == "rollen" %} aria-current="page"{% endif %}>Rollen</a>
+<a href="{% url 'rolscanner' %}"{% if route == "rolscanner" %} aria-current="page"{% endif %}>Rol en vak scannen</a>
+<a href="{% url 'opslag' %}"{% if route == "opslag" %} aria-current="page"{% endif %}>Kasten en rekken</a>
 </div>
+<div class="menu-groep">
+<p class="menu-label">Printen</p>
+<a href="{% url 'proefprintoverzicht' %}"{% if route == "proefprintoverzicht" %} aria-current="page"{% endif %}>Proefprints</a>
+</div>
+<div class="menu-groep menu-hulp">
+<a href="{% url 'handleiding' %}"{% if route == "handleiding" %} aria-current="page"{% endif %}>Handleiding</a>
+</div>
+{% endwith %}
 <form class="afmelden" method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Uitloggen</button></form>
 </nav>

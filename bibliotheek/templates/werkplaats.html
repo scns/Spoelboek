@@ -1,7 +1,7 @@
 {% extends "basis.html" %}
 {% block inhoud %}
 <header class="panel werkplaats-kop">
-  <div class="row between">
+  <div class="row between pagina-kop">
     <h1>Werkplaats</h1>
     <div class="actions">
       <a class="button" href="{% url 'opdracht_nieuw' %}">Nieuwe opdracht</a>
@@ -10,19 +10,8 @@
       <a class="button secondary" href="{% url 'voorraadplanning' %}">Voorraadplanning</a>
     </div>
   </div>
-  <nav class="werkplaats-sneloverzicht" aria-label="Snel naar onderdelen van de Werkplaats">
-    <a href="#openstaande-offertes"><strong>{{ offertes|length }}</strong><span>Openstaande offertes</span></a>
-    <a href="#orders-wachten-op-filament"><strong>{{ tekort|length }}</strong><span>Orders wachten op filament</span></a>
-    <a href="#inkoopvoorstellen"><strong>{{ inkoop|length }}</strong><span>Inkoopvoorstellen</span></a>
-    <a href="#verwachte-leveringen"><strong>{{ leveringen|length }}</strong><span>Verwachte leveringen</span></a>
-    <a href="#klaar-voor-print"><strong>{{ klaar|length }}</strong><span>Klaar om te printen</span></a>
-    <a href="#nabewerking"><strong>{{ nabewerking|length }}</strong><span>Nabewerking</span></a>
-    <a href="#opdrachten-gereed"><strong>{{ gereed|length }}</strong><span>Opdrachten gereed</span></a>
-    <a href="#te-verzenden"><strong>{{ te_verzenden|length }}</strong><span>Te verzenden</span></a>
-    <a href="#af-te-halen"><strong>{{ af_te_halen|length }}</strong><span>Af te halen</span></a>
-    <a href="#opdrachten-verzonden"><strong>{{ verzonden|length }}</strong><span>Verzonden opdrachten</span></a>
-  </nav>
-</header>
+{% if leveringen_vandaag or leveringen_te_laat %}
+<div class="werkplaats-meldingen" aria-label="Leveringsmeldingen">
 {% if leveringen_vandaag %}
 <p class="panel voorraad-waarschuwing"><a href="#verwachte-leveringen">
   {% if leveringen_vandaag == 1 %}Vandaag verwacht je 1 levering.{% else %}Vandaag verwacht je {{ leveringen_vandaag }} leveringen.{% endif %}
@@ -33,7 +22,33 @@
   {% if leveringen_te_laat == 1 %}1 levering is te laat.{% else %}{{ leveringen_te_laat }} leveringen zijn te laat.{% endif %}
 </a></p>
 {% endif %}
-
+</div>
+{% endif %}
+  <nav class="werkplaats-sneloverzicht" aria-label="Snel naar onderdelen van de Werkplaats">
+    <div class="werkplaats-snelgroep" role="group" aria-label="Verkoop">
+      <h2>Verkoop</h2>
+        <a href="#openstaande-offertes"><strong>{{ offertes|length }}</strong><span>Openstaande offertes</span></a>
+    </div>
+    <div class="werkplaats-snelgroep" role="group" aria-label="Inkoop">
+      <h2>Inkoop</h2>
+        <a href="#orders-wachten-op-filament"><strong>{{ tekort|length }}</strong><span>Orders wachten op filament</span></a>
+        <a href="#inkoopvoorstellen"><strong>{{ inkoop|length }}</strong><span>Inkoopvoorstellen</span></a>
+        <a href="#verwachte-leveringen"><strong>{{ leveringen|length }}</strong><span>Verwachte leveringen</span></a>
+    </div>
+    <div class="werkplaats-snelgroep" role="group" aria-label="Productie">
+      <h2>Productie</h2>
+        <a href="#klaar-voor-print"><strong>{{ klaar|length }}</strong><span>Klaar om te printen</span></a>
+        <a href="#nabewerking"><strong>{{ nabewerking|length }}</strong><span>Nabewerking</span></a>
+    </div>
+    <div class="werkplaats-snelgroep" role="group" aria-label="Verzending en afhalen">
+      <h2>Verzending en afhalen</h2>
+        <a href="#opdrachten-gereed"><strong>{{ gereed|length }}</strong><span>Opdrachten gereed</span></a>
+        <a href="#te-verzenden"><strong>{{ te_verzenden|length }}</strong><span>Te verzenden</span></a>
+        <a href="#af-te-halen"><strong>{{ af_te_halen|length }}</strong><span>Af te halen</span></a>
+        <a href="#opdrachten-verzonden"><strong>{{ verzonden|length }}</strong><span>Verzonden opdrachten</span></a>
+    </div>
+  </nav>
+</header>
 <section class="panel werkplaats-weetjes" aria-labelledby="werkplaats-weetjes">
   <h2 id="werkplaats-weetjes">Voorraadweetjes</h2>
   <dl class="printer-metrieken">
@@ -76,6 +91,12 @@
       <p class="muted">Deze opdrachten missen een printer of materiaalgegevens.</p>
       {% include "werkplaats_opdrachten.html" with opdrachten=controleren leeg="Geen ontbrekende planningsgegevens." %}
     </div>
+  </div>
+</section>
+
+<section class="werkplaats-stap" aria-labelledby="werkplaats-inkoop">
+  <div class="werkplaats-sectiekop"><h2 id="werkplaats-inkoop">Inkoop</h2></div>
+  <div class="werkplaats-panelen">
     <div class="panel werkplaats-paneel{% if tekort %} voorraad-waarschuwing{% endif %}" id="orders-wachten-op-filament">
       <h3>Orders wachten op filament</h3>
       {% include "werkplaats_opdrachten.html" with opdrachten=tekort leeg="Geen materiaaltekorten bij open opdrachten." %}

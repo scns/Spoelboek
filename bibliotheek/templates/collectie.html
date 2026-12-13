@@ -2,17 +2,20 @@
 <div class="row between pagina-kop"><h1>Mijn kleuren</h1><div class="actions">
 <a class="button secondary" href="{% url 'catalogus' %}">Importeren</a><a class="button" href="{% url 'filament_nieuw' %}">Filament toevoegen</a>
 </div></div>
-<nav class="weergavekeuze" aria-label="Kleurweergave">
-<a class="button {% if weergave != 'kaarten' %}secondary{% endif %}" {% if weergave == 'kaarten' %}aria-current="true"{% endif %} href="?{{ weergavelinks }}&amp;weergave=kaarten">Kaarten</a>
-<a class="button {% if weergave != 'compact' %}secondary{% endif %}" {% if weergave == 'compact' %}aria-current="true"{% endif %} href="?{{ weergavelinks }}&amp;weergave=compact">Compact</a>
-</nav>
+
 <form class="panel row filters">
 <input type="hidden" name="weergave" value="{{ weergave }}">
 <label class="search">Zoeken<input type="search" name="q" value="{{ q }}" placeholder="Kleur, merk, rolnummer of proefprintcode"></label>
 <label>Materiaal<select name="materiaal"><option value="">Alle materialen</option>{% for item in materialen %}<option {% if item == materiaal %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
 <label>Status<select name="status"><option value="">Alle kleuren</option><option value="voorraad" {% if status == 'voorraad' %}selected{% endif %}>Op voorraad</option><option value="op" {% if status == 'op' %}selected{% endif %}>Leeg</option><option value="besteld" {% if status == 'besteld' %}selected{% endif %}>In bestelling</option><option value="proefprint" {% if status == 'proefprint' %}selected{% endif %}>Zonder proefprint</option></select></label>
 <label>Sorteren op<select name="sortering"><option value="naam" {% if sortering == 'naam' %}selected{% endif %}>Kleurnaam (A–Z)</option><option value="tint" {% if sortering == 'tint' %}selected{% endif %}>Kleurtint</option></select></label>
-<button>Toepassen</button></form>
+<button>Toepassen</button><div class="filter-weergave">
+<nav class="weergavekeuze" aria-label="Kleurweergave">
+<a class="button {% if weergave != 'kaarten' %}secondary{% endif %}" {% if weergave == 'kaarten' %}aria-current="true"{% endif %} href="?{{ weergavelinks }}&amp;weergave=kaarten">Kaarten</a>
+<a class="button {% if weergave != 'compact' %}secondary{% endif %}" {% if weergave == 'compact' %}aria-current="true"{% endif %} href="?{{ weergavelinks }}&amp;weergave=compact">Compact</a>
+</nav>
+</div>
+</form>
 {% if not kleuren %}
 <p>Geen kleuren gevonden. Voeg een filament toe of pas je filters aan.</p>
 {% elif weergave == 'compact' %}
