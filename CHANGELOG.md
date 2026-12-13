@@ -1,5 +1,10 @@
 # Versielogboek van Spoelboek
 
+## v0.0.50b18
+
+- Toon afmetingen en bestandsgrootte van proefprintfoto’s en sla nieuwe uploads op als WebP.
+- Open de Werkplaats op het startadres. Mijn kleuren staat op /kleuren/.
+
 ## v0.0.50b17
 
 - Groepeer de Werkplaats per werkstroom en zet leveringsmeldingen bovenaan.
