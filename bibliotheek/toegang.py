@@ -39,7 +39,7 @@ class WerkplaatsToegang:
         )
         if not request.werkplaats_gebruiker:
             return None
-        if route == "dashboard":
+        if route in {"startpagina", "dashboard"}:
             return redirect("rollen")
         if route not in WERKPLAATS_ROUTES:
             raise PermissionDenied
