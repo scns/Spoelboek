@@ -1,5 +1,6 @@
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
+from django.views.generic import RedirectView
 
 from . import verbruikscorrectie
 from . import toegang
@@ -31,7 +32,8 @@ urlpatterns = [
     path("aankopen/<int:pk>/labels/", bulklabels.afdrukken, {"soort": "rollen"}, name="aankoop_labels"),
     path("opslag/<int:pk>/labels/", bulklabels.afdrukken, {"soort": "vakken"}, name="opslag_labels"),
     path("vormgeving/<str:naam>", vormgeving.bestand, name="vormgeving"),
-    path("", views.collectie, name="collectie"),
+    path("", RedirectView.as_view(pattern_name="dashboard"), name="startpagina"),
+    path("kleuren/", views.collectie, name="collectie"),
     path("werkplaats/", werkplaats.dashboard, name="dashboard"),
     path("inloggen/", LoginView.as_view(template_name="login.html"), name="login"),
     path("uitloggen/", LogoutView.as_view(), name="logout"),
