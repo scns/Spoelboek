@@ -1,0 +1,1 @@
+<small class="muted">{% if foto.breedte and foto.hoogte %}{{ foto.breedte }} × {{ foto.hoogte }} px · {% endif %}{% if foto.bestandsgrootte != None %}{{ foto.bestandsgrootte|filesizeformat }} · {% endif %}{% if foto.webp %}WebP{% else %}JPEG{% endif %}</small>

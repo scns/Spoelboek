@@ -19,7 +19,7 @@
 <div class="row between"><h2>Proefprints</h2>{% if not request.werkplaats_gebruiker %}<a class="button" href="{% url 'proefprint' kleur.pk %}">Proefprint toevoegen</a>{% endif %}</div>
 {% for proef in proeven %}<article class="panel" id="proefprint-{{ proef.pk }}">
 {% if proef.fotos.all %}<div class="proefprint-galerij">{% for foto in proef.fotos.all %}
-<a href="{% url 'proefprintfoto' foto.pk %}"><img src="{% url 'proefprintfoto' foto.pk %}" loading="lazy" alt="Proefprint {{ proef.code }}, foto {{ forloop.counter }}"></a>
+<figure><a href="{% url 'proefprintfoto' foto.pk %}"><img src="{% url 'proefprintfoto' foto.pk %}" loading="lazy" alt="Proefprint {{ proef.code }}, foto {{ forloop.counter }}"></a><figcaption>{% include "proefprintfoto_info.html" %}</figcaption></figure>
 {% endfor %}</div>{% endif %}
 <h3>{{ proef.code }}</h3><p>{{ proef.bewaarplek }}{% if proef.datum %} · {{ proef.datum }}{% endif %}</p>
 {% if proef.printer %}<p>{{ proef.printer }}</p>{% endif %}

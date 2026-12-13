@@ -231,8 +231,12 @@ def proefprint(request, pk, proef_pk=None):
                     afbeelding = ImageOps.exif_transpose(origineel).convert("RGB")
                     afbeelding.thumbnail((1800, 1800))
                     buffer = BytesIO()
-                    afbeelding.save(buffer, format="JPEG", quality=86)
-                    fotos.append(buffer.getvalue())
+                    afbeelding.save(buffer, format="WEBP", quality=84, method=4)
+                    inhoud = buffer.getvalue()
+                    fotos.append(Proefprintfoto(
+                        afbeelding=inhoud, breedte=afbeelding.width, hoogte=afbeelding.height,
+                        bestandsgrootte=len(inhoud), webp=True,
+                    ))
         except (ValueError, OSError, Image.DecompressionBombError):
             form.add_error("afbeelding", "Een afbeelding kon niet worden verwerkt.")
         if not form.errors:
@@ -253,9 +257,9 @@ def proefprint(request, pk, proef_pk=None):
                     te_verwijderen = form.cleaned_data.get("verwijder_fotos")
                     if te_verwijderen is not None:
                         te_verwijderen.filter(proefprint=proef).delete()
-                    Proefprintfoto.objects.bulk_create(
-                        Proefprintfoto(proefprint=proef, afbeelding=foto) for foto in fotos
-                    )
+                    for afbeelding in fotos:
+                        afbeelding.proefprint = proef
+                    Proefprintfoto.objects.bulk_create(fotos)
                     registreer(request, proef, "Bewerkt" if instantie else "Toegevoegd", voor)
                 return redirect(f"{reverse('detail', args=[kleur.pk])}?tab=proefprints")
             except OperationalError as fout:
@@ -279,7 +283,7 @@ def foto(request, pk):
 @require_safe
 def proefprintfoto(request, pk):
     afbeelding = get_object_or_404(Proefprintfoto, pk=pk)
-    return HttpResponse(bytes(afbeelding.afbeelding), content_type="image/jpeg",
+    return HttpResponse(bytes(afbeelding.afbeelding), content_type="image/webp" if afbeelding.webp else "image/jpeg",
                         headers={"Cache-Control": "private, no-store"})
 
 
