@@ -28,6 +28,7 @@ urlpatterns = [
     path("api/v1/voorraad/live/", voorraad_api.voorraad_live, name="api_voorraad_live"),
     path("api/v1/rollen/", voorraad_api.rollen, name="api_rollen"),
     path("rol/<int:pk>/label/indeling/", bulklabels.afdrukken, {"soort": "rol"}, name="rol_label_indeling"),
+    path("rol/<int:pk>/opslagplek/", opslag.rol_plek_kiezen, name="rol_plek_kiezen"),
     path("opslag/plek/<int:pk>/label/indeling/", bulklabels.afdrukken, {"soort": "vak"}, name="vak_label_indeling"),
     path("aankopen/<int:pk>/labels/", bulklabels.afdrukken, {"soort": "rollen"}, name="aankoop_labels"),
     path("opslag/<int:pk>/labels/", bulklabels.afdrukken, {"soort": "vakken"}, name="opslag_labels"),

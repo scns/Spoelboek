@@ -259,6 +259,27 @@ def plek_qr(request, pk):
     return HttpResponse(uitvoer.getvalue(), content_type="image/png", headers={"Cache-Control": "private, no-store"})
 
 
+class RolOpslagplekForm(forms.Form):
+    plek = forms.ModelChoiceField(
+        queryset=Opslagplek.objects.filter(rol__isnull=True).select_related("locatie").order_by("locatie__naam", "rij", "plaats"),
+        label="Vrije opslagplek", empty_label="Kies een plek",
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def rol_plek_kiezen(request, pk):
+    rol = get_object_or_404(Rol.objects.select_related("filament", "opslagplek__locatie"), pk=pk)
+    form = RolOpslagplekForm(request.POST if request.method == "POST" else None)
+    if form.is_valid():
+        plek = form.cleaned_data["plek"]
+        return redirect(f"{reverse('opslag_plek', args=[plek.pk])}?rol={rol.pk}")
+    return render(request, "rol_plek_kiezen.html", {
+        "form": form, "rol": rol, "title": f"Opslagplek kiezen · Rol {rol.pk}", "label": "Verder",
+        "heeft_vrije_plekken": form.fields["plek"].queryset.exists(),
+    })
+
+
 @login_required
 @require_http_methods(["GET", "POST"])
 def plek_form(request, pk):
@@ -267,7 +288,7 @@ def plek_form(request, pk):
     scan_actief = gescand is not None and gescand.pk == pk
     eerste_rol = plek.rol_id
     scan_rol = request.GET.get("rol", "")
-    if scan_actief and scan_rol.isascii() and scan_rol.isdecimal() and len(scan_rol) <= 18:
+    if not plek.rol_id and scan_rol.isascii() and scan_rol.isdecimal() and len(scan_rol) <= 18:
         eerste_rol = Rol.objects.filter(pk=int(scan_rol)).values_list("pk", flat=True).first()
     form = PlekForm(
         request.POST if request.method == "POST" else None,

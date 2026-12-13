@@ -6,7 +6,10 @@
 <p>{% if rol.restgewicht_gram != None %}Restgewicht {{ rol.restgewicht_gram }} g{% else %}Restgewicht onbekend. De boeking wordt opgeslagen zonder een restgewicht te schatten.{% endif %}</p>
 <p><a href="{% url 'rol_bewerken' rol.pk %}">Gemeten restgewicht of rolstatus aanpassen</a></p>
 <p><a href="{% url 'rolgeschiedenis' rol.pk %}">Gewichtsgeschiedenis bekijken</a></p>
-{% if scanplek %}<p><a class="button" href="{% url 'opslag_plek' scanplek.pk %}?rol={{ rol.pk }}">Plaatsen in {{ scanplek.vaknummer }}</a></p>{% endif %}
+<div class="actions">
+<a class="button secondary" href="{% url 'rol_plek_kiezen' rol.pk %}">Opslagplek kiezen</a>
+{% if scanplek %}<a class="button" href="{% url 'opslag_plek' scanplek.pk %}?rol={{ rol.pk }}">Plaatsen in {{ scanplek.vaknummer }}</a>{% endif %}
+</div>
 <form method="post" class="panel stack">{% csrf_token %}{% for veld in form.visible_fields %}{{ veld.as_field_group }}{% endfor %}
 {{ form.non_field_errors }}{{ form.boekingscode.errors }}{{ form.boekingscode }}
 {% if bevestiging %}

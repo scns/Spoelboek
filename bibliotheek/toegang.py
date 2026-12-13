@@ -17,7 +17,7 @@ WERKPLAATS_ROUTES = {
     "rollen", "rol_bewerken", "rol_label", "rol_label_indeling", "rol_qr", "rolgeschiedenis", "rolscanner",
     "rol_drogen", "droogbeurt_bewerken", "droogbeurt_verwijderen",
     "verbruik_boeken", "verbruik_verplaatsen", "verbruik_verwijderen",
-    "opslag", "opslag_detail", "opslag_plek", "opslag_verplaatsen", "opslag_plek_scan",
+    "opslag", "opslag_detail", "opslag_plek", "rol_plek_kiezen", "opslag_verplaatsen", "opslag_plek_scan",
     "opslag_plek_label", "opslag_plek_qr", "vak_label_indeling", "opslag_labels", "voorraadcontrole",
     "voorraadfilter_opslaan", "voorraadfilter_openen", "voorraadfilter_verwijderen", "voorraadfilter_bewerken",
 }

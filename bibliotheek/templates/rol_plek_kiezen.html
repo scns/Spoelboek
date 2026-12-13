@@ -1,0 +1,6 @@
+{% extends "formulier.html" %}
+{% block boven_formulier %}
+<p><a href="{% url 'verbruik_boeken' rol.pk %}">Terug naar rol {{ rol.pk }}</a></p>
+<p>{{ rol.filament }}{% if rol.opslagplek %} · Huidige plek: {{ rol.opslagplek }}{% endif %}</p>
+{% if not heeft_vrije_plekken %}<p>Er zijn geen vrije opslagplekken.</p>{% endif %}
+{% endblock %}
