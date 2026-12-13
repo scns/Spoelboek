@@ -2,6 +2,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 
+from .labelpdf import afdruk_pdf
 from .labelformaten import PRESETS, STANDAARD
 from .models import Aankoop, AlgemeneInstellingen, Opslaglocatie, Opslagplek, Rol
 
@@ -17,7 +18,7 @@ def _rol_label(rol):
     return {"code": f"Rol {rol.pk}", "naam": f.kleur, "merk": f.merk, "productlijn": f.productlijn, "materiaal": f.materiaal,
             "sku": f"SKU {f.sku}" if f.sku else "",
             "diameter": f"{f.diameter:g} mm", "batch": f"Batch {rol.batch}" if rol.batch else "", "kleuren": f.hexkleuren,
-            "qr": reverse("rol_qr", args=[rol.pk])}
+            "qr": reverse("rol_qr", args=[rol.pk]), "qr_doel": reverse("verbruik_boeken", args=[rol.pk])}
 
 
 def _vak_label(plek):
@@ -25,7 +26,7 @@ def _vak_label(plek):
     return {"code": plek.vaknummer, "naam": plek.locatie.naam,
             "rol": f"Rol {rol.pk} · {rol.filament.kleur}" if rol else "",
             "materiaal": rol.filament.materiaal if rol else "", "kleuren": rol.filament.hexkleuren if rol else [],
-            "qr": reverse("opslag_plek_qr", args=[plek.pk])}
+            "qr": reverse("opslag_plek_qr", args=[plek.pk]), "qr_doel": reverse("opslag_plek", args=[plek.pk])}
 
 
 @login_required
@@ -98,6 +99,9 @@ def afdrukken(request, pk, soort):
     breedte, hoogte, _ = presets[preset]
     qr_maat = min(17, hoogte - 4, max(10, breedte * 35 // 100))
     bladen = [labels[i:i + 24] for i in range(0, len(labels), 24)] if preset == "a4" else [labels]
+    if request.GET.get("uitvoer") == "pdf" and labels:
+        return afdruk_pdf(request, bladen, preset, breedte, hoogte, qr_maat if "qr" in velden else 0,
+                          qr_positie, int(lettergrootte))
     return render(request, "bulklabels.html", {
         "titel": titel, "terug": terug, "bladen": bladen, "labels": labels,
         "presets": presets, "preset": preset, "breedte": breedte, "hoogte": hoogte, "qr_maat": qr_maat,
