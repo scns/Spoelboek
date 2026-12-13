@@ -1,4 +1,6 @@
+from contextlib import closing
 from io import BytesIO
+from threading import Lock
 from xml.sax.saxutils import escape
 
 import qrcode
@@ -10,6 +12,9 @@ from reportlab.lib.units import mm
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import KeepInFrame, Paragraph
+
+
+_pdfium_slot = Lock()
 
 
 def _teken_label(pdf, request, label, vak, qr_maat, qr_positie, lettergrootte):
@@ -52,7 +57,7 @@ def _teken_label(pdf, request, label, vak, qr_maat, qr_positie, lettergrootte):
         frame.drawOn(pdf, tekst_x, y + marge)
 
 
-def afdruk_pdf(request, bladen, preset, breedte, hoogte, qr_maat, qr_positie, lettergrootte):
+def maak_labelpdf(request, bladen, preset, breedte, hoogte, qr_maat, qr_positie, lettergrootte):
     a4 = preset == "a4"
     breedte, hoogte, qr_maat = breedte * mm, hoogte * mm, qr_maat * mm
     uitvoer = BytesIO()
@@ -68,7 +73,26 @@ def afdruk_pdf(request, bladen, preset, breedte, hoogte, qr_maat, qr_positie, le
         if a4:
             pdf.showPage()
     pdf.save()
-    return HttpResponse(uitvoer.getvalue(), content_type="application/pdf", headers={
+    return uitvoer.getvalue()
+
+
+def afdruk_pdf(*args):
+    return HttpResponse(maak_labelpdf(*args), content_type="application/pdf", headers={
         "Content-Disposition": 'inline; filename="spoelboek-etiketten.pdf"',
+        "Cache-Control": "private, no-store",
+    })
+
+
+def dymo_afbeelding(request, label, breedte, hoogte, qr_maat, qr_positie, lettergrootte):
+    from pypdfium2 import PdfDocument
+
+    pdf = maak_labelpdf(request, [[label]], "etiket", breedte, hoogte, qr_maat, qr_positie, lettergrootte)
+    buffer = BytesIO()
+    # PDFium-aanroepen mogen binnen één proces niet gelijktijdig draaien.
+    with _pdfium_slot, PdfDocument(pdf) as document:
+        with closing(document[0]) as pagina, closing(pagina.render(scale=300 / 72)) as bitmap:
+            bitmap.to_pil().save(buffer, format="PNG", dpi=(300, 300))
+    return HttpResponse(buffer.getvalue(), content_type="image/png", headers={
+        "Content-Disposition": 'inline; filename="spoelboek-dymo-label.png"',
         "Cache-Control": "private, no-store",
     })

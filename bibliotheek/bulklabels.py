@@ -2,7 +2,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 
-from .labelpdf import afdruk_pdf
+from .labelpdf import afdruk_pdf, dymo_afbeelding
 from .labelformaten import PRESETS, STANDAARD
 from .models import Aankoop, AlgemeneInstellingen, Opslaglocatie, Opslagplek, Rol
 
@@ -99,6 +99,9 @@ def afdrukken(request, pk, soort):
     breedte, hoogte, _ = presets[preset]
     qr_maat = min(17, hoogte - 4, max(10, breedte * 35 // 100))
     bladen = [labels[i:i + 24] for i in range(0, len(labels), 24)] if preset == "a4" else [labels]
+    if request.GET.get("uitvoer") == "dymo" and len(labels) == 1:
+        return dymo_afbeelding(request, labels[0], breedte, hoogte, qr_maat if "qr" in velden else 0,
+                               qr_positie, int(lettergrootte))
     if request.GET.get("uitvoer") == "pdf" and labels:
         return afdruk_pdf(request, bladen, preset, breedte, hoogte, qr_maat if "qr" in velden else 0,
                           qr_positie, int(lettergrootte))
