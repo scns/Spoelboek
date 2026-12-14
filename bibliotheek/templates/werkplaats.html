@@ -28,6 +28,9 @@
     <div class="werkplaats-snelgroep" role="group" aria-label="Verkoop">
       <h2>Verkoop</h2>
         <a href="#openstaande-offertes"><strong>{{ offertes|length }}</strong><span>Openstaande offertes</span></a>
+        <a href="#openstaande-orders"><strong>{{ openstaand|length }}</strong><span>Openstaande orders</span></a>
+        <a href="#gepland"><strong>{{ gepland|length }}</strong><span>Gepland</span></a>
+        <a href="#geannuleerd"><strong>{{ geannuleerd|length }}</strong><span>Geannuleerd</span></a>
     </div>
     <div class="werkplaats-snelgroep" role="group" aria-label="Inkoop">
       <h2>Inkoop</h2>
@@ -38,11 +41,12 @@
     <div class="werkplaats-snelgroep" role="group" aria-label="Productie">
       <h2>Productie</h2>
         <a href="#klaar-voor-print"><strong>{{ klaar|length }}</strong><span>Klaar om te printen</span></a>
-        <a href="#nabewerking"><strong>{{ nabewerking|length }}</strong><span>Nabewerking</span></a>
+        <a href="#printen"><strong>{{ printen|length }}</strong><span>Printen</span></a>
+        <a href="#nabewerking"><strong>{{ nabewerking|length }}</strong><span>Nabewerken</span></a>
+        <a href="#opdrachten-gereed"><strong>{{ gereed|length }}</strong><span>Gereed</span></a>
     </div>
     <div class="werkplaats-snelgroep" role="group" aria-label="Verzending en afhalen">
       <h2>Verzending en afhalen</h2>
-        <a href="#opdrachten-gereed"><strong>{{ gereed|length }}</strong><span>Opdrachten gereed</span></a>
         <a href="#te-verzenden"><strong>{{ te_verzenden|length }}</strong><span>Te verzenden</span></a>
         <a href="#af-te-halen"><strong>{{ af_te_halen|length }}</strong><span>Af te halen</span></a>
         <a href="#opdrachten-verzonden"><strong>{{ verzonden|length }}</strong><span>Verzonden opdrachten</span></a>
@@ -65,26 +69,44 @@
     <h2 id="werkplaats-verkoop">Verkoop</h2>
     <a class="button secondary" href="{% url 'orderboek' %}?status=offerte">Offertes in het orderboek</a>
   </div>
+  <div class="werkplaats-panelen">
   <div class="panel werkplaats-paneel" id="openstaande-offertes">
     <h3>Openstaande offertes</h3>
     {% include "werkplaats_opdrachten.html" with opdrachten=offertes offerte=True leeg="Geen openstaande offertes." %}
+  </div>
+    <div class="panel werkplaats-paneel" id="openstaande-orders">
+      <h3>Openstaande orders</h3>
+      {% include "werkplaats_opdrachten.html" with opdrachten=openstaand leeg="Geen openstaande orders." %}
+    </div>
+    <div class="panel werkplaats-paneel" id="gepland">
+      <h3>Gepland</h3>
+      {% include "werkplaats_opdrachten.html" with opdrachten=gepland leeg="Geen geplande opdrachten." %}
+    </div>
+    <div class="panel werkplaats-paneel" id="geannuleerd">
+      <h3>Geannuleerd</h3>
+      {% include "werkplaats_opdrachten.html" with opdrachten=geannuleerd leeg="Geen geannuleerde opdrachten." %}
+    </div>
   </div>
 </section>
 
 <section class="werkplaats-stap" aria-labelledby="werkplaats-productie">
   <div class="werkplaats-sectiekop"><h2 id="werkplaats-productie">Productie</h2></div>
   <div class="werkplaats-panelen">
-    <div class="panel werkplaats-paneel" id="gepland">
-      <h3>Gepland</h3>
-      {% include "werkplaats_opdrachten.html" with opdrachten=gepland leeg="Geen geplande opdrachten met een volledige planning." %}
-    </div>
     <div class="panel werkplaats-paneel" id="klaar-voor-print">
       <h3>Klaar om te printen</h3>
       {% include "werkplaats_opdrachten.html" with opdrachten=klaar leeg="Geen opdrachten klaar om te printen." %}
     </div>
+    <div class="panel werkplaats-paneel" id="printen">
+      <h3>Printen</h3>
+      {% include "werkplaats_opdrachten.html" with opdrachten=printen leeg="Geen opdrachten aan het printen." %}
+    </div>
     <div class="panel werkplaats-paneel" id="nabewerking">
-      <h3>Nabewerking</h3>
-      {% include "werkplaats_opdrachten.html" with opdrachten=nabewerking leeg="Geen opdrachten in nabewerking." %}
+      <h3>Nabewerken</h3>
+      {% include "werkplaats_opdrachten.html" with opdrachten=nabewerking leeg="Geen opdrachten om na te bewerken." %}
+    </div>
+    <div class="panel werkplaats-paneel" id="opdrachten-gereed">
+      <h3>Gereed</h3>
+      {% include "werkplaats_opdrachten.html" with opdrachten=gereed afhandelen=True leeg="Geen opdrachten klaar voor verzending of levering." %}
     </div>
     <div class="panel werkplaats-paneel">
       <h3>Planning aanvullen</h3>
@@ -123,10 +145,6 @@
 <section class="werkplaats-stap" aria-labelledby="werkplaats-verzending">
   <div class="werkplaats-sectiekop"><h2 id="werkplaats-verzending">Verzending en afhalen</h2></div>
   <div class="werkplaats-panelen">
-    <div class="panel werkplaats-paneel" id="opdrachten-gereed">
-      <h3>Opdrachten gereed</h3>
-      {% include "werkplaats_opdrachten.html" with opdrachten=gereed afhandelen=True leeg="Geen opdrachten klaar voor verzending of levering." %}
-    </div>
     <div class="panel werkplaats-paneel" id="te-verzenden">
       <h3>Te verzenden</h3>
       {% include "werkplaats_opdrachten.html" with opdrachten=te_verzenden afhandelen=True leeg="Geen opdrachten te verzenden." %}

@@ -66,7 +66,8 @@ def _opdrachten_bij_kleuren(kleuren, alleen_open=False):
         ).only("naam", "ordernummer", "filament", "kleurplan", "datum").prefetch_related("extra_filamenten").distinct()
         if alleen_open:
             opdrachten = opdrachten.filter(status__in=[
-                Opdracht.Status.OFFERTE, Opdracht.Status.GEPLAND, Opdracht.Status.KLAAR_OM_TE_PRINTEN, Opdracht.Status.NABEWERKING,
+                Opdracht.Status.OFFERTE, Opdracht.Status.OPENSTAAND, Opdracht.Status.GEPLAND,
+                Opdracht.Status.KLAAR_OM_TE_PRINTEN, Opdracht.Status.PRINTEN, Opdracht.Status.NABEWERKING,
             ])
         for opdracht in opdrachten:
             varianten = {opdracht.filament_id}

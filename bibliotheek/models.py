@@ -350,9 +350,11 @@ class Klant(models.Model):
 class Opdracht(models.Model):
     class Status(models.TextChoices):
         OFFERTE = "offerte", "Offerte"
+        OPENSTAAND = "openstaand", "Openstaande order"
         GEPLAND = "gepland", "Gepland"
         KLAAR_OM_TE_PRINTEN = "bezig", "Klaar om te printen"
-        NABEWERKING = "nabewerking", "Nabewerking"
+        PRINTEN = "printen", "Printen"
+        NABEWERKING = "nabewerking", "Nabewerken"
         GEREED = "gereed", "Gereed"
         TE_VERZENDEN = "te_verzenden", "Te verzenden"
         AF_TE_HALEN = "af_te_halen", "Af te halen"
@@ -360,6 +362,15 @@ class Opdracht(models.Model):
         GELEVERD = "geleverd", "Geleverd"
         AFGEHAALD = "afgehaald", "Afgehaald"
         GEANNULEERD = "geannuleerd", "Geannuleerd"
+
+    STATUSGROEPEN = (
+        ("Verkoop", (Status.OFFERTE, Status.OPENSTAAND, Status.GEPLAND, Status.GEANNULEERD)),
+        ("Productie", (Status.KLAAR_OM_TE_PRINTEN, Status.PRINTEN, Status.NABEWERKING, Status.GEREED)),
+        ("Verzending en afhalen", (Status.TE_VERZENDEN, Status.AF_TE_HALEN, Status.VERZONDEN,
+                                   Status.GELEVERD, Status.AFGEHAALD)),
+    )
+    STATUSKEUZES = [(groep, [(status.value, status.label) for status in statussen])
+                    for groep, statussen in STATUSGROEPEN]
 
     naam = models.CharField(max_length=160)
     ordernummer = models.CharField("offerte-/ordernummer", max_length=80, blank=True, editable=False)

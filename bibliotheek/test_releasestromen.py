@@ -29,7 +29,7 @@ class Releasestromen(TestCase):
     def test_handmatige_boeking_toont_alleen_productieorders(self):
         rol = Rol.objects.create(filament=self.kleur, restgewicht_gram=1000)
         url = reverse("verbruik_boeken", args=[rol.pk])
-        productie = {Opdracht.Status.GEPLAND, Opdracht.Status.KLAAR_OM_TE_PRINTEN, Opdracht.Status.NABEWERKING}
+        productie = {Opdracht.Status.GEPLAND, Opdracht.Status.KLAAR_OM_TE_PRINTEN, Opdracht.Status.PRINTEN, Opdracht.Status.NABEWERKING}
         opdrachten = {
             status: Opdracht.objects.create(
                 naam=status.label, datum=date.today(), status=status, ordernummer=f"TEST-{index}",
@@ -72,3 +72,24 @@ class Releasestromen(TestCase):
         self.assertEqual(self.client.post(status, {"status": Opdracht.Status.GELEVERD}).status_code, 302)
         self.assertNotContains(self.client.get(reverse("collectie")), "ORD-TEST")
         self.assertContains(self.client.get(reverse("detail", args=[self.kleur.pk]), {"tab": "orders"}), "ORD-TEST")
+
+    def test_openstaande_order_en_printen_in_orderbord_en_werkplaats(self):
+        opdracht = Opdracht.objects.create(
+            naam="Testorder", datum=date.today(), filament=self.kleur, materiaal_gram=100,
+            status=Opdracht.Status.OPENSTAAND, ordernummer="ORD-TEST",
+        )
+        orderboek = reverse("orderboek")
+        dashboard = reverse("dashboard")
+        bord = self.client.get(orderboek, {"weergave": "bord"})
+        self.assertIn(opdracht, bord.context["kolommen"]["Openstaande order"])
+        self.assertContains(bord, '<optgroup label="Productie">')
+        self.assertIn(opdracht, self.client.get(dashboard).context["openstaand"])
+        self.assertEqual(self.client.post(reverse("opdracht_status", args=[opdracht.pk]), {
+            "status": Opdracht.Status.PRINTEN,
+        }).status_code, 302)
+        bord = self.client.get(orderboek, {"weergave": "bord", "status": "printen"})
+        self.assertIn(opdracht, bord.context["kolommen"]["Printen"])
+        werkplaats = self.client.get(dashboard)
+        self.assertIn(opdracht, werkplaats.context["printen"])
+        self.assertIn(opdracht, werkplaats.context["tekort"])
+        self.assertNotIn(opdracht, werkplaats.context["openstaand"])
