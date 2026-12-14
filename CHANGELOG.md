@@ -1,5 +1,10 @@
 # Versielogboek van Spoelboek
 
+## v0.0.50b20
+
+- Groepeer orderstatussen onder Verkoop, Productie en Verzending en afhalen.
+- Voeg Openstaande order en Printen toe. Tijdens Printen blijft filament gereserveerd.
+
 ## v0.0.50b19
 
 - Kies een vrije opslagplek direct vanaf het scherm dat opent na het scannen van een rollabel.
