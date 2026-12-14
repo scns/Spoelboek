@@ -11,7 +11,7 @@
 {% if klant %}<input type="hidden" name="klant" value="{{ klant }}">{% endif %}
 <label class="search">Zoeken<input type="search" name="q" value="{{ zoekterm }}" placeholder="Opdrachtnaam of offerte-/ordernummer"></label>
 <label>Status<select name="status"><option value="">Alle statussen</option>
-{% for code, label in statussen %}<option value="{{ code }}" {% if code == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+{% for groep, keuzes in statusgroepen %}<optgroup label="{{ groep }}">{% for code, label in keuzes %}<option value="{{ code }}" {% if code == status %}selected{% endif %}>{{ label }}</option>{% endfor %}</optgroup>{% endfor %}
 </select></label><button>Toepassen</button>
 <div class="filter-weergave">
 <nav class="weergavekeuze" aria-label="Weergave orderboek">
@@ -21,8 +21,10 @@
 </div>
 </form>
 {% if bord %}
+{% for groep, fases in bordgroepen %}
+<h2>{{ groep }}</h2>
 <div class="order-fases">
-{% for fase, orders in kolommen.items %}
+{% for fase, orders in fases %}
 <section class="panel"><h2>{{ fase }} <small>({{ orders|length }})</small></h2>
 {% for opdracht in orders %}
 <article class="order-fase-kaart">
@@ -36,6 +38,7 @@
 </section>
 {% endfor %}
 </div>
+{% endfor %}
 {% elif opdrachten %}
 <div class="panel table-wrap">
 <table>

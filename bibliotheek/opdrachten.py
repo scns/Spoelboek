@@ -73,6 +73,10 @@ class OpdrachtForm(forms.ModelForm):
     kleurplan_wissen = forms.BooleanField(required=False, label="Opgeslagen STL-kleurplanning wissen")
     datum = forms.DateField(initial=localdate, widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}))
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["status"].choices = Opdracht.STATUSKEUZES
+
     def clean(self):
         gegevens = super().clean()
         printer = gegevens.get("printer")
@@ -208,34 +212,28 @@ def orderboek(request):
         opdrachten = opdrachten.filter(Q(naam__icontains=zoekterm) | Q(ordernummer__icontains=zoekterm))
     bord = request.GET.get("weergave") == "bord"
     kolommen = {}
+    bordgroepen = {}
     if bord:
         _, reserveringen, _ = voorraadplanning()
-        kolommen = {naam: [] for naam in (
-            "Offerte", "Wacht op filament", "Planning aanvullen", "Gepland", "Klaar om te printen", "Nabewerking",
-            "Gereed", "Te verzenden", "Af te halen", "Verzonden", "Geleverd", "Afgehaald", "Geannuleerd",
-        )}
-        vaste_fases = {
-            Opdracht.Status.KLAAR_OM_TE_PRINTEN: "Klaar om te printen",
-            Opdracht.Status.NABEWERKING: "Nabewerking",
-            Opdracht.Status.OFFERTE: "Offerte", Opdracht.Status.GEREED: "Gereed",
-            Opdracht.Status.TE_VERZENDEN: "Te verzenden", Opdracht.Status.AF_TE_HALEN: "Af te halen",
-            Opdracht.Status.VERZONDEN: "Verzonden", Opdracht.Status.AFGEHAALD: "Afgehaald",
-            Opdracht.Status.GELEVERD: "Geleverd", Opdracht.Status.GEANNULEERD: "Geannuleerd",
-        }
+        bordgroepen = {groep: [status.label for status in statussen] for groep, statussen in Opdracht.STATUSGROEPEN}
+        bordgroepen["Verkoop"].extend(("Wacht op filament", "Planning aanvullen"))
+        kolommen = {fase: [] for fases in bordgroepen.values() for fase in fases}
         for order in opdrachten.order_by(F("leverdatum").asc(nulls_last=True), "datum", "pk"):
             regels = reserveringen.get(order.pk, [])
-            fase = vaste_fases.get(order.status)
-            if fase is None:
+            fase = order.get_status_display()
+            if order.status == Opdracht.Status.GEPLAND:
                 if any(regel["tekort"] for regel in regels):
                     fase = "Wacht op filament"
                 elif not order.printer_id or not regels or any(regel["onbekend"] for regel in regels):
                     fase = "Planning aanvullen"
                 else:
                     fase = "Gepland"
-            kolommen[fase].append(order)
+            if fase in kolommen:
+                kolommen[fase].append(order)
     return render(request, "orderboek.html", {
-        "opdrachten": opdrachten, "status": status, "statussen": Opdracht.Status.choices,
+        "opdrachten": opdrachten, "status": status, "statusgroepen": Opdracht.STATUSKEUZES,
         "klant": klant, "zoekterm": zoekterm, "bord": bord, "kolommen": kolommen,
+        "bordgroepen": [(groep, [(fase, kolommen[fase]) for fase in fases]) for groep, fases in bordgroepen.items()],
         "filters": urlencode({"q": zoekterm, "status": status, "klant": klant}),
     })
 
@@ -354,7 +352,7 @@ def opdracht_detail(request, pk):
         if werkelijke_kostprijs is not None and vergelijkingsprijs is not None else None,
         "marge": marge, "geboekte_marge": geboekte_marge, "voorraad": voorraad, "tekort": tekort,
         "aankopen": aankopen, "planning": voorraadplan(opdracht.kleurplan),
-        "statussen": Opdracht.Status.choices,
+        "statusgroepen": Opdracht.STATUSKEUZES,
     })
 
 
@@ -379,7 +377,7 @@ def _offerte_momentopname(opdracht):
 
 
 class OpdrachtStatusForm(forms.Form):
-    status = forms.ChoiceField(choices=Opdracht.Status.choices)
+    status = forms.ChoiceField(choices=Opdracht.STATUSKEUZES)
 
 
 @login_required

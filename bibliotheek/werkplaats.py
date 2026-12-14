@@ -12,7 +12,7 @@ from .voorraadplanning import ACTIEVE_STATUSSEN, inkoopvoorstel, voorraadplannin
 @login_required
 def dashboard(request):
     kleuren, reserveringen, _ = voorraadplanning()
-    groep = {"gepland": [], "tekort": [], "controleren": []}
+    groep = {"tekort": [], "controleren": []}
     opdrachten = Opdracht.objects.select_related(
         "printer", "klant",
     ).order_by(F("leverdatum").asc(nulls_last=True), "datum", "pk")
@@ -22,8 +22,6 @@ def dashboard(request):
             groep["tekort"].append(opdracht)
         elif not opdracht.printer_id or not regels or any(regel["onbekend"] for regel in regels):
             groep["controleren"].append(opdracht)
-        elif opdracht.status == Opdracht.Status.GEPLAND:
-            groep["gepland"].append(opdracht)
     vandaag = localdate()
     voorraad = Rol.objects.op_voorraad().filter(
         Q(restgewicht_gram__gt=0) | Q(restgewicht_gram__isnull=True),
@@ -51,6 +49,10 @@ def dashboard(request):
         **groep,
         "voorraad": voorraad, "verbruik_maand_kg": Decimal(verbruik_maand) / 1000,
         "offertes": opdrachten.filter(status=Opdracht.Status.OFFERTE).order_by("-datum", "-pk"),
+        "openstaand": opdrachten.filter(status=Opdracht.Status.OPENSTAAND),
+        "gepland": opdrachten.filter(status=Opdracht.Status.GEPLAND),
+        "geannuleerd": opdrachten.filter(status=Opdracht.Status.GEANNULEERD),
+        "printen": opdrachten.filter(status=Opdracht.Status.PRINTEN),
         "klaar": opdrachten.filter(status=Opdracht.Status.KLAAR_OM_TE_PRINTEN),
         "nabewerking": opdrachten.filter(status=Opdracht.Status.NABEWERKING),
         "gereed": opdrachten.filter(status=Opdracht.Status.GEREED),
